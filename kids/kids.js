@@ -3,7 +3,7 @@
    At the end the voice says the whole verse and the dove lands on the ark. Nobody falls and nobody loses: a star that was missed comes around again, bigger, and lower if it has to. */
 {
 /* what the page that holds the game decides: where the files are, what the dove flies into ('star', 'picture' or 'ring', or several to choose from), and the page to go back to */
-const { VOICES = 'voice/', ART = 'art/', TARGETS = ['star', 'picture', 'ring'], BACK = '' } = window.KIDS_PAGE || {};
+const { VOICES = 'voice/', ART = 'art/', TARGETS = ['star'], BACK = '' } = window.KIDS_PAGE || {};
 const $ = (s, e = document) => e.querySelector(s), app = $('#app'), ui = $('#ui'), root = document.documentElement, CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, near = (a, b, v, dt) => a + (b - a) * (1 - Math.exp(-dt * v)), TAU = Math.PI * 2;
 const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
