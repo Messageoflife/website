@@ -88,6 +88,8 @@
   /* the Bible is its own five files. They are fetched the first time somebody opens it */
   let bring; const add = (tag, o) => new Promise((ok, no) => { const n = Object.assign(document.createElement(tag), o, { onload: ok, onerror: () => { n.remove(); no(Error('did not load')) } }); document.head.append(n) });
   const fetchBible = () => bring || (bring = Promise.all([add('link', { rel: 'stylesheet', href: 'bible.css' }), ...['bible.js', 'shelf.js', 'room.js', 'reader.js'].map(src => add('script', { src, async: false }))]).catch(e => { bring = null; throw e }));
+  /* the app on the Home Screen fetches the whole Bible on its own, a little after it opens. So it is there without signal, as the invitation says, even if nobody opened it before */
+  if (home) { let once = 0; PAGE.on(e => { if (e === 'rest' && !once++) setTimeout(() => { const c = navigator.connection; if (navigator.onLine !== false && !(c && c.saveData)) fetchBible().then(() => BIBLE.keep(root.lang)).catch(() => {}) }, 8000) }) }
   function openBible(el, at) {
     setDial(false); if (window.READER) return READER.open(el, at);
     openFull('bib wait', el, `<div class="bar0"><h2>${B('bible')}</h2><button type="button" class="ring" data-go="close">${ICON.close}<span class="sr">${B('close')}</span></button></div><u></u>`, L('bible'));
