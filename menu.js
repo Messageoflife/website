@@ -1,15 +1,16 @@
 /* The bar with the planet, the page that swings open, the gold button with its list, and the screens. They come only when a flight is over (PAGE says 'rest').
    The page that swings open holds everything there is to see. The gold button asks 'Can we pray for you?' and holds what you do right now: ask for prayer, write, call, get there, share. */
 {
+  const stops = [...document.querySelectorAll('.stop')].map(s => s.dataset.stop), AT = k => stops.indexOf(k);
   const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], root = document.documentElement, body = document.body, calm = PAGE.calm, B = pair, L = k => WORDS[k][root.lang === 'es' ? 0 : 1];
   /* made-up samples and things that are still missing show only on the draft. The real site leaves them out until they exist. */
   const real = a => (a || []).filter(s => DRAFT || !s.sample), S = real(CHURCH.sermons), EVENTS = real(CHURCH.events), GOODS = real(CHURCH.goods), mine = s => s.pdf && (s.pdf[root.lang] || s.pdf.es || s.pdf.en);
   const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ZELLE = CHURCH.zelleCode || CHURCH.zelle, has = { sermons: DRAFT || S.length || LINKS.youtube, pdfs: S.some(mine), give: DRAFT || LINKS.give || ZELLE, shop: DRAFT || LINKS.shop, app: !home, call: LINKS.call, whatsapp: DRAFT || LINKS.whatsapp, pray: LINKS.pray }, exists = k => !(k in has) || !!has[k];
-  const PLACES = ['visit', 'sermons', 'pdfs', 'memory', 'events', 'give', 'shop', 'contact', 'app'].filter(exists), NOW = ['pray', 'whatsapp', 'call', 'directions', 'share'].filter(exists);
+  const PLACES = ['visit', 'sermons', 'pdfs', 'bible', 'memory', 'events', 'give', 'shop', 'contact', 'app'].filter(exists), NOW = ['pray', 'whatsapp', 'call', 'directions', 'share'].filter(exists);
   /* a button, or a real link when it leads out of the page */
   const go = (k, c, inner, more = '') => LINKS[k] && k !== 'give' && k !== 'shop' ? `<a class="${c}" data-go="${k}" href="${LINKS[k]}" rel="noopener"${more}>${inner}</a>` : `<button type="button" class="${c}" data-go="${k}"${more}>${inner}</button>`;
   const it = (k, word = k) => go(k, 'it', `<i>${ICON[k]}</i><b>${B(word)}</b>`), px = n => Math.round(n * Math.min(3, devicePixelRatio || 1));
-  $('#nav').innerHTML = `<div class="bar">${it('visit')}${it(exists('sermons') ? 'sermons' : 'share')}<button type="button" class="ball" data-go="home"><canvas class="spr" width="${px(94)}" height="${px(113)}" aria-hidden="true"></canvas><span class="sr">${B('home')}</span></button>${it('events')}${exists('give') ? it('give') : it('contact', 'reach')}</div>
+  $('#nav').innerHTML = `<div class="bar">${it('visit')}${it(exists('sermons') ? 'sermons' : 'share')}<button type="button" class="ball" data-go="home"><canvas class="spr" width="${px(94)}" height="${px(113)}" aria-hidden="true"></canvas><span class="sr">${B('home')}</span></button>${it('bible')}${exists('give') ? it('give') : it('contact', 'reach')}</div>
     <div class="side"><button type="button" class="up" data-go="dial" aria-expanded="false" aria-controls="dial"><b>${B(exists('pray') ? 'ask' : 'reach')}</b><i>${ICON[exists('pray') ? 'pray' : 'contact']}</i></button>
     <div class="dial" id="dial">${NOW.map(k => go(k, 'quick', `<i>${ICON[k]}</i><b>${B(k)}</b>`)).join('')}<button type="button" class="x" data-go="dial">${ICON.close}<span class="sr">${B('close')}</span></button></div></div>`;
 
@@ -20,11 +21,11 @@
     at() { const r = this.c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .628, r: r.width * .385 } },
     turn(n, ms, slow) { if (calm) return; cancelAnimationFrame(this.run); const a0 = this.a % 1, a1 = Math.round(a0) + n, t0 = performance.now(), step = t => { const p = Math.min(1, Math.max(0, (t - t0) / ms)), e = slow ? 1 - Math.pow(1 - p, 3) : p < .5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2; this.a = a0 + (a1 - a0) * e; this.draw(); if (p < 1) this.run = requestAnimationFrame(step); else this.a = 0 }; this.run = requestAnimationFrame(step) } };
   ball.draw(); addEventListener('globe', () => ball.draw());
-  setInterval(() => { if (PAGE.rest() && !menuOn && !roomOn && !body.classList.contains('memory-on') && !document.hidden) ball.turn(1, 3000) }, 7500);
+  setInterval(() => { if (PAGE.rest() && !menuOn && !roomOn && !fullOn && !body.classList.contains('memory-on') && !document.hidden) ball.turn(1, 3000) }, 7500);
 
   /* ---------- a flight is over, or the next one starts ---------- */
-  let opened = -1e4, dial = false, menuOn = false, roomOn = false, back = null, tapped = false;
-  const here = at => $$('.bar [data-go]').forEach(b => { const on = b.dataset.go === 'home' && at === 0 || b.dataset.go === 'visit' && at === 1 || b.dataset.go === 'contact' && at === 4; on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current') });
+  let opened = -1e4, dial = false, menuOn = false, roomOn = false, fullOn = '', back = null, tapped = false;
+  const here = at => $$('.bar [data-go]').forEach(b => { const on = b.dataset.go === stops[at]; on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current') });
   PAGE.on((e, at) => { if (e !== 'rest') return setDial(false); here(at); ball.turn(1, 1300, true); if (tapped && document.activeElement === body) { const h = $('.stop.on h1,.stop.on h2,.stop.on p,.stop.on strong'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } } tapped = false });
   addEventListener('keydown', () => root.classList.add('keys'), true); addEventListener('pointerdown', () => root.classList.remove('keys'), true); $('#next').addEventListener('click', () => { tapped = true });
 
@@ -32,18 +33,21 @@
   const mid = el => { const r = el && el.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height * .55, r: r.width * .34 } : {} };
   let bell; const toast = k => { const t = $('#toast'); t.innerHTML = B(k); t.classList.add('on'); clearTimeout(bell); bell = setTimeout(() => t.classList.remove('on'), 3600) };
   function act(k, el) {
-    if (k === 'dial') return setDial(!dial); if (k === 'menu') return openMenu(el); if (k === 'close') return roomOn ? closeRoom() : shut(); if (k === 'send') return send(); if (k === 'copy') return copy(); if (k === 'memory') return MEMORY.open({ verse: el && el.dataset.verse, from: el });
+    if (k === 'dial') return setDial(!dial); if (k === 'menu') return openMenu(el); if (k === 'close') return roomOn ? closeRoom() : fullOn ? closeFull() : shut(); if (k === 'send') return send(); if (k === 'copy') return copy(); if (k === 'memory') return learn(el); if (k === 'sendday') return send(DAY.words());
+    if (k === 'verse') { setDial(false); return openFull('today', el, DAY.view(), L('peace')) } if (k === 'bible') return openBible(el); if (k === 'chapter') return openBible(el, DAY.now().r[0]); if (k === 'notnow') { DAY.later(); const q = $('.inv'); if (q) q.classList.add('gone'); return } if (k === 'keep') { const f = fback; closeFull(true); return openRoom('app', f) }
     if (k === 'home') { ball.turn(2, 1500, true); tapped = true; const was = menuOn; shut(true); return void setTimeout(() => PAGE.go(0, { ...ball.at(), force: 1 }), was ? 60 : 0) }
-    if (k === 'visit' || k === 'contact') { const m = mid(el); tapped = true; shut(true); return void setTimeout(() => PAGE.go(k === 'visit' ? 1 : 4, { ...m, fx: 1 }), 40) }
+    if (k === 'visit' || k === 'contact') { const m = mid(el); tapped = true; shut(true); return void setTimeout(() => PAGE.go(AT(k), { ...m, fx: 1 }), 40) }
     const from = el && el.closest('.dial') ? $('.up') : el; setDial(false); if (k === 'whatsapp') return toast('nowa'); if (k.startsWith('no')) return toast(k); if (ROOM[k]) openRoom(k, from);
   }
+  /* the memory games, with the verse of the day, with the one that is open in the Bible, or with the one they were learning */
+  function learn(el) { const w = el && el.dataset.verse; if (w !== 'open') return MEMORY.open({ verse: w, from: el }); READER.now().then(verse => MEMORY.open({ verse, from: el })).catch(() => toast('nobible')) }
   /* a double tap opens a thing once: the second tap must not press what just slid in under the finger */
   let tap = 0; addEventListener('click', e => { if (e.detail && e.timeStamp - opened < 400) { e.preventDefault(); e.stopPropagation() } tap = e.timeStamp }, true); const opens = () => { opened = tap };
   /* no signal: say so, and don't send anyone to a page that can't open */
   addEventListener('click', e => { const a = e.target.closest('a[href^="http"],a[download]'); if (a && navigator.onLine === false) { e.preventDefault(); toast('needsignal') } }); const offline = () => body.classList.contains('wait') ? setTimeout(offline, 300) : toast('nosignal'); addEventListener('offline', offline); if (navigator.onLine === false) offline();
   document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && b.tagName === 'A') setDial(false); else if (b) act(b.dataset.go, b) });
   function setDial(on) { if (dial === on) return; const had = $('.side').contains(document.activeElement); dial = on; if (on) opens(); body.classList.toggle('dial-on', on); $('.top').inert = $('#road').inert = on; $('.up').setAttribute('aria-expanded', String(on)); if (had) $(on ? '.dial [data-go]' : '.up').focus({ preventScroll: true }) }
-  const veil = () => { $('#veil').classList.toggle('on', menuOn || roomOn); PAGE.pause(roomOn || menuOn) };
+  const veil = () => { $('#veil').classList.toggle('on', menuOn || roomOn); PAGE.pause(!!(roomOn || menuOn || fullOn)) };
   $('#veil').onclick = () => roomOn ? closeRoom() : shut(); $('#dim').onclick = () => setDial(false);
 
   /* ---------- the page swings open and the menu stands behind it ---------- */
@@ -53,8 +57,8 @@
     paint(); menu.hidden = false; void menu.offsetWidth; body.classList.add('swing'); menu.classList.add('on'); veil(); $('.shut', menu).focus({ preventScroll: true }); inert(true);
   }
   const inert = on => { $('#world').inert = on };
-  function shut(now) { setDial(false); if (roomOn) closeRoom(now); if (!menuOn) return; menuOn = false; inert(false); menu.classList.remove('on'); body.classList.remove('swing'); body.classList.add('swung'); setTimeout(() => body.classList.remove('swung'), 640); veil(); setTimeout(() => { if (!menuOn) menu.hidden = true }, now ? 0 : 380); if (back && !now) back.focus({ preventScroll: true }) }
-  addEventListener('keydown', e => { if (e.key === 'Escape') roomOn ? closeRoom() : shut() });
+  function shut(now) { setDial(false); if (fullOn) closeFull(now); if (roomOn) closeRoom(now); if (!menuOn) return; menuOn = false; inert(false); menu.classList.remove('on'); body.classList.remove('swing'); body.classList.add('swung'); setTimeout(() => body.classList.remove('swung'), 640); veil(); setTimeout(() => { if (!menuOn) menu.hidden = true }, now ? 0 : 380); if (back && !now) back.focus({ preventScroll: true }) }
+  addEventListener('keydown', e => { if (e.key === 'Escape') roomOn ? closeRoom() : fullOn ? closeFull() : shut() });
 
   /* ---------- the screens ---------- */
   const room = $('#room'), tag = s => s.sample ? `<em>${B('sample')}</em>` : '', gold = (k, icon, word) => go(k, 'gold', `${ICON[icon]}<b>${B(word)}</b>`), pic = s => s.picture || 'img/share.jpg';
@@ -73,9 +77,30 @@
   function openRoom(k, el) { fill(k); opens(); roomOn = true; rback = el; room.hidden = false; room.style.transform = ''; void room.offsetWidth; room.classList.add('on'); veil(); $('.shut', room).focus({ preventScroll: true }); if (menuOn) menu.inert = true; else inert(true); body.classList.add('room-on') }
   function closeRoom(now) { if (!roomOn) return; roomOn = false; room.classList.remove('on'); room.style.transform = ''; menu.inert = false; if (!menuOn) inert(false); body.classList.remove('room-on'); veil(); setTimeout(() => { if (!roomOn) room.hidden = true }, now ? 0 : 380); if (rback && !now && rback.isConnected) rback.focus({ preventScroll: true }) }
 
+  /* ---------- the pages that fill the screen: the verse of the day, and the Bible ---------- */
+  const full = $('#full'); let fback = null, redo = false;
+  function openFull(k, el, html, name) {
+    const was = fullOn; full.className = 'ui ' + k; full.innerHTML = html; full.setAttribute('aria-label', name); opens(); fullOn = k; if (!was) { fback = el; full.hidden = false; void full.offsetWidth } full.classList.add('on'); body.classList.add('full-on'); veil(); if (menuOn) menu.inert = true; else inert(true); const x = $('[data-go=close]', full); if (x) x.focus({ preventScroll: true });
+  }
+  function closeFull(now) {
+    if (!fullOn) return; fullOn = ''; full.classList.remove('on'); menu.inert = false; if (!menuOn) inert(false); body.classList.remove('full-on'); if (redo) { redo = false; PAGE.relay() } veil(); if (window.READER) READER.off(); setTimeout(() => { if (!fullOn) { full.hidden = true; full.innerHTML = '' } }, now ? 0 : 340); if (fback && !now && fback.isConnected) fback.focus({ preventScroll: true });
+  }
+  /* the Bible is its own five files. They are fetched the first time somebody opens it */
+  let bring; const add = (tag, o) => new Promise((ok, no) => { const n = Object.assign(document.createElement(tag), o, { onload: ok, onerror: () => { n.remove(); no(Error('did not load')) } }); document.head.append(n) });
+  const fetchBible = () => bring || (bring = Promise.all([add('link', { rel: 'stylesheet', href: 'bible.css' }), ...['bible.js', 'shelf.js', 'room.js', 'reader.js'].map(src => add('script', { src, async: false }))]).catch(e => { bring = null; throw e }));
+  /* the app on the Home Screen fetches the whole Bible on its own, a little after it opens. So it is there without signal, as the invitation says, even if nobody opened it before */
+  if (home) { let once = 0; PAGE.on(e => { if (e === 'rest' && !once++) setTimeout(() => { const c = navigator.connection; if (navigator.onLine !== false && !(c && c.saveData)) fetchBible().then(() => BIBLE.keep(root.lang)).catch(() => {}) }, 8000) }) }
+  function openBible(el, at) {
+    setDial(false); if (window.READER) return READER.open(el, at);
+    openFull('bib wait', el, `<div class="bar0"><h2>${B('bible')}</h2><button type="button" class="ring" data-go="close">${ICON.close}<span class="sr">${B('close')}</span></button></div><u></u>`, L('bible'));
+    return fetchBible().then(() => { if (fullOn === 'bib wait') READER.open(el, at) }).catch(e => { console.info('Bible:', e.message); if (fullOn === 'bib wait') closeFull(); toast('nobible') });
+  }
+
   /* ---------- passing the link on ---------- */
   const invite = () => { const es = root.lang === 'es'; return `${es ? 'Iglesia Mensaje de Vida' : 'Message of Life Church'}, ${CHURCH.city}. ${when(es ? 'es' : 'en')}.` };
-  const send = () => navigator.share({ title: L('appname'), text: invite(), url: CHURCH.site }).catch(e => { if (e.name !== 'AbortError') copy() }), copy = async () => { try { await navigator.clipboard.writeText(CHURCH.site); toast('copied') } catch (e) { toast('nocopy') } };
+  const copy = async s => { try { await navigator.clipboard.writeText(s || CHURCH.site); toast(s ? 'copied2' : 'copied') } catch (e) { toast('nocopy') } };
+  /* the church's link, or with s some words (a verse) and the link under them */
+  const send = s => navigator.share ? navigator.share({ title: L('appname'), text: s || invite(), url: CHURCH.site }).catch(e => { if (e.name !== 'AbortError') copy(s && s + '\n' + CHURCH.site) }) : copy(s && s + '\n' + CHURCH.site);
 
   /* ---------- pull a screen down to close it ---------- */
   {
@@ -87,6 +112,7 @@
 
   /* ---------- language: what they picked last, or the language of the phone ---------- */
   const paint = () => { $$('.switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === root.lang))); $('#nav').setAttribute('aria-label', L('menu')); $('.ball').title = L('home'); menu.setAttribute('aria-label', L('menu')); $('[name="apple-mobile-web-app-title"]').content = L('appname'); const m = $('link[rel=manifest]'), f = root.lang === 'es' ? 'site.webmanifest' : 'site-en.webmanifest'; if (m.getAttribute('href') !== f) m.setAttribute('href', f) };
-  document.addEventListener('click', e => { const b = e.target.closest('.switch button'); if (!b) return; const to = b.closest('.top') ? (root.lang === 'es' ? 'en' : 'es') : b.dataset.l; if (to === root.lang) return; root.lang = to; try { localStorage.setItem('lang', to) } catch (e) {} paint(); PAGE.relay(); here(PAGE.at()); if (!b.offsetWidth) { const o = $$('button', b.parentNode).find(x => x.offsetWidth); if (o) o.focus({ preventScroll: true }) } }); paint(); here(0);
-  window.MENU = { act, toast, veil, closeRoom, openRoom, room, ball, mid, fill }; window.__act = (k, s) => act(k, s ? $(s) : null);
+  const speak = to => { root.lang = to; try { localStorage.setItem('lang', to) } catch (e) {} paint(); if (fullOn) redo = true; else PAGE.relay(); here(PAGE.at()) };
+  document.addEventListener('click', e => { const b = e.target.closest('.switch button'); if (!b) return; const to = b.closest('.top') ? (root.lang === 'es' ? 'en' : 'es') : b.dataset.l; if (to === root.lang) return; speak(to); if (!b.offsetWidth) { const o = $$('button', b.parentNode).find(x => x.offsetWidth); if (o) o.focus({ preventScroll: true }) } }); paint(); here(0);
+  window.MENU = { act, toast, veil, closeRoom, openRoom, openFull, closeFull, full, speak, send, fetchBible, room, ball, mid, fill }; window.__act = (k, s) => act(k, s ? $(s) : null);
 }
