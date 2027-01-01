@@ -1,0 +1,35 @@
+/* THE CHURCH'S DETAILS. This is the only file to change when a time, an address, a link, a sermon or an event changes.
+   Two languages: { es: 'Spanish', en: 'English' }. Without en, the Spanish one shows in both. Leave something empty ('') and the page leaves it out.
+   AFTER EVERY CHANGE raise the version number. Without that, phones keep showing the old page. */
+const CHURCH = {
+  version:   '0.7',
+  site:      'https://messageoflife.church/',
+
+  /* the services, in the order of the week */
+  services: [
+    { day: { es: 'Domingo',   en: 'Sunday' },    time: '10:30 AM' },
+    { day: { es: 'Miércoles', en: 'Wednesday' }, time: '7:00 PM' }
+  ],
+
+  street:    '4447 Manson Pike',
+  city:      'Murfreesboro',
+  state:     'TN',
+  zip:       '37129',
+  phone:     '+1 (615) 931-7070',
+  info:      'info@messageoflife.church',
+  pastor:    'pastor@messageoflife.church',
+  prayer:    'prayer@messageoflife.church',
+  youtube:   'https://www.youtube.com/@MessageofLifeMinistries',
+
+  whatsapp:  '',     // such as 'https://wa.me/16155551234'
+  give:      '',     // link to the payment company's page
+  shop:      '',     // link to the online store
+
+  /* newest first. video: link to the sermon on YouTube. pdf: a file in the sermons folder, one for each language */
+  /* such as:  { title: { es: 'Título', en: 'Title' }, about: { es: 'Juan 3:16', en: 'John 3:16' }, video: 'https://youtu.be/...', pdf: { es: 'sermons/titulo.pdf', en: 'sermons/title.pdf' } } */
+  sermons: [],
+  /* such as:  { title: { es: 'Vigilia', en: 'Prayer night' }, about: { es: '5 de marzo, 7:00 PM', en: 'March 5, 7:00 PM' }, picture: 'img/vigilia.webp' } */
+  events: [],
+  /* such as:  { title: { es: 'Camiseta', en: 'T-shirt' }, picture: 'img/camiseta.webp' } */
+  goods: []
+};

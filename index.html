@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iglesia Mensaje de Vida | Message of Life Church</title>
+<meta name="description" content="Murfreesboro, Tennessee. Predicamos en español, con traducción en vivo al inglés. We preach in Spanish, with live English translation.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#13213F">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mensaje de Vida">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Iglesia Mensaje de Vida | Message of Life Church">
+<meta property="og:description" content="Murfreesboro, Tennessee. Predicamos en español, con traducción en vivo al inglés. We preach in Spanish, with live English translation.">
+<meta property="og:url" content="https://messageoflife.church/">
+<meta property="og:image" content="https://messageoflife.church/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Iglesia Mensaje de Vida, Message of Life Church, Murfreesboro, Tennessee">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.lang = (() => { try { const s = localStorage.getItem('lang'); if (s === 'es' || s === 'en') return s } catch (e) {} return /^es/i.test(navigator.language || '') ? 'es' : 'en' })()</script>
+</head>
+<body class="wait playing">
+<!-- Coastlines: Natural Earth. Tennessee outline: US Census, via us-atlas (ISC). Lettering: Alegreya and Alegreya Sans (OFL). 3D: three.js r128 (MIT). Icons: Lucide (ISC), Simple Icons (CC0). Verses: Reina-Valera 1909 and King James. -->
+<div id="world">
+<canvas id="c" aria-hidden="true"></canvas>
+<header class="top"><img src="img/logo-header.svg" width="176" height="46" alt="Message of Life Church"><div class="acts ui"><div class="switch" role="group" aria-label="Idioma / Language"><button type="button" lang="es" data-l="es" aria-label="Español">ES</button><button type="button" lang="en" data-l="en" aria-label="English">EN</button></div><button type="button" id="burger" data-go="menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" class="ln"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></svg><span class="sr"><span class="t" lang="es">Menú</span><span class="t" lang="en">Menu</span></span></button></div></header>
+<main id="road">
+  <section class="stop hero"><div class="in">
+    <h1><span lang="es">Iglesia<br>Mensaje de&nbsp;Vida</span><span lang="en">Message of&nbsp;Life<br>Church</span></h1>
+    <p class="lead t" lang="es">Somos una iglesia en <span data-f="city"></span>, Tennessee. Predicamos en español, con traducción en vivo al inglés.</p>
+    <p class="lead t" lang="en">We’re a church in <span data-f="city"></span>, Tennessee. We preach in Spanish, with live English translation.</p>
+  </div></section>
+  <section class="stop"><div class="in">
+    <h2><span class="t" lang="es">Visítanos</span><span class="t" lang="en">Visit us</span></h2>
+    <dl class="facts" data-week><div><dt><span class="t" lang="es">Dónde</span><span class="t" lang="en">Where</span></dt><dd data-f="address"></dd></div></dl>
+  </div></section>
+  <section class="stop two"><div class="in">
+    <h2><span class="t" lang="es">Se predica en español. Se&nbsp;escucha en&nbsp;inglés.</span><span class="t" lang="en">Preached in Spanish. Heard&nbsp;in&nbsp;English.</span></h2>
+    <p class="say t" lang="es">Con unos audífonos puedes escuchar el mensaje en inglés mientras se predica.</p><p class="say t" lang="en">Use a headset during the service and hear the message in English as it’s preached.</p>
+    <p class="es" lang="es">Porque de tal manera amó Dios al mundo…</p><p class="en" lang="en">For God so loved the world…</p>
+  </div></section>
+  <section class="stop verse"><div class="in">
+    <p class="t" lang="es">Id, y estando en el templo, hablad al pueblo todas las palabras de <b>esta vida</b>.</p><p class="t" lang="en">Go, stand and speak in the temple to the people all the words of <b>this life</b>.</p>
+    <cite><span class="t" lang="es">Hechos 5:20, Reina-Valera 1909</span><span class="t" lang="en">Acts 5:20, King James Version</span></cite>
+  </div></section>
+  <section class="stop"><div class="in">
+    <div class="hh"><h2><span class="t" lang="es">Habla con nosotros</span><span class="t" lang="en">Talk to us</span></h2><a class="yt" data-h="youtube" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true" class="fl"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a></div>
+    <dl class="facts mail"><div><dt><span class="t" lang="es">Llámanos</span><span class="t" lang="en">Call us</span></dt><dd data-f="phone"></dd></div><div><dt><span class="t" lang="es">Preguntas</span><span class="t" lang="en">Questions</span></dt><dd data-f="info"></dd></div><div><dt>Pastor</dt><dd data-f="pastor"></dd></div><div><dt><span class="t" lang="es">Oración</span><span class="t" lang="en">Prayer</span></dt><dd data-f="prayer"></dd></div><div data-row><dt><span class="t" lang="es">En línea</span><span class="t" lang="en">Online</span></dt><dd><a data-h="youtube" rel="noopener"><span class="t" lang="es">Míranos en YouTube</span><span class="t" lang="en">Watch on YouTube</span></a></dd></div></dl>
+  </div></section>
+  <section class="stop end"><div class="in"><strong lang="es">Iglesia Mensaje de Vida</strong><strong lang="en">Message of Life Church</strong><p><span data-f="when"></span><br><span data-f="place"></span></p><p class="ver"><span class="t" lang="es">Versión</span><span class="t" lang="en">Version</span> <span data-f="version"></span></p></div></section>
+</main>
+<button type="button" id="next" class="ui"><span class="w"><span class="t" lang="es">Siguiente</span><span class="t" lang="en">Next</span></span><svg viewBox="0 0 24 24" aria-hidden="true" class="ln"><path d="m6 9 6 6 6-6" /></svg></button>
+<div id="dim" class="ui"></div>
+<nav id="nav" class="ui"></nav>
+</div>
+<button type="button" id="skip" class="ui"><span class="t" lang="es">Saltar</span><span class="t" lang="en">Skip</span></button>
+<div id="veil" class="ui"></div>
+<div id="menu" class="ui" role="dialog" aria-modal="true" hidden></div>
+<div id="room" class="ui" role="dialog" aria-modal="true" hidden></div>
+<div id="toast" role="status"></div>
+<div class="load" id="ld"><div><strong lang="es">Iglesia Mensaje de Vida</strong><strong lang="en">Message of Life Church</strong><p><span data-f="when"></span><br><span data-f="place"></span></p><u></u><div id="sos" hidden><p><span class="t" lang="es">Está tardando más de lo normal.</span><span class="t" lang="en">This is taking longer than usual.</span></p><button type="button"><span class="t" lang="es">Abrir sin 3D</span><span class="t" lang="en">Open without 3D</span></button></div>
+<noscript><style>.load u,.load p{display:none}.load p.js{display:block}</style><p class="js" lang="es">Activa JavaScript en tu navegador para ver esta página.</p><p class="js" lang="en">Turn on JavaScript in your browser to see this page.</p></noscript></div></div>
+<button type="button" id="fresh" class="ui" hidden><span class="t" lang="es">Hay una versión nueva. Toca para abrirla.</span><span class="t" lang="en">There is a new version. Tap to open it.</span></button>
+<script src="church.js"></script>
+<script src="words.js"></script>
+<script src="icons.js"></script>
+<script src="base.js"></script>
+<script src="menu.js"></script>
+<script>PAGE.start()</script>
+</body>
+</html>
