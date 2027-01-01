@@ -85,12 +85,12 @@ window.MAP = (() => {
     const link = `href="${GOAL}" rel="noopener"`, one = CHURCH.street || CHURCH.city, two = CHURCH.street ? TOWN : '';
     box.innerHTML = `<a class="all" ${link} tabindex="-1" aria-hidden="true"></a><button type="button" class="shut">${ICON.close}<span class="sr">${pair('close')}</span></button><div class="low"><p class="names" aria-hidden="true"><b>Tennessee</b><b>${CHURCH.city}</b><b class="end">${one}<small>${two}</small></b></p><p class="sr">${one}, ${two}</p><a class="gold" ${link}><u></u>${ICON.visit}<b>${pair(APPLE ? 'openapple' : 'openmap')}</b></a><p class="say" role="status"><span>${pair('mapnow')}</span></p>${APPLE ? `<a class="or" href="${LINKS.directions}" rel="noopener">${pair('orgoogle')}</a>` : ''}</div>`;
     body.append(box); void box.offsetWidth; box.classList.add('on'); body.classList.add('fly-on'); $('#world').inert = true; box.querySelector('.gold').focus({ preventScroll: true });
-    box.querySelector('.shut').onclick = e => { e.stopPropagation(); back() }; box.oncontextmenu = e => { if (e.target.closest('.all')) e.preventDefault() }; const t0 = performance.now(); box.addEventListener('click', e => { if (!e.target.closest('a')) return; if (performance.now() - t0 < 450) e.preventDefault(); else left() });      // the second half of a double tap is not a wish to skip
+    box.querySelector('.shut').onclick = e => { e.stopPropagation(); back() }; box.oncontextmenu = e => { if (e.target.closest('.all')) e.preventDefault() }; const t0 = performance.now(); box.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (performance.now() - t0 < 450) e.preventDefault(); else left(APPLE && !a.matches('.or')) });      // the second half of a double tap is not a wish to skip
   }
   const tell = k => { if (box) box.querySelector('.say').innerHTML = `<span>${pair(k)}</span>` };
   /* Google Maps has been asked for, by a tap or at the end of the flight. If this page is still here after a while, it says what to do.
-     On a real iPhone the map came only after a tap on the button (in the private preview), so there it says so sooner */
-  function left() { if (!on) return; on.sent = true; if (navigator.onLine === false) return tell('needsignal'); tell('mapgo'); clearTimeout(on.late); on.late = setTimeout(() => on && tell('mapnot'), APPLE ? 1800 : 5000) }
+     On a real iPhone the map came only after a tap on the button (in the private preview), so there it says so sooner; a page that loads gets its time */
+  function left(app) { if (!on) return; on.sent = true; if (navigator.onLine === false) return tell('needsignal'); tell('mapgo'); clearTimeout(on.late); on.late = setTimeout(() => on && tell('mapnot'), app ? 1800 : 5000) }
   const clean = () => { if (!box) return; const q = box; box = null; q.classList.remove('on'); q.inert = true; body.classList.remove('fly-on'); $('#world').inert = false; setTimeout(() => q.remove(), 320) };
   /* the end, back at the stop with the address */
   function done() { const o = on; if (!o) return; on = null; clearTimeout(o.late); clearTimeout(o.safe); clean(); show(false); PAGE.surface(); const a = $('[data-stop=visit] [data-f=address] a'); if (a) a.focus({ preventScroll: true }) }
@@ -111,13 +111,16 @@ window.MAP = (() => {
   /* ---------- who starts it: every link that shows the address. 'Directions' on a gold button and in the gold button's list opens Google Maps at once ---------- */
   const address = el => { const a = el && el.closest && el.closest('a[href]'); return a && a.href === new URL(LINKS.directions, location).href && !a.closest('#fly,.dial,.gold') ? a : null };
   function start(a) { if (!can()) return false; const o = window.MENU ? MENU.mid(a) : {}; if (window.MENU) MENU.shut(true); return fly(a, o) }
-  /* a finger: an iPhone makes a click out of a touch only if it finds a link right there and nothing else changes in that moment. So the flight starts from the finger itself, when it
-     leaves the address where it came down, and the whole row of the address counts, not only its letters. Moving away (a swipe) or holding on (the phone's own menu) is not a tap */
-  const row = (el, x, y) => { const q = el && el.closest && el.closest('.stop.on') && $('.stop.on [data-f=address]'), r = q && q.parentElement.getBoundingClientRect(); return r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom ? address(q.querySelector('a')) : null };
-  let finger = null; const at1 = e => e.changedTouches[0];
-  addEventListener('touchstart', e => { const q = at1(e), a = !on && e.touches.length === 1 && (address(e.target) || row(e.target, q.clientX, q.clientY)); finger = a ? { a, x: q.clientX, y: q.clientY, t: e.timeStamp } : null }, { passive: true });
-  addEventListener('touchmove', e => { const q = at1(e); if (finger && Math.hypot(q.clientX - finger.x, q.clientY - finger.y) > 14) finger = null }, { passive: true }); addEventListener('touchcancel', () => { finger = null });
-  addEventListener('touchend', e => { const f = finger; finger = null; if (f && e.timeStamp - f.t < 900 && start(f.a) && e.cancelable) e.preventDefault() }, { passive: false });
+  /* a finger on a stop: an iPhone makes a click out of a touch only if it finds a link right there and nothing else changes in that moment. So the flight starts from the finger itself, when
+     it leaves the address where it came down, and the whole row of the address counts, not only its letters. A swipe, a hold that selects the words, a finger that stops a gliding list and
+     a key held down (a new tab) are not such a tap. Everything else, and the address inside a page that slides in, goes through the click: the guard against double taps in menu.js is there */
+  const row = (el, x, y) => { const st = el && el.closest && el.closest('.stop.on'), q = st && st.querySelector('[data-f=address]'), r = q && q.parentElement.getBoundingClientRect(); return st && (address(el) || (r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom ? address(q.querySelector('a')) : null)) };
+  let finger = null, rolled = -1e4; const at1 = e => e.changedTouches[0], glass = () => window.visualViewport ? visualViewport.scale : 1;
+  addEventListener('scroll', e => { rolled = e.timeStamp; finger = null }, { capture: true, passive: true });
+  addEventListener('touchstart', e => { const q = at1(e), a = !on && e.touches.length === 1 && e.timeStamp - rolled > 150 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && row(e.target, q.clientX, q.clientY); finger = a ? { a, x: q.clientX, y: q.clientY, t: e.timeStamp } : null }, { passive: true });
+  const moved = e => { const q = at1(e); return Math.hypot(q.clientX - finger.x, q.clientY - finger.y) * glass() > 14 };
+  addEventListener('touchmove', e => { if (finger && moved(e)) finger = null }, { passive: true }); addEventListener('touchcancel', () => { finger = null });
+  addEventListener('touchend', e => { const f = finger, far = f && moved(e); finger = null; if (f && !far && e.timeStamp - f.t < 800 && getSelection().isCollapsed && start(f.a) && e.cancelable) e.preventDefault() }, { passive: false });
   /* a mouse, the keyboard, VoiceOver */
   document.addEventListener('click', e => {
     const a = address(e.target); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; if (on || start(a)) return e.preventDefault();
