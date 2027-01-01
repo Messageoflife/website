@@ -39,17 +39,29 @@ window.READER = (() => {
   async function now() { if (view !== 'read' || !S.v) return null; const o = es() ? 'en' : 'es', [c, v] = BIBLE.swap(S.b, S.c, S.v, o), to = v + S.to - S.v, a = { b: S.b, c: S.c, v: S.v, to: S.to }, b = { b: S.b, c, v, to }, [x, y] = await Promise.all([BIBLE.load(root.lang, S.b), BIBLE.load(o, S.b)]), p = text(x, a.c, a.v, a.to), q = text(y, b.c, b.v, b.to), [E, N, e, n] = es() ? [a, b, p, q] : [b, a, q, p]; return { r: [BIBLE.ref(E, 'es'), BIBLE.ref(N, 'en')], es: e, en: n } }
 
   /* ---------- showing things ---------- */
-  const put = (k, html, el) => { view = k; MENU.openFull('bib ' + k, el, html, say('Biblia', 'Bible')); wire(); kept() };
+  const put = (k, html, el) => { view = k.split(' ')[0]; MENU.openFull('bib ' + k, el, html, say('Biblia', 'Bible')); wire(); kept() };
   let saving; const save = () => { clearTimeout(saving); saving = setTimeout(() => { const c = navigator.connection; if (!(c && c.saveData)) BIBLE.keep(root.lang) }, 1500) };
-  function openStart(el) { turnNo++; put('start', `${head()}<div class="sc">${ROOM3D.html(PART)}</div>`, el); tell0(); save() }
+  function openStart(el, more = '') { turnNo++; trip = null; put('start' + more, `${head()}<div class="sc">${ROOM3D.html(PART)}</div>`, el); tell0(); save() }
   async function openRead(r, from = -1, el) {
     const n = ++turnNo, slow = setTimeout(() => full.classList.add('busy'), 350); Object.assign(S, { b: r.b, c: r.c, v: r.v || 0, to: r.to || r.v || 0, from }); let h;
     try { h = await readView() } catch (e) { clearTimeout(slow); full.classList.remove('busy', 'leaving'); if (n !== turnNo) return; lost(); if (view !== 'start' || !full.classList.contains('on')) openStart(el); return } clearTimeout(slow); if (n !== turnNo) return;
     Object.assign(pick, { b: S.b, c: S.c, v: S.v || 1 }); remember(); put('read', h, el); seek(); tools(); save();
   }
+  /* ---------- the way in: every verse that is looked up, tapped or sent from another page is fetched from the shelf. The camera faces the wall, goes to the book, takes it out, opens it and goes into the page.
+     A tap skips the trip. With less motion, or where 3D can't run, the page opens right away. near: the book already stands in front */
+  let trip = null, shelfUp = null;
+  async function go(r, from = -1, el, near) {
+    if (trip) return; if (calm || !SHELF.can()) return openRead(r, from, el);
+    const text = BIBLE.load(root.lang, r.b), here = view === 'start' && ROOM3D.s && ROOM3D.s.live, page = view === 'read'; text.catch(() => {});
+    if (!here) { const up = new Promise(ok => { shelfUp = ok }); openStart(el, page ? ' page' : ''); trip = { up } } else trip = { up: Promise.resolve() };
+    const me = trip, n = turnNo, stop = new Promise(ok => { me.stop = ok }); full.classList.remove('typing'); full.classList.add('leaving', 'trip'); const a = document.activeElement; if (a && a.blur) a.blur();
+    full.insertAdjacentHTML('beforeend', `<button type="button" class="skip2" data-do="skip"><b>${BIBLE.ref(r, root.lang)}</b><span>${P2('Saltar', 'Skip')}</span></button>`); $('.skip2', full).focus({ preventScroll: true });
+    let bad = false; try { await Promise.race([stop, text.then(() => new Promise(() => {})), me.up.then(() => ROOM3D.fly({ i: r.b - 1, c: r.c, v: r.v || 0, to: r.to || r.v || 0, text, near, white: page })), new Promise(ok => setTimeout(ok, 12000))]) } catch (e) { bad = true }
+    trip = null; if (n !== turnNo || !view) return; if (!bad) return openRead(r, from, el); Object.assign(pick, { b: r.b, c: r.c, v: r.v || 1 }); lost(); openStart(el);
+  }
   const tell0 = () => document.dispatchEvent(new Event('reader'));
   /* at: a place to open right away, such as 'Isaías 41:10', with the Spanish Bible's numbers */
-  const open = (el, at) => { const r = at && BIBLE.parse(at); return r ? openRead(mine(r), -1, el) : openStart(el) }, off = () => { turnNo++; view = ''; SHELF.stop(); tell0() };
+  const open = (el, at) => { const r = at && BIBLE.parse(at); return r ? go(mine(r), -1, el) : openStart(el) }, off = () => { turnNo++; trip = null; view = ''; SHELF.stop(); tell0() };
   const step = d => { let { b, c } = S; c += d; if (c < 1) { if (b === 1) return; b--; c = BOOKS[b - 1].ch } else if (c > BOOKS[b - 1].ch) { if (b === 66) return; b++; c = 1 } openRead({ b, c }) };
 
   /* ---------- typing a book and a verse ---------- */
@@ -65,7 +77,7 @@ window.READER = (() => {
         hits.innerHTML = html; if (r.ch && r.ch <= top.ch) try { const d = (await BIBLE.load(l, top.n)).c[r.ch - 1], x = $('.first', hits); if (n === ask && x) x.textContent = r.v > d.length ? say(`Ese capítulo tiene ${d.length} versículos.`, `That chapter has ${d.length} verses.`) : d[(r.v || 1) - 1] } catch (e) {}
       };
       q.oninput = show; q.onfocus = () => { if (q.value) setTimeout(() => q.select(), 0) }; $('.wipe', f).onclick = () => { q.value = ''; q.focus(); show() };
-      f.onsubmit = e => { e.preventDefault(); const r = BIBLE.read(q.value), b = r.list[0]; if (!b) { if (!q.value.trim() && view === 'start') return DO.dialgo(); return toast('Escribe, por ejemplo, Juan 3:16', 'Type, for example, John 3:16') } q.blur(); openRead({ b: b.n, c: lim(r.ch, 1, b.ch), v: r.v, to: r.to }) };
+      f.onsubmit = e => { e.preventDefault(); const r = BIBLE.read(q.value), b = r.list[0]; if (!b) { if (!q.value.trim() && view === 'start') return DO.dialgo(); return toast('Escribe, por ejemplo, Juan 3:16', 'Type, for example, John 3:16') } q.blur(); go({ b: b.n, c: lim(r.ch, 1, b.ch), v: r.v, to: r.to }) };
     }
     $$('[data-first]', full).forEach(async n => { const r = mine(READ[n.dataset.first]); try { const s = (await BIBLE.load(root.lang, r.b)).c[r.c - 1][(r.v || 1) - 1]; n.textContent = s.length > 74 ? s.slice(0, s.lastIndexOf(' ', 72)).replace(/[,;:.]$/, '') + '…' : s } catch (e) {} });
     if ($('.wh', full)) dials();
@@ -88,19 +100,19 @@ window.READER = (() => {
     fill('b', BOOKS.map(b => `<b>${b[l]}</b>`), pick.b); fill('c', nums(BOOKS[pick.b - 1].ch), pick.c); fill('v', nums(pick.v), pick.v); ['b', 'c', 'v'].forEach(wireOne); tell(); verses().then(tell).catch(() => { if (live()) lost() });
     /* turned on its side, or a window of another size: the dials keep their place */
     const ro = new ResizeObserver(() => { if (!live()) return ro.disconnect(); for (const k of ['b', 'c', 'v']) { const x = D[k], len = x.y ? x.w.clientHeight : x.w.clientWidth, pad = Math.max(0, (len - x.st) / 2), t = $('.tr', x.w); if (Math.abs(parseFloat(x.y ? t.style.paddingTop : t.style.paddingLeft) - pad) < .6) continue; t.style[x.y ? 'paddingBlock' : 'paddingInline'] = pad + 'px'; x.w[x.s] = (pick[k] - 1) * x.st; bend(k) } }); ['b', 'c', 'v'].forEach(k => ro.observe(D[k].w));
-    requestAnimationFrame(() => setTimeout(() => { if (live()) o.after(box, { spinTo, pick, calm, open: () => DO.dialgo() }) }, 30));
+    requestAnimationFrame(() => setTimeout(() => { if (live()) o.after(box, { spinTo, pick, calm, open: () => DO.dialgo() }); if (live() && shelfUp) { shelfUp(); shelfUp = null } }, 30));
   }
 
   /* ---------- taps ---------- */
   const DO = {
     start: () => openStart(), prev: () => step(-1), nextc: () => step(1), wipe() {},
     send: async () => { try { const n = await now(); if (n) MENU.send(`“${es() ? n.es : n.en}” ${n.r[es() ? 0 : 1]}`) } catch (e) { const d = (await BIBLE.load(root.lang, S.b)); MENU.send(`“${text(d, S.c, S.v, S.to)}” ${BIBLE.ref(S, root.lang)}`) } },
-    dialgo: async () => { if (full.classList.contains('leaving')) return; const n = turnNo; BIBLE.load(root.lang, pick.b).catch(() => {}); if (!calm) await ROOM3D.leave(full); if (n === turnNo) openRead({ b: pick.b, c: pick.c, v: pick.v, to: pick.v }) },
+    dialgo: () => go({ b: pick.b, c: pick.c, v: pick.v, to: pick.v }, -1, null, !(ROOM3D.s && ROOM3D.s.z > .3)), skip: () => trip && trip.stop(),
     /* the same place in the other language */
     lang: () => { const t = es() ? 'en' : 'es'; if (view === 'read') { const [c, v] = BIBLE.swap(S.b, S.c, S.v || 1, t); MENU.speak(t); openRead({ b: S.b, c, v: S.v ? v : 0, to: S.v ? v + S.to - S.v : 0 }, S.from) } else { const [c, v] = BIBLE.swap(pick.b, pick.c, pick.v, t); pick.c = c; pick.v = v; MENU.speak(t); openStart() } }
   };
-  full.addEventListener('click', e => { const el = e.target.closest('[data-do],[data-read],[data-hit],[data-v]'); if (!el || !view) return; const d = el.dataset;
-    if (d.hit) return openRead(JSON.parse(d.hit)); if (d.read) return openRead(mine(READ[d.read]), +d.read); if (d.do) return DO[d.do] && DO[d.do]();
+  full.addEventListener('click', e => { if (trip) { if (!e.target.closest('[data-go]')) trip.stop(); return } const el = e.target.closest('[data-do],[data-read],[data-hit],[data-v]'); if (!el || !view) return; const d = el.dataset;
+    if (d.hit) return go(JSON.parse(d.hit)); if (d.read) return go(mine(READ[d.read]), +d.read); if (d.do) return DO[d.do] && DO[d.do]();
     /* a tap on a verse takes it, a second tap lets it go */ if (String(getSelection())) return; const v = +d.v, same = S.v === v && S.to === v; S.v = S.to = same ? 0 : v; if (!same) { pick.v = v; remember() } $$('.vr', full).forEach(x => { const q = +x.dataset.v; x.classList.toggle('sel', !!S.v && q >= S.v && q <= S.to) }); tools() });
   return { open, off, now, at: () => view, state: S, pick };
 })();
