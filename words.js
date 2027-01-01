@@ -2,6 +2,7 @@
 const DRAFT = document.documentElement.hasAttribute('data-draft'), SITE = CHURCH.site.replace(/^https?:\/\/|\/$/g, '');
 const WORDS = {
   home: ['Inicio', 'Home'], visit: ['Visítanos', 'Visit'], sermons: ['Prédicas', 'Sermons'], pdfs: ['Prédicas en PDF', 'Sermon PDFs'], bible: ['Biblia', 'Bible'], events: ['Eventos', 'Events'], give: ['Ofrendar', 'Give'], shop: ['Tienda', 'Shop'], contact: ['Oración y contacto', 'Prayer and contact'], app: ['App en tu teléfono', 'App on your phone'],
+  first: ['Tu primera visita', 'Your first visit'], who: ['Quiénes somos', 'Who we are'], where: ['Dónde', 'Where'], doors: ['Para el servicio abrimos a las', 'Doors open for the service at'], believe: ['Lo que creemos', 'What we believe'], questions: ['¿Tienes una pregunta?', 'Have a question?'], topastor: ['Escríbele al pastor', 'Write to the pastor'],
   menu: ['Menú', 'Menu'], comingsoon: ['Muy pronto', 'Coming soon'], close: ['Cerrar', 'Close'], ask: ['¿Oramos<br>por ti?', 'Can we pray<br>for you?'], reach: ['Contacto', 'Contact'], sample: ['Ejemplo', 'Sample'],
   directions: ['Cómo llegar', 'Directions'], call: ['Llámanos', 'Call us'], whatsapp: ['WhatsApp', 'WhatsApp'], pray: ['Pide oración', 'Ask for prayer'], share: ['Comparte', 'Share'],
   watch: ['Ver', 'Watch'], week: ['Cada semana', 'Every week'], service: ['Servicio', 'Service'], soon: ['Próximos eventos', 'Coming up'], allvid: ['Todas las prédicas en YouTube', 'All sermons on YouTube'], channel: ['Las prédicas están en nuestro canal de YouTube.', 'Our sermons are on our YouTube channel.'],

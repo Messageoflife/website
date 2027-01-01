@@ -4,7 +4,7 @@
 importScripts('church.js', 'bible.js');
 const NAME = 'church-' + CHURCH.version, FILES = ["./", "base.js", "bible.css", "bible.js", "church.js", "clouds.js", "daily.json", "day.js", "dove.js", "dust.js", "fonts.css", "globe.js", "gold-dust.js", "helpers.js", "icons.js", "img/app-icon.png", "img/land-sdf.webp", "img/land.png", "img/logo-header.svg", "img/planet.webp", "img/puffs.webp", "img/share.jpg", "intro16.js", "menu.js", "moves.js", "page.js", "pdf.js", "reader.js", "room.js", "shelf.js", "site.css", "stage.js", "three.min.js", "way.js", "words.js", "world.js"];
 
-self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))).then(() => CHURCH.zelleCode && c.add(new Request(CHURCH.zelleCode, { cache: 'reload' })).catch(() => {}))).then(() => self.skipWaiting())));
+self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))).then(() => Promise.all([CHURCH.zelleCode, CHURCH.leader && CHURCH.leader.photo].filter(Boolean).map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {}))))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(n => n.startsWith('church-') && n !== NAME || n.startsWith('bible-') && n !== BIBLE.copy).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(self.registration.scope) || q.headers.has('range')) return;
