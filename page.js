@@ -40,7 +40,7 @@ if (!PAGE.flat) {
 
   const room = d => { const q = panels[at].firstElementChild, m = q.scrollHeight - q.clientHeight; return m > 12 && (d > 0 ? q.scrollTop < m - 2 : q.scrollTop > 2) }, mine = e => e.target.closest && e.target.closest('.ui');
   let tx = 0, ty = 0, mode = '', inside = false, slop = 8, wt = 0, wa = 0;
-  addEventListener('touchstart', e => { if (!step) return; inside = !!e.target.closest('.in'); slop = mine(e) ? 15 : 8; mode = mine(e) && !e.target.closest('#next,body:not(.dial-on) .ball') || pause ? 'ui' : e.touches.length > 1 ? 'zoom' : busy() && !film ? 'dead' : 'wait'; tx = e.touches[0].clientX; ty = e.touches[0].clientY }, { passive: true });
+  addEventListener('touchstart', e => { if (!step) return; inside = !!e.target.closest('.in'); slop = mine(e) ? 15 : 8; mode = mine(e) && !e.target.closest('#next,.up,body:not(.dial-on) .ball') || pause ? 'ui' : e.touches.length > 1 ? 'zoom' : busy() && !film ? 'dead' : 'wait'; tx = e.touches[0].clientX; ty = e.touches[0].clientY }, { passive: true });
   addEventListener('touchmove', e => {
     if (!step || mode === 'zoom' || mode === 'ui' || e.touches.length > 1) return; const dx = tx - e.touches[0].clientX, dy = ty - e.touches[0].clientY;
     if (mode === 'wait' && Math.abs(dx) < slop && Math.abs(dy) < slop) return;                                     // a tap may wobble a little
@@ -52,7 +52,7 @@ if (!PAGE.flat) {
     if (!busy() && room(d)) return; e.preventDefault(); if (tail || a < 4 || busy() && !film) return; fly(d > 0 ? 1 : -1);
   }, { passive: false });
   addEventListener('keydown', e => {
-    if (!step || pause || e.altKey || e.ctrlKey || e.metaKey) return; const on = e.target.closest && e.target.closest('a,button'), d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key] || (e.key === ' ' && !on ? (e.shiftKey ? -1 : 1) : 0); if (!d) return;
+    if (!step || pause || body.classList.contains('dial-on') || e.altKey || e.ctrlKey || e.metaKey) return; const on = e.target.closest && e.target.closest('a,button'), d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key] || (e.key === ' ' && !on ? (e.shiftKey ? -1 : 1) : 0); if (!d) return;
     if (!busy() && room(d)) { panels[at].firstElementChild.scrollBy({ top: d * 120, behavior: 'smooth' }); e.preventDefault(); return } e.preventDefault(); if (!e.repeat) fly(d);
   });
   $('#next').onclick = () => fly(1); $('#skip').onclick = () => { if (film) t = END };

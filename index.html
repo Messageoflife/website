@@ -28,7 +28,7 @@
 <script>document.documentElement.lang = (() => { try { const s = localStorage.getItem('lang'); if (s === 'es' || s === 'en') return s } catch (e) {} return /^es/i.test(navigator.language || '') ? 'es' : 'en' })()</script>
 </head>
 <body class="wait playing">
-<!-- Coastlines: Natural Earth. Tennessee outline: US Census, via us-atlas (ISC). Lettering: Alegreya and Alegreya Sans (OFL). 3D: three.js r128 (MIT). Icons: Lucide (ISC), Simple Icons (CC0). Verses: Reina-Valera 1909 and King James. -->
+<!-- Coastlines: Natural Earth. Tennessee outline: US Census, via us-atlas (ISC). Lettering: Alegreya and Alegreya Sans (OFL). 3D: three.js r128 (MIT). Icons: Lucide (ISC), Tabler Icons (MIT), Simple Icons (CC0). Verses: Reina-Valera 1909 and King James. -->
 <div id="world">
 <canvas id="c" aria-hidden="true"></canvas>
 <header class="top"><img src="img/logo-header.svg" width="176" height="46" alt="Message of Life Church"><div class="acts ui"><div class="switch" role="group" aria-label="Idioma / Language"><button type="button" lang="es" data-l="es" aria-label="Español">ES</button><button type="button" lang="en" data-l="en" aria-label="English">EN</button></div><button type="button" id="burger" data-go="menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" class="ln"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></svg><span class="sr"><span class="t" lang="es">Menú</span><span class="t" lang="en">Menu</span></span></button></div></header>
@@ -72,6 +72,7 @@
 <script src="church.js"></script>
 <script src="words.js"></script>
 <script src="icons.js"></script>
+<script src="globe.js"></script>
 <script src="base.js"></script>
 <script src="menu.js"></script>
 <script>PAGE.start()</script>
