@@ -15,11 +15,11 @@ const streak = () => { let n = 0, i = KEEP.days.includes(stamp(ago(0))) ? 0 : 1;
 const ORDER = Object.keys(GAME).map(Number).sort((a, b) => a - b), EACH = 100 / ORDER.length, next = n => ORDER[ORDER.indexOf(n) + 1];
 /* how well a verse is known, 0 to 100, for each language on its own: every game counts the same, with its best result */
 const result = (v, n) => KEEP.v[v.id]?.[lang]?.[n], clean = (v, n) => Math.min(1, Math.max(0, +result(v, n)?.a || 0)), known = v => Math.floor(ORDER.reduce((s, n) => s + EACH * clean(v, n), 0) + 1e-9);
-const stepOf = v => ORDER.find(n => !result(v, n)) || ORDER.find(n => clean(v, n) < 1) || ORDER.at(-1);
+const stepOf = v => ORDER.find(n => !result(v, n)) || ORDER.find(n => clean(v, n) < 1) || ORDER[ORDER.length - 1];
 const clock = s => s < 60 ? `${s} s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 /* ---------- words ---------- */
-const NAMES = new Set('Dios Jehová Cristo Jesús Señor Hijo Padre Espíritu Santo Jesucristo Israel Jacob Jerusalem Judá Sión David Salomón Moisés Abram Josaphat Ezechîas Jeshurun Egipto Egipcios Asiria JAH Altísimo Omnipotente Consolador Redentor Criador Formador Hacedor Poderoso Escrituras Abba God LORD Lord Christ Jesus Son Father Spirit I O GOD JEHOVAH Judah Zion Solomon Moses Jehoshaphat Hezekiah Jesurun Egypt Egyptians Assyria Almighty Comforter Holy Ghost High God’s Father’s LORD’S God-ward Pablo Pedro Simón Juan Judas María Marta José Josué Abraham Isaac Saúl Saulo Samuel Elías Daniel Ephraim Faraón Pilato Felipe Satanás Selah Paul Peter Simon John Mary Martha Joseph Joshua Saul Pilate Philip Pharaoh Satan Aarón Aaron Samsón Samson Rubén Reuben Benjamín Benjamin Joab Moab Noé Noah Esaú Esau'.split(' '));
+const NAMES = new Set('Dios Jehová Cristo Jesús Señor Hijo Padre Espíritu Santo Jesucristo Israel Jacob Jerusalem Judá Sión David Salomón Moisés Abram Josaphat Ezechîas Jeshurun Egipto Egipcios Asiria JAH Altísimo Omnipotente Consolador Redentor Criador Formador Hacedor Poderoso Escrituras Abba God LORD Lord Christ Jesus Son Father Spirit I O GOD JEHOVAH Judah Zion Solomon Moses Jehoshaphat Hezekiah Jesurun Egypt Egyptians Assyria Almighty Comforter Holy Ghost High God’s Father’s LORD’S God-ward Pablo Pedro Simón Juan Judas María Marta José Josué Abraham Isaac Saúl Saulo Samuel Elías Daniel Ephraim Faraón Pilato Felipe Satanás Selah Paul Peter Simon John Mary Martha Joseph Joshua Saul Pilate Philip Pharaoh Satan Aarón Aaron Samsón Samson JEHOVÁ Lázaro Lazarus Zaqueo Zacchæus Zacchaeus Nicodemo Nicodemus Gedeón Gideon Jonás Jonah Jonas Zacarías Zacharias Zechariah Gabriel Miguel Michael Mateo Matthew Marcos Lucas Luke Bernabé Barnabas Tomás Thomas Andrés Andrew Jacobo James Timoteo Timothy Tito Titus Silas Esteban Stephen Cornelio Cornelius Herodes Herod César Cæsar Caesar Elisabet Elisabeth Ana Anna Hannah Ruth Ester Esther Débora Deborah Rebeca Rebekah Raquel Rachel Sara Sarah Eva Eve Adam Adán Caín Cain Abel Enoch Henoch Jeremías Jeremiah Isaías Isaiah Ezequiel Ezekiel Eliseo Elisha Nehemías Nehemiah Esdras Ezra Job Nathán Nathan Jonathán Jonathan Absalom Goliath Babilonia Babylon Nínive Nineveh Belén Bethlehem Nazaret Nazareth Galilea Galilee Jordán Jordan Samaria Canaán Canaan Líbano Lebanon Roma Rome Emmanuel Immanuel Mesías Messiah Messias Rubén Reuben Benjamín Benjamin Joab Moab Noé Noah Esaú Esau'.split(' '));
 const flat = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 const PRE = /^[^\p{L}\p{N}]+/u, POST = /[^\p{L}\p{N}]+$/u;
@@ -44,8 +44,8 @@ const SOUND = (() => {
 
 /* ---------- the phone ---------- */
 let lang = 'es', now = null, DAILY = [], run = 0, loop = 0;
-/* the verses: the church's list (verses.js), the one of the day (daily.json) and the ones the person brought from the Bible. The English reference is the name of a verse */
-const named = x => { const r = x.r.map(t => t.replace(/^(Salmo|Psalm)s /, '$1 ')); return VERSES.find(v => v.id === r[1]) || { id: r[1], r, es: x.es, en: x.en } };
+/* the verses: the church's list (verses.js), the one of the day (daily.json) and the ones the person brought from the Bible. The English reference is the name of a verse, or both where the two Bibles count differently: 1 Reyes 22:43 and 22:44 are one verse in English */
+const named = x => { const r = x.r.map(t => t.replace(/^(Salmo|Psalm)s /, '$1 ')); const at = t => t.slice(t.lastIndexOf(' ')); return VERSES.find(v => v.id === r[1]) || { id: at(r[0]) === at(r[1]) ? r[1] : r.join(' = '), r, es: x.es, en: x.en } };
 VERSES.forEach(v => v.id = v.r[1]);
 const whole = x => x && Array.isArray(x.r) && x.r.length === 2 && x.r.every(t => /^.+ \d+:\d+(-\d+)?$/.test(t)) && [x.es, x.en].every(t => typeof t === 'string' && t.trim());
 KEEP.own = KEEP.own.filter(whole).map(named).filter(v => !VERSES.includes(v));
@@ -103,7 +103,7 @@ function open(n, v, l) {
   const s = streak(); c.hand.innerHTML = `<div class="start">${week()}${s ? `<p class="str">${days(s)}</p>` : ''}<button type="button" class="gold" data-do="start">${T('Ya lo leí, a jugar', 'I read it, let’s play')}</button></div>`;
   c.fx = G.scene ? G.scene(el, c) || {} : {}; c.fit();
   letters0(lang).then(() => c.alive() && c.fit());
-  let last = 0; const tick = t => { if (!c.alive()) return; c.fx.tick?.(t / 1000, Math.min(.05, (t - last) / 1000 || .016)); last = t; if (!calm) loop = requestAnimationFrame(tick) }; if (c.fx.tick) { c.redraw = () => calm && tick(performance.now()); loop = requestAnimationFrame(tick) }
+  let last = 0, under = false; const tick = t => { if (!c.alive()) return; const s = !!$('.sheet.on'); if (!s || !under) c.fx.tick?.(t / 1000, Math.min(.05, (t - last) / 1000 || .016)); under = s; last = t; if (!calm) loop = requestAnimationFrame(tick) }; if (c.fx.tick) { c.redraw = () => calm && tick(performance.now()); loop = requestAnimationFrame(tick) }
   document.title = (lang === 'es' ? 'Memoriza: ' : 'Memorize: ') + v.r[lang === 'es' ? 0 : 1];
 }
 function fly(from, to) {
@@ -135,7 +135,7 @@ const ROUND = {
   },
   /* only the first letter of every word, on a few big keys */
   letters(c) {
-    const U = cut(c.text), L = U.map(u => flat(u.text)[0]); c.paint(U, () => true); c.begin(U.length); $$('.u', c.verse).forEach(x => x.classList.add('ahead'));
+    const U = cut(c.text, 1e4), L = U.map(u => flat(u.text)[0]); c.paint(U, () => true); c.begin(U.length); $$('.u', c.verse).forEach(x => x.classList.add('ahead'));
     return new Promise(done => {
       const some = [...new Set(L)], more = mixed('abcdefhilmnoprstv'.split('').filter(x => !some.includes(x))); while (some.length < 8) some.push(more.pop()); if (some.length % 2 && some.length > 8) some.push(more.pop()); some.sort();
       c.hand.innerHTML = `<div class="keys" style="--c:${some.length <= 8 ? 4 : some.length <= 10 ? 5 : some.length <= 12 ? 6 : some.length <= 15 ? 5 : some.length <= 18 ? 6 : 7}"><div>${some.map(x => `<button type="button" class="key" data-k="${x}">${x.toUpperCase()}</button>`).join('')}</div></div>`;
@@ -167,6 +167,8 @@ const ROUND = {
 /* ---------- where it is written: book, chapter and verse are part of the game ---------- */
 const spot = v => { const m = /^(.+) (\d+):([\d-]+)$/.exec(v.r[lang === 'es' ? 0 : 1]), at = BOOKS.find(b => b[lang === 'es' ? 0 : 1] === m[1]) || BOOKS[18]; return { b: m[1], c: m[2], v: m[3], at } };
 const citeOf = v => { const s = spot(v), u = (i, t) => `<span class="u" data-i="${i}"><span class="w">${t}</span></span>`; return `<p class="cite" lang="${lang}">${u('b', s.b)} ${u('c', s.c)}<span class="pu">:</span>${u('v', s.v)}</p>` };
+/* a long name ('1 Thessalonians') stays on its button: smaller letters on all of them */
+const slim = (bank, B) => { const wide = b => { const r = document.createRange(), s = getComputedStyle(b); r.selectNodeContents(b); return r.getBoundingClientRect().width > b.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) + 1 }; for (let z = Math.ceil(parseFloat(getComputedStyle(B[0]).fontSize)); z > 13 && B.some(wide); z--) bank.style.setProperty('--ts', z - 1 + 'px') };
 const REF = {
   tip: { b: ['¿En qué libro está?', 'Which book is it in?'], c: ['¿En qué capítulo?', 'Which chapter?'], v: ['¿Y en qué versículo?', 'And which verse?'] },
   /* the right one and n-1 near ones: books of the same family, numbers close by */
@@ -183,13 +185,13 @@ const REF = {
     eye.hidden = !hide;
     if (ref === 'tap') for (const p of parts) {
       c.tip(...REF.tip[p]); aim(p); const m = p === 'b' ? 4 : n, A = mixed(REF.near(c, p, m)); if (p !== 'b' && !/-/.test(s[p])) A.sort((a, b) => a - b);
-      await new Promise(done => { box.innerHTML = `<div class="bank pick p${p} n${A.length > 4 ? 6 : 4}">${A.map((t, i) => `<button type="button" class="tile" style="--i:${i}">${t}</button>`).join('')}</div>`; const B = $$('.tile', box), born = Date.now(); let over = false;
+      await new Promise(done => { box.innerHTML = `<div class="bank pick p${p} n${A.length > 4 ? 6 : 4}">${A.map((t, i) => `<button type="button" class="tile" style="--i:${i}">${t}</button>`).join('')}</div>`; const B = $$('.tile', box), born = Date.now(); let over = false; if (p === 'b') slim(box.firstElementChild, B);
         box.firstElementChild.onclick = e => { const b = e.target.closest('.tile'); if (!b || over || b.classList.contains('dim') || Date.now() - born < 200) return; if (b.textContent === s[p]) { over = true; c.right(p, b); b.classList.add('used'); setTimeout(done, calm ? 60 : 260) } else { c.wrong(b); b.classList.add('dim'); if (c.slip >= 2) B.find(x => x.textContent === s[p]).classList.add('hint') } } });
       if (!c.alive()) return;
     }
     if (ref === 'order') {
       c.tip('Arma la cita: libro, capítulo y versículo.', 'Build the reference: book, chapter, verse.'); const extra = [REF.near(c, 'b', 2)[1], REF.near(c, 'v', 6).find(x => x !== s.v && x !== s.c) || '9'], A = [...mixed([s.b, extra[0]]), ...mixed([s.c, s.v, extra[1]])];   /* the books in one row, the numbers in the other */
-      await new Promise(done => { box.innerHTML = `<div class="bank pick mix">${A.map((t, i) => `<button type="button" class="tile${/^\d[\d-]*$/.test(t) ? ' num' : ''}" style="--i:${i}">${t}</button>`).join('')}</div>`; const B = $$('.tile', box); let k = 0; aim(parts[0]);
+      await new Promise(done => { box.innerHTML = `<div class="bank pick mix">${A.map((t, i) => `<button type="button" class="tile${/^\d[\d-]*$/.test(t) ? ' num' : ''}" style="--i:${i}">${t}</button>`).join('')}</div>`; const B = $$('.tile', box); let k = 0; slim(box.firstElementChild, B.slice(0, 2)); aim(parts[0]);
         box.firstElementChild.onclick = e => { const b = e.target.closest('.tile'); if (!b || b.disabled || k >= 3) return; if (b.textContent === s[parts[k]]) { c.right(parts[k], b); b.disabled = true; b.classList.add('used'); B.forEach(x => x.classList.remove('hint')); k++; if (k < 3) aim(parts[k]); else { c.point(null); setTimeout(done, calm ? 60 : 420) } } else { c.wrong(b); if (c.slip >= 2) B.find(x => !x.disabled && x.textContent === s[parts[k]]).classList.add('hint') } } });
     }
     if (ref === 'type') {
@@ -224,7 +226,7 @@ function end(c) {
   mine[c.n] = { a: Math.max(clean(c.v, c.n), c.asked ? c.clean / c.asked : 1), s: best }; const m = known(c.v), d = stamp(new Date()); if (!KEEP.days.includes(d)) KEEP.days = [...KEEP.days, d].slice(-400); keep();
   c.el.dataset.stage = 'end'; c.round = c.G.rounds.length; c.set('--p', 1); c.p = 1; c.point(null); SOUND.end(); c.verse.className = 'verse'; $$('.cite .u', c.el).forEach(x => x.className = 'u'); c.paint(cut(c.text, 99, 3)); const s = streak();
   c.hand.style.height = ''; c.hand.classList.remove('long'); c.tip('', ''); c.hand.innerHTML = `<div class="done"><h2 tabindex="-1">${T('Amén', 'Amen')}</h2><dl><div style="--m:${m}" class="know"><dt>${T('Lo sabes', 'You know it')}</dt><dd>${T(`${m}\u00a0%`, `${m}%`)}</dd></div><div><dt>${T('Tiempo', 'Time')}</dt><dd>${clock(sec)}</dd></div><div><dt>${T('Mejor', 'Best')}</dt><dd>${clock(best)}</dd></div></dl>${week()}<p class="str">${days(s)}</p><p class="why">${m >= 100 ? T('Ya lo sabes de memoria.', 'You know it by heart.') : T('Todos los juegos, sin errores y sin mirar, suman 100\u00a0%.', 'All the games, without mistakes or peeking, make 100%.')}</p><div class="acts"><button type="button" class="line" data-do="again">${I.again}${T('Otra vez', 'Again')}</button>${next(c.n) ? `<button type="button" class="gold" data-do="nextgame">${T(...leads(next(c.n)))}</button>` : `<button type="button" class="gold" data-do="nextverse">${T('Otro versículo', 'Next verse')}</button>`}</div></div>`;
-  c.fit(); c.fx.end?.(c); c.redraw?.(); $('h2', c.el)?.focus({ preventScroll: true });
+  rest(); c.fit(); c.board.scrollTop = 0; c.fx.end?.(c); c.redraw?.(); $('h2', c.el)?.focus({ preventScroll: true });
 }
 /* THE HOME SCREEN: the verse, the games to play it with, and the other verses. It comes first when the games are opened from the menu, and the button with the lines brings it back */
 let rows = [], pick = null, since = 0;
@@ -241,13 +243,15 @@ function home(v, still) {
   document.body.append(d); old?.remove(); root.inert = true; since = since || Date.now(); document.title = lang === 'es' ? 'Memoriza la Biblia' : 'Memorize the Bible'; const nx = $('.nx', d); if (nx) $('.tiles', d).scrollLeft = Math.max(0, nx.offsetLeft - 110); still || calm ? d.classList.add('on') : requestAnimationFrame(() => d.classList.add('on')); (busy() ? $('[data-do=close]', d) : $('[data-go-on]', d)).focus({ preventScroll: true });
 }
 const shut = () => { const d = $('.sheet'); if (!d) return; root.inert = false; if (now?.t0 && since) now.t0 += Date.now() - since; since = 0; d.classList.remove('on'); setTimeout(() => d.remove(), 250); ($('.flap') || $('[data-do=verses]'))?.focus({ preventScroll: true }) };
+/* whoever is still beating the wings must not press the button that has just come under the thumb. rest(): for 0.7 seconds, and while they go on tapping up to 1.6, the lower part of the screen hears nothing */
+let calm0 = -1e9, calm1 = -1e9; const rest = () => { calm0 = calm1 = performance.now() };
 /* two quick taps on the same spot are one: the second must not answer, start or close what has only just appeared there */
-{ let t0 = 0, x0 = 0, y0 = 0; document.addEventListener('click', e => { if (!e.detail) return; const t = performance.now(); if (t - t0 < 400 && Math.hypot(e.clientX - x0, e.clientY - y0) < 30) { e.stopImmediatePropagation(); e.preventDefault(); return } t0 = t; x0 = e.clientX; y0 = e.clientY }, true) }
+{ let t0 = 0, x0 = 0, y0 = 0; document.addEventListener('click', e => { if (!e.detail) return; const t = performance.now(); if (t - calm0 < 1600 && t - calm1 < 700 && e.target.closest('.hand')) { calm1 = t; e.stopImmediatePropagation(); e.preventDefault(); return } if (t - t0 < 400 && Math.hypot(e.clientX - x0, e.clientY - y0) < 30) { e.stopImmediatePropagation(); e.preventDefault(); return } t0 = t; x0 = e.clientX; y0 = e.clientY }, true) }
 const leave = () => { bare(); run++; cancelAnimationFrame(loop); parent === window ? location.assign('./') : parent.postMessage({ memory: 'close', lang }, '*') };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-do]'), kids = e.target.closest('[data-kids]'), v = e.target.closest('[data-verse]'), g = e.target.closest('[data-game],[data-go-on]');
   if (v) { const S = $('.sc'), L = $$('[aria-current]', S); pick = rows[+v.dataset.verse]; L.forEach(x => x.removeAttribute('aria-current')); v.setAttribute('aria-current', 'true'); $('.card', S).outerHTML = cardOf(pick); $('.tiles', S).innerHTML = tiles(pick); S.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return $('[data-go-on]', S).focus({ preventScroll: true }) }
-  if (kids) return void fetch('kids.html').then(r => { if (!r.ok) throw Error(r.status); if (parent !== window) parent.postMessage({ memory: 'wait' }, '*'); location.replace('kids.html') }).catch(() => { $('span', kids).textContent = lang === 'es' ? 'Este juego necesita señal la primera vez.' : 'This game needs a signal the first time.' });
+  if (kids) { const up = m => parent !== window && parent.postMessage({ memory: m }, '*'); up('wait'); return void fetch('kids.html').then(r => { if (!r.ok) throw Error(r.status); location.replace('kids.html') }).catch(() => { up('stay'); $('span', kids).textContent = lang === 'es' ? 'Este juego necesita señal la primera vez.' : 'This game needs a signal the first time.' }) }
   if (g) { const n = +g.dataset.game || stepOf(pick); open(n, pick); shut(); return $('[data-do=start]')?.focus({ preventScroll: true }) } if (!b) return; const a = b.dataset.do;
   if (a === 'start') play(); if (a === 'verses') { if (busy()) now.slip++; home(now.v) }   /* the home screen shows the verse, so it counts as looking */
   if (a === 'close') shut(); if (a === 'quit') leave(); if (a === 'again') { open(now.n, now.v); if (now.G.quick) play() } if (a === 'nextgame') open(next(now.n), now.v); if (a === 'nextverse') { const x = after(now.v); open(stepOf(x), x) }
@@ -262,8 +266,10 @@ const bare = () => { $('.sheet')?.remove(); root.inert = false; since = 0 };
 { let gone = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { gone = Date.now(); return } const ms = gone ? Date.now() - gone : 0; gone = 0; if (!now || !ms) return; if (now.t0 && !since) now.t0 += ms }) }
 
 /* ---------- the start. On the site, memory.js opens this page over the rest and says which verse. Opened by its own address it starts by itself ---------- */
-const begin = (q, l) => { if (l === 'es' || l === 'en') lang = l; const v = q === 'today' ? today() : whole(q) ? named(q) : null; if (v) { if (q !== 'today') adopt(v); return open(stepOf(v), v) } home([find(KEEP.last)].find(x => x && known(x) < 100) || after(null), true) };
+const begin = (q, l) => { if (l === 'es' || l === 'en') lang = l; const v = q === 'today' ? today() : whole(q) ? named(q) : null; if (v) { if (q !== 'today' && !q.day) adopt(v); return open(stepOf(v), v) } home([find(KEEP.last)].find(x => x && known(x) < 100) || after(null), true) };
 const speaks = () => { try { const s = localStorage.getItem('lang'); if (s === 'es' || s === 'en') return s } catch (e) {} return /^es/i.test(navigator.language || '') ? 'es' : 'en' };
-addEventListener('message', e => { if (e.source === parent && parent !== window && e.origin === location.origin && e.data?.memory === 'open') { bare(); begin(e.data.verse, e.data.lang || speaks()) } });
+addEventListener('message', e => { if (e.source === parent && parent !== window && e.origin === location.origin && e.data?.memory === 'open') { try { bare(); begin(e.data.verse, e.data.lang || speaks()) } catch (x) { console.error(x); parent.postMessage({ memory: 'lost' }, '*') } } });
+/* opened by its own address, closed, and back again: the browser shows the page as it was left, so it starts anew */
+addEventListener('pageshow', e => { if (e.persisted && parent === window) location.reload() });
 /* with a slow signal it opens after three seconds, without the verse of the day */
 Promise.race([Promise.all([letters0(speaks()), fetch('daily.json').then(r => r.json()).then(d => { if (Array.isArray(d)) DAILY = d }).catch(() => {})]), wait(3000)]).catch(() => {}).finally(() => { window.__ok = 1; parent === window ? begin(location.hash === '#today' ? 'today' : null, speaks()) : parent.postMessage({ memory: 'ready' }, '*') });

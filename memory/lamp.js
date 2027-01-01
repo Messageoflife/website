@@ -68,13 +68,12 @@ GAME[5] = (() => {
     .cite{position:relative;color:#0D162E;padding-bottom:8px}.cite .w{transition:none}
     .cite .u.got .w,.cite .typed{color:#F0CF83}&[data-light=day] .cite .u.got .w,&[data-stage=end] .cite .w,&[data-stage=read] .cite .w{color:#7A5A12}
     &[data-ref] .cite .u:not(.got)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(221,187,102,.4)}.cite .u.now::before{background:rgba(221,187,102,.24);inset:0 -2px;border-radius:5px 5px 0 0}&[data-ref] .cite .pu{color:#8C7B4E}&[data-light=day] .cite .pu,&[data-stage=end] .cite .pu,&[data-stage=read] .cite .pu{color:#7A5A12}&[data-ref] .cite .u.now::after{height:3px;background:#DDBB66}
-    .do:has(.pick,.keys){display:block}.do .pick .tile{min-height:50px}.do .pick{gap:8px}.do .keys{height:112px}.do .key{min-height:50px}
+    &[data-ref] .do{display:block}.do .pick .tile{min-height:50px}.do .pick{gap:8px}.do .keys{height:112px}.do .key{min-height:50px}
     .lit{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
     .full{position:absolute;inset:0;background:radial-gradient(130% 110% at 50% 108%,#FFF9EA,#F8EBCC 48%,#EAD5A6 84%,#DFC48C);transition:opacity .5s}
     &[data-light=night] .full{opacity:0}
     .disc{position:absolute;left:-100px;top:-100px;width:200px;height:200px;opacity:0;will-change:transform,opacity}
     .disc i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(closest-side,#FFF6DA,#FFE9B4 30%,#F7CE80 52%,rgba(231,168,84,.84) 66%,rgba(184,114,48,.5) 79%,rgba(122,74,38,.18) 91%,transparent);animation:g9swell 3.4s infinite ease-in-out}
-    .bloom{position:absolute;inset:0;opacity:0;background:radial-gradient(90% 90% at 50% 100%,#fff,rgba(255,255,255,0))}.bloom.go{animation:g9joy .8s ease-out}
     .lit::after{content:"";position:absolute;inset:9px;border:1px solid rgba(12,20,42,.34);border-radius:2px}
     .touch{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;opacity:0;border:2px solid rgba(12,20,43,.75);background:rgba(255,255,255,.4);transition:opacity .3s}
     /* the lamp */
@@ -92,7 +91,7 @@ GAME[5] = (() => {
     .tip{font-size:19px;color:#E6E9F1}.tray{padding-top:2px}&[data-stage=end] .tray{padding-top:8px}`,
 
     scene: (el, c) => {
-      const S = $('.scene', el); S.innerHTML = '<div class="room"></div><div class="spill"></div>'; const lit = document.createElement('div'); lit.className = 'lit'; lit.innerHTML = '<div class="full"></div><div class="disc"><i></i></div><div class="bloom"></div><div class="touch"></div>'; lit.setAttribute('aria-hidden', 'true'); c.board.prepend(lit);
+      const S = $('.scene', el); S.innerHTML = '<div class="room"></div><div class="spill"></div>'; const lit = document.createElement('div'); lit.className = 'lit'; lit.innerHTML = '<div class="full"></div><div class="disc"><i></i></div><div class="touch"></div>'; lit.setAttribute('aria-hidden', 'true'); c.board.prepend(lit);
       /* a verse that is taller than the page: the paper is as long as the words, and light held near an edge moves the page along */
       const fit = c.fit; c.fit = () => { fit(); lit.style.height = ''; if (c.board.scrollHeight > c.board.clientHeight + 1) lit.style.height = c.board.scrollHeight + 'px' };
       const along = dt => { const b = c.board, H = letters() * 2, y = Q.y - b.scrollTop, k = y > b.clientHeight - H ? 1 : y < H ? -1 : 0, was = b.scrollTop; if (!k || b.scrollHeight <= b.clientHeight + 1) return; b.scrollTop += k * Math.max(1, dt * 90); Q.y += b.scrollTop - was };
@@ -104,10 +103,10 @@ GAME[5] = (() => {
         if (!c.alive()) return; const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
         if (demo) { const k = (t - demo) / 1000, H = letters() * 1.32, top = c.verse.offsetTop + H * .5, W = lit.clientWidth; if (k > 2.9) { demo = 0; Q.a = 0; dot.style.opacity = 0; flame('rest') } else if (!c.calm) { const s = Math.max(0, Math.min(1, (k - .7) / 1.9)), e = s * s * (3 - 2 * s); Q.x = W * (.3 + .42 * e); Q.y = top + H * .25 } dot.style.transform = `translate(${P.x}px,${P.y + (mouse ? 0 : 46)}px)` }
         if (held !== null && held !== 'tap' && !demo) along(dt);
-        if (held && oil > 0) { oil = oilTo = Math.max(0, oil - dt * rate); Q.r = reach() * Math.min(1, .6 + .4 * oil / (R.oil * .25)); if (!oil) { Q.a = 0; flame('dry'); c.tip('Se acabó el aceite. Termina de memoria.', 'The oil is gone. Finish from memory.') } }
+        if (held !== null && oil > 0) { oil = oilTo = Math.max(0, oil - dt * rate); Q.r = reach() * Math.min(1, .6 + .4 * oil / (R.oil * .25)); if (!oil) { Q.a = 0; flame('dry'); c.tip('Se acabó el aceite. Termina de memoria.', 'The oil is gone. Finish from memory.') } }
         const k = (v, to, f) => c.calm || Math.abs(to - v) < .004 ? to : v + (to - v) * (1 - Math.exp(-dt * f));
         P.x = k(P.x, Q.x, demo ? 9 : 26); P.y = k(P.y, Q.y, demo ? 9 : 26); P.r = k(P.r, Q.r, 9); P.a = k(P.a, Q.a, 13); oil = k(oil, oilTo, 5); draw();
-        if (held || demo || P.a !== Q.a || P.r !== Q.r || oil !== oilTo || P.x !== Q.x || P.y !== Q.y) requestAnimationFrame(step); else going = false;
+        if (held !== null || demo || P.a !== Q.a || P.r !== Q.r || oil !== oilTo || P.x !== Q.x || P.y !== Q.y) requestAnimationFrame(step); else going = false;
       };
       const go = () => { if (!going) { going = true; last = performance.now(); requestAnimationFrame(step) } };
       /* on a phone the light sits just above the fingertip, so the finger never hides the words */
@@ -135,7 +134,7 @@ GAME[5] = (() => {
         day() { off(); R = null; demo = 0; dot.style.opacity = 0; el.dataset.light = 'day'; dark(false); flame('day'); c.board.scrollTop = 0; const W = lit.clientWidth, H = lit.clientHeight; if (P.a < .1) { P.x = W / 2; P.y = H; P.r = 60 } Q.x = W / 2; Q.y = H * .7; Q.r = Math.hypot(W, H) * 1.3; Q.a = 1; go(); setTimeout(() => { if (c.alive() && !R) { Q.a = 0; go() } }, 700) }
       };
       return {
-        right() { flame('joy'); const b = $('.bloom', lit); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go') },
+        right() { flame('joy') },
         end() { R = null; el.dataset.light = 'day'; dark(false) },
         size() { draw() }
       };

@@ -45,7 +45,11 @@
     const from = el && el.closest('.dial') ? $('.up') : el; setDial(false); if (k === 'whatsapp') return toast('nowa'); if (k.startsWith('no')) return toast(k); if (ROOM[k]) openRoom(k, from);
   }
   /* the memory games, with the verse of the day, with the one that is open in the Bible, or with the one they were learning */
-  function learn(el) { const w = el && el.dataset.verse; if (w !== 'open') return MEMORY.open({ verse: w, from: el }); READER.now().then(verse => verse.es && verse.en ? MEMORY.open({ verse, from: el }) : toast('onelang')).catch(() => toast('nobible')) }
+  function learn(el) {
+    if (typeof MEMORY === 'undefined') return toast('needsignal'); const w = el && el.dataset.verse; if (w !== 'open') return MEMORY.open({ verse: w && { ...DAY.now(), day: 1 }, from: el });
+    /* the other language of the verse can still be on its way: then the games open at once and wait for it */
+    const verse = READER.now().then(v => v.es && v.en ? v : Promise.reject('onelang')); Promise.race([verse, new Promise(r => setTimeout(r, 250))]).then(() => fullOn && MEMORY.open({ verse, from: el }), why => toast(why === 'onelang' ? why : 'nobible'));
+  }
   /* a double tap opens a thing once: the second tap must not press what just slid in under the finger */
   let tap = 0; addEventListener('click', e => { if (e.detail && e.timeStamp - opened < 400) { e.preventDefault(); e.stopPropagation() } tap = e.timeStamp }, true); const opens = () => { opened = tap }, hold = () => { opened = performance.now() };   /* hold: the same after the memory games close, whose taps are not heard here */
   /* no signal: say so, and don't send anyone to a page that can't open */
