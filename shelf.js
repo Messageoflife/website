@@ -61,7 +61,7 @@ const SHELF = (() => {
     const e = new T3.Scene(), put = (w, h, d, x, y, z, c, k) => { const m = new T3.Mesh(new T3.BoxGeometry(w, h, d), new T3.MeshBasicMaterial({ color: new T3.Color(c).convertSRGBToLinear().multiplyScalar(k), side: T3.DoubleSide })); m.position.set(x, y, z); e.add(m) }; put(20, 12, 20, 0, 0, 0, '#6B5340', .16); put(7, .2, 5, 0, 5.4, 3, '#FFE3B4', 11); put(.2, 5, 4, -8, 1.5, 4, '#CFE0FF', 4.5); put(.2, 6, 2, 8, 1, 5, '#FFD9A0', 3.2); put(6, .4, .2, 0, -2.5, 9, '#FFC98A', 2.2); put(1.2, 5, .2, -2.5, 1, 9.5, '#FFF0D2', 5);
     const pm = new T3.PMREMGenerator(gl); K.env = pm.fromScene(e, .035).texture; pm.dispose(); return gl };
   /* the phone took the 3D away (it does that to apps in the background): start over when somebody is looking */
-  let again = 0; const lost = () => { if (!gl) return; clearTimeout(again); const go = () => { if (document.hidden) return void (again = setTimeout(go, 1000)); const s = S0; free(true); if (s && s.wb.isConnected) start(s.box, s.k, s.def) }; again = setTimeout(go, 400) };
+  let again = 0; const lost = () => { if (!gl) return; clearTimeout(again); const go = () => { if (document.hidden) return void (again = setTimeout(go, 1000)); const s = S0; free(true); if (s && s.wb.isConnected) start(s.box, s.show ? s.k : { ...s.k, show: null }, s.def) }; again = setTimeout(go, 400) };
   /* give everything back to the phone */
   const free = gone => { clearTimeout(rest); const g = gl; halt(); gl = null; tried = false; K = null; start.fonts = false; if (!g) return; g.domElement.removeEventListener('webglcontextlost', lost); g.domElement.remove(); try { g.dispose(); if (!gone) g.forceContextLoss() } catch (e) {} };
   const lin = c => new T3.Color(c).convertSRGBToLinear();
@@ -76,10 +76,10 @@ const SHELF = (() => {
   /* ---------- one room ---------- */
   let S0 = null, rest = 0;
   function start(box, k, def) {
-    clearTimeout(rest); const f0 = S0 && S0.wb === $('.wh[data-w=b]', box) && S0.f; halt(); if (!boot()) { box.classList.add('flat'); return null }
+    clearTimeout(rest); const f0 = S0 && S0.wb === $('.wh[data-w=b]', box) && S0.f; halt(); if (!boot()) { box.classList.remove('is3d'); box.classList.add('flat'); return null }
     const l = root.lang, scene = new T3.Scene(), cam = new T3.PerspectiveCamera(30, 1, .05, 90), wb = $('.wh[data-w=b]', box), sc = $('.sc', box), view = { dist: 7, high: 2.9, wide: 3, ...def.view };
     const s = S0 = { T3, K, box, scene, cam, view, l, at: k.pick.b - 1, goal: k.pick.b - 1, vel: 0, t: 0, set: 1, enter: k.calm ? 1 : 0, lift: 0, calm: k.calm, live: true, wb, k, def, ratio: Math.min(devicePixelRatio || 1, 2), R, mix, cl, sm, out, frac, lin, plank, woodMat, bin: [], books: [] };
-    box.classList.add('is3d'); box.prepend(gl.domElement); const shade = document.createElement('div'); shade.className = 'shade'; gl.domElement.after(shade); scene.environment = K.env; gl.toneMappingExposure = def.light || 1;
+    box.classList.remove('flat'); box.classList.add('is3d'); box.prepend(gl.domElement); const shade = document.createElement('div'); shade.className = 'shade'; gl.domElement.after(shade); scene.environment = K.env; gl.toneMappingExposure = def.light || 1;
     /* the books */
     const leather = new T3.MeshStandardMaterial({ roughness: def.rough || .5, metalness: 0, bumpMap: K.leather, bumpScale: .0042, envMapIntensity: def.sheen ?? .75 }); leather.bumpMap.repeat.set(3.1, 3.1);
     let x = 0; s.books = BOOKS.map((b, i) => { const c = kind(b), w = WIDE[c], h = 1.84 + frac(b.n, 2) * .2, o = { n: b.n, i, name: b[l], kind: c, w, h, d: D, group: group(b.n), color: lin(def.leather ? def.leather(b, group(b.n)) : LEATHER[group(b.n)]), m: new T3.Matrix4() }; o.color.offsetHSL((frac(i, 5) - .5) * .015, 0, (frac(i, 3) - .5) * .018); o.cx = x + w / 2; x += w + (def.gap ?? .012); return o }); s.long = x;
