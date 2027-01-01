@@ -25,7 +25,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="site.css">
-<script>document.documentElement.lang = (() => { try { const s = localStorage.getItem('lang'); if (s === 'es' || s === 'en') return s } catch (e) {} return /^es/i.test(navigator.language || '') ? 'es' : 'en' })()</script>
+<script>document.documentElement.lang = (() => { try { const s = localStorage.getItem('lang'); if (s === 'es' || s === 'en') return s } catch (e) {} return /^es/i.test(navigator.language || '') ? 'es' : 'en' })()
+if (navigator.standalone) { document.documentElement.classList.add('app'); document.querySelector('meta[name=theme-color]').content = '#060B1C' }</script>
 </head>
 <body class="wait playing">
 <!-- Coastlines: Natural Earth. Tennessee outline: US Census, via us-atlas (ISC). Lettering: Alegreya and Alegreya Sans (OFL). 3D: three.js r128 (MIT). Icons: Lucide (ISC), Tabler Icons (MIT), Simple Icons (CC0). Verses: Reina-Valera 1909 and King James. -->
