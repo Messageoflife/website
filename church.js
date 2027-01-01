@@ -2,13 +2,18 @@
    Two languages: { es: 'Spanish', en: 'English' }. Without en, the Spanish one shows in both. Leave something empty ('') and the page leaves it out.
    AFTER EVERY CHANGE raise the version number. Without that, phones keep showing the old page. */
 const CHURCH = {
-  version:   '0.11',
+  version:   '0.12',
   site:      'https://messageoflife.church/',
 
   /* the services, in the order of the week */
   services: [
     { day: { es: 'Domingo',   en: 'Sunday' },    time: '10:30 AM' },
     { day: { es: 'Miércoles', en: 'Wednesday' }, time: '7:00 PM' }
+  ],
+  /* what else happens every week at the church. It shows on Events, under 'Every week', in order of day and time together with the services */
+  weekly: [
+    { day: { es: 'Domingo',   en: 'Sunday' },    time: '9:00 – 10:00 AM', what: { es: 'Estudio bíblico', en: 'Bible study' } },
+    { day: { es: 'Sábado',    en: 'Saturday' },  time: '8:30 AM',         what: { es: 'Ayuno', en: 'Fasting' } }
   ],
 
   street:    '4447 Manson Pike',
