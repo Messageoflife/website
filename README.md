@@ -14,6 +14,10 @@ Everything the church may need to change is in one file, [`church.js`](church.js
 
 An empty value (`''`) or an empty list (`[]`) is left out of the page, so never fill a gap with a guess.
 
+## Change the verses of the memory games
+
+They are in [`memory/verses.js`](memory/verses.js), each one with its book, chapter and verse in both languages. The first ones in the list come first in the games. The verse of the day comes from `daily.json`. Raise `version` in `church.js` afterwards, as above.
+
 ## Everything here is public
 
 Anyone can read this repository, including old versions of every file. Keep out passwords, keys, private details, and photos of children without a parent's permission.

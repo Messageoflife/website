@@ -104,7 +104,7 @@
       rise(words, buttons, part, late = 0) { flip++; const P = slots(); set = words.map((word, i) => { const s = fresh({ word, part, b: buttons[i], t: buttons[i].firstElementChild, wait: i * .05 + .12 + late }); drop(s, P[i]); s.b.style.zIndex = s.p.y > hyTo + floor() / 2 ? 2 : 1; lay(s); ring(s); label(s); return s }); even(); c.redraw?.() },
       step(i) { const s = set[i]; cam.x = clamp(cam.x, to.x - .12, to.x + .12); cam.z = Math.max(cam.z, to.z - .3); to.x = s.x; to.z = s.z - stand(); s.b = null; s.foot = under() * stand() / F; ring(s, 1); set.forEach((o, j) => { if (j !== i) { ghost(o); o.b = null; o.to = 0; o.wait = 0 } }); set = null; pulse = 1 },
       /* a stone that is still under water, or still far from its place, cannot carry anyone */
-      firm(i) { const s = set?.[i]; return !!s && s.up > .5 && Math.abs(put(s).y - s.p.y) < s.p.w * .3 },
+      firm(i) { const s = set?.[i]; return !!s && s.up > .5 && Math.abs(put(s).y - s.p.y) < s.p.w * .16 },
       /* after two slips the right one shines */
       show() { const s = set?.find(o => 'right' in o.b.dataset); if (s) s.hint = 1; c.redraw?.() },
       dip(i) { const s = set[i]; s.to = 0; s.wait = 0; s.out = 1; ring(s); c.redraw?.() }
@@ -165,7 +165,7 @@
   }
 
   GAME[3] = {
-    name: ['Camina', 'Walk'], then: ['Ahora vuela', 'Now fly'], size: [19, 32], scene,
+    name: ['Camina', 'Walk'], size: [19, 32], scene,
     rounds: [{ play: walk, size: 0, say: ['Toca la piedra que sigue.', 'Tap the stone that comes next.'] }, { play: walk, size: 1, say: ['Una vez más, hasta la luz.', 'Once more, all the way to the light.'] }],
     css: `
       --bg:#0B1530;--ink:#fff;--soft:#D3DCEE;--acc:#FFDC96;--line:rgba(255,255,255,.3);--hand:54vh;
