@@ -14,6 +14,8 @@ Everything the church may need to change is in one file, [`church.js`](church.js
 
 An empty value (`''`) or an empty list (`[]`) is left out of the page, so never fill a gap with a guess.
 
+The services are in `services`. Anything else that happens every week, such as the Bible study, is in `weekly`. Something on one date goes in `events`.
+
 ## Add a sermon to read
 
 Put one PDF for each language in the folder `sermons`. In `church.js`, find `sermons` and add a line at the top of the list, like the one that is there: title, Bible passage, and the two files. The pages Sermons and Sermon PDFs show it by themselves. Raise the version number. Everything in this folder is public, so only put in what the pastor has approved.
