@@ -14,6 +14,12 @@ Everything the church may need to change is in one file, [`church.js`](church.js
 
 An empty value (`''`) or an empty list (`[]`) is left out of the page, so never fill a gap with a guess.
 
+The services are in `services`. Anything else that happens every week, such as the Bible study, is in `weekly`. Something on one date goes in `events`.
+
+## Add a sermon to read
+
+Put one PDF for each language in the folder `sermons`. In `church.js`, find `sermons` and add a line at the top of the list, like the one that is there: title, Bible passage, and the two files. The pages Sermons and Sermon PDFs show it by themselves. Raise the version number. Everything in this folder is public, so only put in what the pastor has approved.
+
 ## Change the sermon verses in the Bible each week
 
 In `church.js`, find `week`. Put the title of the sermon in both languages, and its verses the way people say them, in Spanish: `'Lucas 1:26-38'`. The English side finds the same verses by itself. With an empty list (`verses: []`) the Bible leaves this part out.
@@ -21,6 +27,10 @@ In `church.js`, find `week`. Put the title of the sermon in both languages, and 
 ## The Bible and the verse of the day
 
 The Bible is Reina-Valera 1909 and the King James Version, both free for everyone to use. Its text is in the folder `b`. Phones keep that text in a copy of its own, so a new version number does not make them download it again. If a verse is ever corrected, change the name of that copy too: in `bible.js`, `bible-1` becomes `bible-2`. The 366 verses of the day, one for each day of the year, are in `daily.json`.
+
+## Change 'Your first visit' and 'Who we are'
+
+Both pages are filled from `church.js`. `first` holds the questions and answers, such as how long a service lasts, children or parking. A question without an answer does not show. `leader` is the pastor: name, photo and a few lines. `believe` is what the church believes, one line each: change those only with the pastor's OK. `prayerTeam` is the short line under "Ask for prayer". Empty it if nobody reads that mailbox. Raise `version` afterwards, as above.
 
 ## Change the verses of the memory games
 
