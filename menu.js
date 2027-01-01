@@ -5,7 +5,7 @@
   /* made-up samples and things that are still missing show only on the draft. The real site leaves them out until they exist. */
   const real = a => (a || []).filter(s => DRAFT || !s.sample), S = real(CHURCH.sermons), EVENTS = real(CHURCH.events), GOODS = real(CHURCH.goods), mine = s => s.pdf && (s.pdf[root.lang] || s.pdf.es || s.pdf.en);
   const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ZELLE = CHURCH.zelleCode || CHURCH.zelle, has = { sermons: DRAFT || S.length || LINKS.youtube, pdfs: S.some(mine), give: DRAFT || LINKS.give || ZELLE, shop: DRAFT || LINKS.shop, app: !home, call: LINKS.call, whatsapp: DRAFT || LINKS.whatsapp, pray: LINKS.pray }, exists = k => !(k in has) || !!has[k];
-  const PLACES = ['visit', 'sermons', 'pdfs', 'events', 'give', 'shop', 'contact', 'app'].filter(exists), NOW = ['pray', 'whatsapp', 'call', 'directions', 'share'].filter(exists);
+  const PLACES = ['visit', 'sermons', 'pdfs', 'memory', 'events', 'give', 'shop', 'contact', 'app'].filter(exists), NOW = ['pray', 'whatsapp', 'call', 'directions', 'share'].filter(exists);
   /* a button, or a real link when it leads out of the page */
   const go = (k, c, inner, more = '') => LINKS[k] && k !== 'give' && k !== 'shop' ? `<a class="${c}" data-go="${k}" href="${LINKS[k]}" rel="noopener"${more}>${inner}</a>` : `<button type="button" class="${c}" data-go="${k}"${more}>${inner}</button>`;
   const it = (k, word = k) => go(k, 'it', `<i>${ICON[k]}</i><b>${B(word)}</b>`), px = n => Math.round(n * Math.min(3, devicePixelRatio || 1));
@@ -20,7 +20,7 @@
     at() { const r = this.c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .628, r: r.width * .385 } },
     turn(n, ms, slow) { if (calm) return; cancelAnimationFrame(this.run); const a0 = this.a % 1, a1 = Math.round(a0) + n, t0 = performance.now(), step = t => { const p = Math.min(1, Math.max(0, (t - t0) / ms)), e = slow ? 1 - Math.pow(1 - p, 3) : p < .5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2; this.a = a0 + (a1 - a0) * e; this.draw(); if (p < 1) this.run = requestAnimationFrame(step); else this.a = 0 }; this.run = requestAnimationFrame(step) } };
   ball.draw(); addEventListener('globe', () => ball.draw());
-  setInterval(() => { if (PAGE.rest() && !menuOn && !roomOn && !document.hidden) ball.turn(1, 3000) }, 7500);
+  setInterval(() => { if (PAGE.rest() && !menuOn && !roomOn && !body.classList.contains('memory-on') && !document.hidden) ball.turn(1, 3000) }, 7500);
 
   /* ---------- a flight is over, or the next one starts ---------- */
   let opened = -1e4, dial = false, menuOn = false, roomOn = false, back = null, tapped = false;
@@ -32,7 +32,7 @@
   const mid = el => { const r = el && el.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height * .55, r: r.width * .34 } : {} };
   let bell; const toast = k => { const t = $('#toast'); t.innerHTML = B(k); t.classList.add('on'); clearTimeout(bell); bell = setTimeout(() => t.classList.remove('on'), 3600) };
   function act(k, el) {
-    if (k === 'dial') return setDial(!dial); if (k === 'menu') return openMenu(el); if (k === 'close') return roomOn ? closeRoom() : shut(); if (k === 'send') return send(); if (k === 'copy') return copy();
+    if (k === 'dial') return setDial(!dial); if (k === 'menu') return openMenu(el); if (k === 'close') return roomOn ? closeRoom() : shut(); if (k === 'send') return send(); if (k === 'copy') return copy(); if (k === 'memory') return MEMORY.open({ verse: el && el.dataset.verse, from: el });
     if (k === 'home') { ball.turn(2, 1500, true); tapped = true; const was = menuOn; shut(true); return void setTimeout(() => PAGE.go(0, { ...ball.at(), force: 1 }), was ? 60 : 0) }
     if (k === 'visit' || k === 'contact') { const m = mid(el); tapped = true; shut(true); return void setTimeout(() => PAGE.go(k === 'visit' ? 1 : 4, { ...m, fx: 1 }), 40) }
     const from = el && el.closest('.dial') ? $('.up') : el; setDial(false); if (k === 'whatsapp') return toast('nowa'); if (k.startsWith('no')) return toast(k); if (ROOM[k]) openRoom(k, from);
@@ -88,5 +88,5 @@
   /* ---------- language: what they picked last, or the language of the phone ---------- */
   const paint = () => { $$('.switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === root.lang))); $('#nav').setAttribute('aria-label', L('menu')); $('.ball').title = L('home'); menu.setAttribute('aria-label', L('menu')); $('[name="apple-mobile-web-app-title"]').content = L('appname'); const m = $('link[rel=manifest]'), f = root.lang === 'es' ? 'site.webmanifest' : 'site-en.webmanifest'; if (m.getAttribute('href') !== f) m.setAttribute('href', f) };
   document.addEventListener('click', e => { const b = e.target.closest('.switch button'); if (!b) return; const to = b.closest('.top') ? (root.lang === 'es' ? 'en' : 'es') : b.dataset.l; if (to === root.lang) return; root.lang = to; try { localStorage.setItem('lang', to) } catch (e) {} paint(); PAGE.relay(); here(PAGE.at()); if (!b.offsetWidth) { const o = $$('button', b.parentNode).find(x => x.offsetWidth); if (o) o.focus({ preventScroll: true }) } }); paint(); here(0);
-  window.MENU = { act, toast, closeRoom, openRoom, room, ball, mid, fill }; window.__act = (k, s) => act(k, s ? $(s) : null);
+  window.MENU = { act, toast, veil, closeRoom, openRoom, room, ball, mid, fill }; window.__act = (k, s) => act(k, s ? $(s) : null);
 }
