@@ -1,22 +1,24 @@
 /* Number 2 and its flights: one swipe, one flight to the next stop. On top of that: one quick flight home.
    menu.js talks to it through PAGE (base.js) and hears 'rest' (a flight is over, the buttons may come) and 'move' (the next one starts, the buttons go). */
 if (!PAGE.flat) {
-  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, body = document.body, LAST = 5, END = INTRO.T, panels = $$('.stop'), calm = PAGE.calm;
-  const FILES = { land: 'img/land.png', puffs: 'img/puffs.webp' }, M = MOCKS[2], BAR = 92, c = $('#c');
-  let step = !calm, w, film = null, trip = null, old = null, over, snap, s = 0, t = END, rate = 1, last = 0, hold = null, ratio = Math.min(devicePixelRatio || 1, 2), slow = 0, n40 = 0, sum = 0, size = '', rest = 0, at = 0, fl = null, jp = null, fx = 11, pause = false, quiet = null;
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, body = document.body, panels = $$('.stop'), LAST = panels.length - 1, SKY = panels.findIndex(p => p.dataset.stop === 'day'), END = INTRO.T, calm = PAGE.calm;
+  const FILES = { land: 'img/land.png', puffs: 'img/puffs.webp' }, M = MOCKS[2], STEPS = SKY < 0 ? M.steps : [...M.steps.slice(0, SKY - 1), 3.4, 3.2, ...M.steps.slice(SKY)], BAR = 92, c = $('#c');
+  let step = !calm, w, film = null, trip = null, old = null, over, sky, snap, s = 0, t = END, rate = 1, last = 0, hold = null, ratio = Math.min(devicePixelRatio || 1, 2), slow = 0, n40 = 0, sum = 0, size = '', rest = 0, at = 0, fl = null, jp = null, fx = 11, pause = false, quiet = null;
   try { history.scrollRestoration = 'manual' } catch (e) {} root.classList.toggle('step', step);
 
   const H = () => c.clientHeight, W = () => c.clientWidth;
   const say = on => { if (quiet === on) return; quiet = on; body.classList.toggle('rest', on); PAGE.heard.forEach(f => f(on ? 'rest' : 'move', at)) };
   function fit() {
-    const wide = W() >= 860 || W() > H() * 1.25, q = $('.hero .in'), cb = q.offsetTop + q.offsetHeight, R = wide ? Math.min(W() * .37, H() * .66) : Math.min(W() * .80, 430), x = R * .315;
+    const wide = W() >= 860 || W() > H() * 1.25, q = $('.hero .in'), cb = q.offsetTop + q.offsetHeight, R = wide ? Math.min(W() * .37, H() * .66) : Math.min(W() * .80, 430, Math.max(W() * .5, ($('.note').offsetTop - cb - 30) / .315)), x = R * .315;      // the message of the day leaves the cross in sight
     w.place(W(), H(), { R, cx: wide ? W() * .745 : W() / 2, top: wide ? Math.max(H() * .46, x + (H() < 500 ? 72 : 110)) : Math.min(cb + 18 + x, H() - BAR - 70) }, BAR); w.r.setPixelRatio(ratio); size = W() + 'x' + H();
   }
+  /* the clouds leave room for the words of the day, and those are longer on some days */
+  const box = () => { if (!sky || SKY < 0) return; const q = panels[SKY].firstElementChild, y = q.offsetTop; sky.box(y - 30, y + q.offsetHeight + 16) };
   /* the trip is built first and drawn once, so nothing has to load when the intro hands over */
   const finish = () => { if (fl) s = fl.b; jp = null; landed() };
   function build(intro) {
     finish(); [film, trip, old].forEach(o => o && w.drop(o)); film = old = jp = null; if (!intro) t = Math.max(t, END); playing(intro && t < END * .86);
-    fit(); trip = w.stage(w => M.make(w), true); over = cover(w); w.r.compile(w.scene, w.cam); M.warm.forEach(x => { trip.play(x, END); w.draw() }); warm(); draw(END, s); if (intro) { film = w.stage(w => INTRO.make(w)); w.r.compile(w.scene, w.cam); draw(t, s) } last = 0; rate = 1; rest = 0; say(!film);
+    fit(); trip = w.stage(w => M.make(w), true); over = cover(w); sky = opening(w); box(); w.r.compile(w.scene, w.cam); M.warm.forEach(x => { trip.play(x, END); w.draw() }); sky.move(-.4); w.draw(); sky.move(9); warm(); draw(END, s); if (intro) { film = w.stage(w => INTRO.make(w)); w.r.compile(w.scene, w.cam); draw(t, s) } last = 0; rate = 1; rest = 0; say(!film);
   }
   const playing = on => body.classList.toggle('playing', on);
 
@@ -25,7 +27,7 @@ if (!PAGE.flat) {
   const landed = () => { fl = null; body.classList.remove('fly') }, busy = () => !!film || !!jp || fl && fl.t <= .94;
   function fly(d) {
     if (!trip || hold !== null || pause) return; if (film) { if (rate === 1) rate = Math.max(1, (END - t) / 1.3); return }
-    if (busy()) return; const to = at + d; if (to < 0 || to > LAST) return; fl = { a: s, b: to, t: 0, ms: M.steps[Math.min(at, to)] * (d < 0 ? 800 : 1000) }; at = to; body.classList.add('fly'); panels[to].firstElementChild.scrollTop = d > 0 ? 0 : 1e5; say(false);
+    if (busy()) return; const to = at + d; if (to < 0 || to > LAST) return; fl = { a: s, b: to, t: 0, ms: STEPS[Math.min(at, to)] * (d < 0 ? 800 : 1000) }; at = to; body.classList.add('fly'); panels[to].firstElementChild.scrollTop = d > 0 ? 0 : 1e5; say(false);
   }
   /* ---------- straight to a stop, in one quick move ----------
      o: x, y, r = the button that was tapped (px), fx = which flight (see moves.js), force = also when you are there already */
@@ -61,13 +63,13 @@ if (!PAGE.flat) {
   function words() {
     const first = d => d < 0 && .5;
     panels.forEach((p, k) => {
-      let a, d = s - k; if (jp) { a = k === jp.a && (k !== jp.b || jp.t < .5) ? 1 - soft(seg(jp.t, 0, .16)) : k === jp.b ? soft(seg(jp.t, .74, .98)) : 0; d = 0 } else { const f = k < 2 && d < 0 ? M.first : 1; a = 1 - soft(k ? seg(Math.abs(d), .15 / f, .36 / f) : seg(d, .10 / M.first, .30 / M.first)) }
-      p.style.visibility = a > .01 ? 'visible' : 'hidden'; p.style.opacity = a; p.classList.toggle('on', a > .5); if (a > .01) p.firstElementChild.style.transform = Math.abs(d) < .002 ? 'none' : `translate3d(0,${(-d * 46).toFixed(2)}vh,0)`;
+      let a, d = s - k; if (jp) { a = k === jp.a && (k !== jp.b || jp.t < .5) ? 1 - soft(seg(jp.t, 0, .16)) : k === jp.b ? soft(seg(jp.t, .74, .98)) : 0; d = 0 } else { const f = k < 2 && d < 0 ? M.first : 1; a = 1 - soft(k === SKY && d > 0 ? seg(d, .05, .17) : k ? seg(Math.abs(d), .15 / f, .36 / f) : seg(d, .10 / M.first, .30 / M.first)) }
+      p.style.visibility = a > .01 ? 'visible' : 'hidden'; p.style.opacity = a; p.classList.toggle('on', a > .5); if (a > .01) for (const q of p.children) q.style.transform = Math.abs(d) < .002 ? 'none' : `translate3d(0,${(-d * (k === SKY ? 9 : 46)).toFixed(2)}vh,0)`;
     }); $('#next').classList.toggle('last', step && at === LAST); if (quiet) $('#next').classList.toggle('first', at === 0);
   }
   function draw(t, s) {
-    if (film) { w.use(film); w.breath = 0; w.S.t.value = t; film.play(clamp(t / END), t) } else {
-      w.use(trip); w.breath = sway(t, END) * (1 - soft(seg(s, 0, .35))); w.S.t.value = t; trip.play(step ? s : dwell(s), t); over.visible = !!jp; if (jp) over.move(jp, w, c);
+    if (film) { w.use(film); w.cam.layers.mask = 3; w.breath = 0; w.S.t.value = t; film.play(clamp(t / END), t) } else {
+      w.use(trip); w.breath = sway(t, END) * (1 - soft(seg(s, 0, .35))); w.S.t.value = t; const x = step ? s : dwell(s); sky.move(SKY < 0 ? 9 : x - SKY, !jp); if (!sky.full) trip.play(onRoad(x, SKY), t); over.visible = !!jp; if (jp) over.move(jp, w, c);
     } w.draw(); words();
   }
   function loop(n) {
@@ -94,7 +96,7 @@ if (!PAGE.flat) {
   addEventListener('resize', () => { if (!PAGE.flat && w && size !== W() + 'x' + H()) build(!!film) });
 
   const off = () => { step = false; film = fl = jp = null };
-  Object.assign(PAGE, { off, step, fly, go, at: () => at, busy: () => !!busy(), rest: () => !!quiet, pause(on) { pause = on; rest = 0 }, effect(n) { fx = n; if (w && trip) { if (fl || jp) { finish(); say(true) } const f = film; film = null; w.use(trip); warm(); film = f; draw(t, s) } }, relay() { if (w) build(!!film) }, again() { if (!w || !step) return; landed(); s = at = 0; t = 0; build(true) }, skip() { if (film) t = END } });
+  Object.assign(PAGE, { off, step, fly, go, at: () => at, busy: () => !!busy(), rest: () => !!quiet, pause(on) { pause = on; rest = 0 }, effect(n) { fx = n; if (w && trip) { if (fl || jp) { finish(); say(true) } const f = film; film = null; w.use(trip); warm(); film = f; draw(t, s) } }, relay() { if (w) build(!!film) }, box, again() { if (!w || !step) return; landed(); s = at = 0; t = 0; build(true) }, skip() { if (film) t = END } });
   const pic = async u => { const im = new Image(); im.src = u; await im.decode(); return im }, seen = () => { try { return !PAGE.always && !!localStorage.getItem('intro') } catch (e) { return false } };
   (async () => {
     try {

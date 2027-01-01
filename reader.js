@@ -1,0 +1,106 @@
+/* The Bible on the page: the shelf with its dials, the box to type a book and a verse, this week's sermon verses, and the chapter to read.
+   It lives in #full (menu.js opens and closes that). bible.js finds and fetches the text, shelf.js and room.js draw the books.
+   READER.now() says which verse is open: { r: [Spanish, English], es, en }, or null when a whole chapter is open. 'reader' is sent to the document whenever that changes. */
+window.READER = (() => {
+  const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], root = document.documentElement, calm = PAGE.calm, full = MENU.full, es = () => root.lang === 'es', say = (a, b) => es() ? a : b, P2 = (a, b) => pair([a, b]), lim = (x, a, b) => Math.min(b, Math.max(a, x));
+  const toast = (a, b) => MENU.toast([a, b]), lost = () => MENU.toast(navigator.onLine === false ? 'nobook' : 'nobible');
+  /* S: what is being read (from: which of the sermon's verses, -1 = none). pick: where the dials stand. The phone remembers the last place */
+  const S = { b: 43, c: 3, v: 0, to: 0, from: -1 }, pick = { b: 43, c: 3, v: 16 }; let view = '', turnNo = 0;
+  try { const m = (localStorage.getItem('bible') || '').split('.').map(Number); if (BOOKS[m[0] - 1] && m[1] > 0 && m[1] <= BOOKS[m[0] - 1].ch && m[2] > 0) Object.assign(pick, { b: m[0], c: m[1], v: m[2] }) } catch (e) {}
+  const remember = () => { try { localStorage.setItem('bible', `${pick.b}.${pick.c}.${pick.v}`) } catch (e) {} };
+
+  /* ---------- this week's sermon, from church.js. The numbers there are the Spanish Bible's ---------- */
+  const WEEKLY = CHURCH.week || {}, READ = (WEEKLY.verses || []).map(s => { const r = BIBLE.parse(s); if (!r) console.warn('church.js, week: this verse is not understood:', s); return r }).filter(Boolean);
+  const mine = r => { const [c, v] = es() ? [r.c, r.v] : BIBLE.swap(r.b, r.c, r.v || 1, 'en'); return { b: r.b, c, v: r.v ? v : 0, to: r.v ? v + (r.to || r.v) - r.v : 0 } }, both = r => P2(BIBLE.ref(r, 'es'), (r2 => BIBLE.ref(r2, 'en'))((([c, v]) => ({ b: r.b, c, v: r.v ? v : 0, to: r.v ? v + (r.to || r.v) - r.v : 0 }))(BIBLE.swap(r.b, r.c, r.v || 1, 'en'))));
+  const marked = (b, c, v) => READ.some(r => { const q = mine(r); return q.b === b && q.c === c && v >= q.v && v <= q.to });
+
+  /* ---------- the pieces of the first page. room.js puts them together ---------- */
+  const head = () => `<div class="bar0"><h2>${pair('bible')}</h2><button type="button" class="tl" data-do="lang">${P2('English', 'Español')}</button><button type="button" class="ring" data-go="close">${ICON.close}<span class="sr">${pair('close')}</span></button></div>`;
+  const field = (v = '') => `<form class="find"><i>${ICON.find}</i><input type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" value="${v}" placeholder="${say('Libro y versículo', 'Book and verse')}" aria-label="${say('Escribe libro y versículo', 'Type a book and verse')}"><button type="button" class="wipe" data-do="wipe" aria-label="${say('Borrar', 'Clear')}"${v ? '' : ' hidden'}>${ICON.close}</button></form><div class="hits" hidden></div>`;
+  const wheel = (k, a, b) => `<div class="wh" data-w="${k}" role="spinbutton" tabindex="0" aria-label="${say(a, b)}"></div>`;
+  const PART = {
+    get find() { return field() }, get b() { return wheel('b', 'Libro', 'Book') }, get c() { return wheel('c', 'Capítulo', 'Chapter') }, get v() { return wheel('v', 'Versículo', 'Verse') }, get open() { return `<button type="button" class="gold go" data-do="dialgo"><span>${P2('Abrir', 'Open')}</span></button>` },
+    get nums() { return `<div class="nums2"><div><small>${P2('Capítulo', 'Chapter')}</small>${PART.c}</div><div><small>${P2('Versículo', 'Verse')}</small>${PART.v}</div></div>` },
+    get week() { return READ.length ? `<div class="week"><h3>${P2('Prédica de esta semana', 'This week’s sermon')}</h3>${WEEKLY.title ? `<p class="st">${pair(WEEKLY.title)}</p>` : ''}<div class="vs">${READ.map((r, i) => `<button type="button" data-read="${i}"><b>${both(r)}</b><span data-first="${i}"></span><i>${ICON.next}</i></button>`).join('')}</div></div>` : '' },
+    get note() { return `<p class="ver">${pair('bibles')}. <span data-kept></span></p>` }
+  };
+  /* how much of the Bible is on this phone */
+  const kept = () => { const n = BIBLE.part(); $$('[data-kept]', full).forEach(x => { x.innerHTML = n < 0 ? '' : n >= .999 ? P2('Toda la Biblia está guardada en este teléfono. Se abre sin señal.', 'The whole Bible is saved on this phone. It opens without signal.') : P2(`Guardando la Biblia en este teléfono: ${Math.round(n * 100)}&nbsp;%`, `Saving the Bible on this phone: ${Math.round(n * 100)}%`) }) }; BIBLE.onPart(kept);
+
+  /* ---------- a chapter ---------- */
+  const shown = v => `${v >= S.v && v <= S.to && S.v ? ' sel' : ''}${marked(S.b, S.c, v) ? ' hl' : ''}`;
+  const foot = () => { const K = BOOKS[S.b - 1], more = S.from >= 0 && S.from < READ.length - 1; return `<div class="ft2"><div class="tools"></div><div class="row2"><button type="button" class="ring" data-do="prev" aria-label="${say('Capítulo anterior', 'Previous chapter')}"${S.b === 1 && S.c === 1 ? ' disabled' : ''}>${ICON.prev}</button>${more ? `<button type="button" class="nx full2" data-read="${S.from + 1}"><span>${P2('Siguiente de la prédica', 'Next in the sermon')}</span><b>${both(READ[S.from + 1])}</b></button>` : `<button type="button" class="nx" data-do="start"><b>${P2('Buscar otro versículo', 'Find another verse')}</b></button>`}<button type="button" class="ring" data-do="nextc" aria-label="${say('Capítulo siguiente', 'Next chapter')}"${S.b === 66 && S.c === K.ch ? ' disabled' : ''}>${ICON.next}</button></div></div>` };
+  const readView = async () => { const l = root.lang, main = await BIBLE.load(l, S.b), d = main.c[S.c - 1], t = main.t && main.t[S.c]; if (S.v > d.length) S.v = S.to = d.length; S.to = Math.min(S.to, d.length);
+    return `${head()}<div class="hd0">${field(BIBLE.ref(S, l))}</div><div class="sc text"><h2 class="ch">${BOOKS[S.b - 1][l]} <b>${S.c}</b></h2><article>${t ? `<p class="ttl">${t}</p>` : ''}${d.map((x, i) => `<span class="vr${shown(i + 1)}" data-v="${i + 1}"><sup>${i + 1}</sup>${x}</span> `).join('')}</article><p class="ver">${pair('bibles')}. ${P2('Dominio público, texto de eBible.org.', 'Public domain, text from eBible.org.')}</p></div>${foot()}` };
+  const seek = () => { const s = $('.text .sel', full), box = $('.text', full); if (s && box) box.scrollTop = s.offsetTop - box.clientHeight * .18 };
+  /* the verse that is open can be passed on. The row with its button (.tools) is there only then */
+  const tools = () => { const t = $('.ft2 .tools', full); if (!t) return; t.innerHTML = S.v ? `<button type="button" class="thin" data-do="send">${ICON.share}<span>${P2('Compartir', 'Share')} ${BIBLE.ref(S, root.lang)}</span></button>` : ''; document.dispatchEvent(new Event('reader')) };
+  const text = (d, c, v, to) => d.c[c - 1].slice(v - 1, to).join(' ');
+  async function now() { if (view !== 'read' || !S.v) return null; const o = es() ? 'en' : 'es', [c, v] = BIBLE.swap(S.b, S.c, S.v, o), to = v + S.to - S.v, a = { b: S.b, c: S.c, v: S.v, to: S.to }, b = { b: S.b, c, v, to }, [x, y] = await Promise.all([BIBLE.load(root.lang, S.b), BIBLE.load(o, S.b)]), p = text(x, a.c, a.v, a.to), q = text(y, b.c, b.v, b.to), [E, N, e, n] = es() ? [a, b, p, q] : [b, a, q, p]; return { r: [BIBLE.ref(E, 'es'), BIBLE.ref(N, 'en')], es: e, en: n } }
+
+  /* ---------- showing things ---------- */
+  const put = (k, html, el) => { view = k; MENU.openFull('bib ' + k, el, html, say('Biblia', 'Bible')); wire(); kept() };
+  let saving; const save = () => { clearTimeout(saving); saving = setTimeout(() => { const c = navigator.connection; if (!(c && c.saveData)) BIBLE.keep(root.lang) }, 1500) };
+  function openStart(el) { turnNo++; put('start', `${head()}<div class="sc">${ROOM3D.html(PART)}</div>`, el); tell0(); save() }
+  async function openRead(r, from = -1, el) {
+    const n = ++turnNo, slow = setTimeout(() => full.classList.add('busy'), 350); Object.assign(S, { b: r.b, c: r.c, v: r.v || 0, to: r.to || r.v || 0, from }); let h;
+    try { h = await readView() } catch (e) { clearTimeout(slow); full.classList.remove('busy', 'leaving'); if (n !== turnNo) return; lost(); if (view !== 'start' || !full.classList.contains('on')) openStart(el); return } clearTimeout(slow); if (n !== turnNo) return;
+    Object.assign(pick, { b: S.b, c: S.c, v: S.v || 1 }); remember(); put('read', h, el); seek(); tools(); save();
+  }
+  const tell0 = () => document.dispatchEvent(new Event('reader'));
+  /* at: a place to open right away, such as 'Isaías 41:10', with the Spanish Bible's numbers */
+  const open = (el, at) => { const r = at && BIBLE.parse(at); return r ? openRead(mine(r), -1, el) : openStart(el) }, off = () => { turnNo++; view = ''; SHELF.stop(); tell0() };
+  const step = d => { let { b, c } = S; c += d; if (c < 1) { if (b === 1) return; b--; c = BOOKS[b - 1].ch } else if (c > BOOKS[b - 1].ch) { if (b === 66) return; b++; c = 1 } openRead({ b, c }) };
+
+  /* ---------- typing a book and a verse ---------- */
+  function wire() {
+    const f = $('.find', full); if (f) {
+      const q = $('input', f), hits = f.nextElementSibling, wipe = $('.wipe', f), here = q.value; let ask = 0;
+      const show = async () => {
+        const n = ++ask, s = q.value.trim(), r = BIBLE.read(s), l = root.lang; wipe.hidden = !q.value; full.classList.toggle('typing', !!s && s !== here); if (!s || s === here) { hits.hidden = true; return } hits.hidden = false;
+        if (!r.list.length) { hits.innerHTML = `<p>${say('No encuentro ese libro. Escribe, por ejemplo, <b>Juan 3:16</b> o <b>Salmos 23</b>.', 'I can’t find that book. Type, for example, <b>John 3:16</b> or <b>Psalms 23</b>.')}</p>`; return }
+        const top = r.list[0], many = r.list.slice(0, r.ch ? 3 : 4); let html = many.map((b, i) => { const x = { b: b.n, c: Math.min(r.ch, b.ch), v: r.v, to: r.to }; return `<button type="button" class="hit" data-hit='${JSON.stringify(x)}'><b>${r.ch ? BIBLE.ref(x, l) : b[l]}</b><span${i ? '' : ' class="first"'}></span><i>${ICON.next}</i></button>` }).join('');
+        if (r.ch > top.ch) html = `<p>${say(`${top.es} tiene ${top.ch} ${top.ch > 1 ? 'capítulos' : 'capítulo'}.`, `${top.en} has ${top.ch} ${top.ch > 1 ? 'chapters' : 'chapter'}.`)}</p>` + html;
+        if (!r.ch) html += `<div class="nums"><p>${P2(`${top.es}: toca un capítulo`, `${top.en}: tap a chapter`)}</p>${Array.from({ length: top.ch }, (_, i) => `<button type="button" data-hit='${JSON.stringify({ b: top.n, c: i + 1, v: 0, to: 0 })}'>${i + 1}</button>`).join('')}</div>`;
+        hits.innerHTML = html; if (r.ch && r.ch <= top.ch) try { const d = (await BIBLE.load(l, top.n)).c[r.ch - 1], x = $('.first', hits); if (n === ask && x) x.textContent = r.v > d.length ? say(`Ese capítulo tiene ${d.length} versículos.`, `That chapter has ${d.length} verses.`) : d[(r.v || 1) - 1] } catch (e) {}
+      };
+      q.oninput = show; q.onfocus = () => { if (q.value) setTimeout(() => q.select(), 0) }; $('.wipe', f).onclick = () => { q.value = ''; q.focus(); show() };
+      f.onsubmit = e => { e.preventDefault(); const r = BIBLE.read(q.value), b = r.list[0]; if (!b) { if (!q.value.trim() && view === 'start') return DO.dialgo(); return toast('Escribe, por ejemplo, Juan 3:16', 'Type, for example, John 3:16') } q.blur(); openRead({ b: b.n, c: lim(r.ch, 1, b.ch), v: r.v, to: r.to }) };
+    }
+    $$('[data-first]', full).forEach(async n => { const r = mine(READ[n.dataset.first]); try { const s = (await BIBLE.load(root.lang, r.b)).c[r.c - 1][(r.v || 1) - 1]; n.textContent = s.length > 74 ? s.slice(0, s.lastIndexOf(' ', 72)).replace(/[,;:.]$/, '') + '…' : s } catch (e) {} });
+    if ($('.wh', full)) dials();
+  }
+
+  /* ---------- the dials ----------
+     Each one is an ordinary scroller, so it turns with a finger like anything else on the phone. Every label gets --d, its distance from the middle (0 in the middle, -1 the one before), and --a, the same without the sign.
+     The phone's own snapping looks at where things are drawn, so it snaps to the .itm boxes, which never move, and not to the bent labels inside them. */
+  function dials() {
+    const box = full, o = ROOM3D, D = {}, l = root.lang, me = turnNo, AX = k => (o.axis && o.axis[k]) || 'y', ST = k => (o.step && o.step[k]) || 44, FAR = o.far || 4, nums = n => Array.from({ length: n }, (_, i) => i + 1), live = () => me === turnNo && full.contains(D.b.w);
+    const bend = k => { const x = D[k], at = x.w[x.s] / x.st, lo = Math.floor(at) - FAR - 1, hi = Math.ceil(at) + FAR + 1; for (let i = Math.max(0, Math.min(lo, x.lo)); i <= Math.min(x.n - 1, Math.max(hi, x.hi)); i++) { const e = x.el[i], d = i - at, off = Math.abs(d) > FAR + .5; if (off) { if (!e.off) { e.off = 1; e.style.visibility = 'hidden'; e.classList.remove('on') } continue } if (e.off !== 0) { e.off = 0; e.style.visibility = '' } e.style.setProperty('--d', d.toFixed(3)); e.style.setProperty('--a', Math.abs(d).toFixed(3)); e.classList.toggle('on', Math.abs(d) < .5) } x.lo = lo; x.hi = hi; if (o.turn) o.turn(box, k, at, pick) };
+    const fill = (k, list, at) => { const w = $(`.wh[data-w=${k}]`, box), y = AX(k) === 'y', st = ST(k), len = y ? w.clientHeight : w.clientWidth, pad = Math.max(0, (len - st) / 2); w.classList.toggle('x', !y); w.innerHTML = `<div class="tr" style="${y ? 'padding-block' : 'padding-inline'}:${pad}px">${list.map((t, i) => `<div class="itm" style="${y ? 'height' : 'width'}:${st}px"><button type="button" tabindex="-1" data-i="${i}" style="visibility:hidden">${t}</button></div>`).join('')}</div>`; const x = D[k] = { w, st, s: y ? 'scrollTop' : 'scrollLeft', y, n: list.length, el: $$('button', w), lo: 0, hi: list.length }; x.el.forEach(e => { e.off = 1 }); w[x.s] = (at - 1) * st; bend(k); x.lo = 0; x.hi = list.length; aria(k, at) };
+    const aria = (k, at) => { const w = D[k].w; w.setAttribute('aria-valuemin', 1); w.setAttribute('aria-valuemax', D[k].n); w.setAttribute('aria-valuenow', at); w.setAttribute('aria-valuetext', D[k].el[at - 1].textContent) };
+    const spinTo = (k, at, quick) => { const x = D[k]; x.w.scrollTo({ [x.y ? 'top' : 'left']: (lim(at, 1, x.n) - 1) * x.st, behavior: calm || quick ? 'auto' : 'smooth' }) };
+    const verses = async () => { const at = `${pick.b}.${pick.c}`, n = (await BIBLE.load(l, pick.b)).c[pick.c - 1].length; if (!live() || at !== `${pick.b}.${pick.c}`) return; pick.v = lim(pick.v, 1, n); fill('v', nums(n), pick.v) };
+    const tell = () => { if (!live()) return; remember(); const q = $('.find input', box); if (q && !q.value) q.placeholder = BIBLE.ref(pick, l); if (o.told) o.told(box, pick) };
+    const wireOne = k => { const w = $(`.wh[data-w=${k}]`, box); let w8, raf = 0; const settle = async () => { if (!live()) return; const at = lim(Math.round(w[D[k].s] / D[k].st) + 1, 1, D[k].n); if (pick[k] === at) return; pick[k] = at; aria(k, at); if (k === 'b') { pick.c = Math.min(pick.c, BOOKS[at - 1].ch); fill('c', nums(BOOKS[at - 1].ch), pick.c) } if (k !== 'v') try { await verses() } catch (e) { return lost() } tell() };
+      w.onclick = e => { const b = e.target.closest('button'); if (b) spinTo(k, +b.dataset.i + 1) }; w.onscroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (live() && D[k]) bend(k) }); clearTimeout(w8); w8 = setTimeout(settle, 120) }; w.onkeydown = e => { const m = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, PageDown: 10, PageUp: -10 }[e.key]; if (m) { e.preventDefault(); e.stopPropagation(); spinTo(k, Math.round(w[D[k].s] / D[k].st) + 1 + m) } else if (e.key === 'Enter') DO.dialgo() };
+      /* with a mouse: drag the dial */ w.onpointerdown = e => { if (e.pointerType !== 'mouse') return; const x = D[k], from = x.y ? e.clientY : e.clientX, at = w[x.s]; let moved = 0; const mv = q => { const g = (x.y ? q.clientY : q.clientX) - from; if (Math.abs(g) > 4 && !moved) { moved = 1; w.style.scrollSnapType = 'none' } if (moved) w[x.s] = at - g }, up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); w.style.scrollSnapType = ''; if (moved) { addEventListener('click', c => { c.stopPropagation() }, { capture: true, once: true }); setTimeout(() => spinTo(k, Math.round(w[x.s] / x.st) + 1), 0) } }; addEventListener('pointermove', mv); addEventListener('pointerup', up) } };
+    fill('b', BOOKS.map(b => `<b>${b[l]}</b>`), pick.b); fill('c', nums(BOOKS[pick.b - 1].ch), pick.c); fill('v', nums(pick.v), pick.v); ['b', 'c', 'v'].forEach(wireOne); tell(); verses().then(tell).catch(() => { if (live()) lost() });
+    /* turned on its side, or a window of another size: the dials keep their place */
+    const ro = new ResizeObserver(() => { if (!live()) return ro.disconnect(); for (const k of ['b', 'c', 'v']) { const x = D[k], len = x.y ? x.w.clientHeight : x.w.clientWidth, pad = Math.max(0, (len - x.st) / 2), t = $('.tr', x.w); if (Math.abs(parseFloat(x.y ? t.style.paddingTop : t.style.paddingLeft) - pad) < .6) continue; t.style[x.y ? 'paddingBlock' : 'paddingInline'] = pad + 'px'; x.w[x.s] = (pick[k] - 1) * x.st; bend(k) } }); ['b', 'c', 'v'].forEach(k => ro.observe(D[k].w));
+    requestAnimationFrame(() => setTimeout(() => { if (live()) o.after(box, { spinTo, pick, calm, open: () => DO.dialgo() }) }, 30));
+  }
+
+  /* ---------- taps ---------- */
+  const DO = {
+    start: () => openStart(), prev: () => step(-1), nextc: () => step(1), wipe() {},
+    send: async () => { try { const n = await now(); if (n) MENU.send(`“${es() ? n.es : n.en}” ${n.r[es() ? 0 : 1]}`) } catch (e) { const d = (await BIBLE.load(root.lang, S.b)); MENU.send(`“${text(d, S.c, S.v, S.to)}” ${BIBLE.ref(S, root.lang)}`) } },
+    dialgo: async () => { if (full.classList.contains('leaving')) return; const n = turnNo; BIBLE.load(root.lang, pick.b).catch(() => {}); if (!calm) await ROOM3D.leave(full); if (n === turnNo) openRead({ b: pick.b, c: pick.c, v: pick.v, to: pick.v }) },
+    /* the same place in the other language */
+    lang: () => { const t = es() ? 'en' : 'es'; if (view === 'read') { const [c, v] = BIBLE.swap(S.b, S.c, S.v || 1, t); MENU.speak(t); openRead({ b: S.b, c, v: S.v ? v : 0, to: S.v ? v + S.to - S.v : 0 }, S.from) } else { const [c, v] = BIBLE.swap(pick.b, pick.c, pick.v, t); pick.c = c; pick.v = v; MENU.speak(t); openStart() } }
+  };
+  full.addEventListener('click', e => { const el = e.target.closest('[data-do],[data-read],[data-hit],[data-v]'); if (!el || !view) return; const d = el.dataset;
+    if (d.hit) return openRead(JSON.parse(d.hit)); if (d.read) return openRead(mine(READ[d.read]), +d.read); if (d.do) return DO[d.do] && DO[d.do]();
+    /* a tap on a verse takes it, a second tap lets it go */ if (String(getSelection())) return; const v = +d.v, same = S.v === v && S.to === v; S.v = S.to = same ? 0 : v; if (!same) { pick.v = v; remember() } $$('.vr', full).forEach(x => { const q = +x.dataset.v; x.classList.toggle('sel', !!S.v && q >= S.v && q <= S.to) }); tools() });
+  return { open, off, now, at: () => view, state: S, pick };
+})();

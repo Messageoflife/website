@@ -28,6 +28,9 @@ const CHURCH = {
   give:      '',     // or a link to another payment company's page
   shop:      '',     // link to the online store
 
+  /* this week's sermon in the Bible: its title and its verses, the way people say them. Numbers as in the Spanish Bible. Without verses ([]) the Bible leaves this part out */
+  week: { title: { es: 'Una esperanza', en: 'One Hope' }, verses: ['Lucas 1:26-38', 'Lucas 1:35', 'Mateo 1:21-23', 'Juan 1:14', 'Romanos 15:13', 'Hebreos 10:23'] },
+
   /* newest first. video: link to the sermon on YouTube. pdf: a file in the sermons folder, one for each language */
   /* such as:  { title: { es: 'Título', en: 'Title' }, about: { es: 'Juan 3:16', en: 'John 3:16' }, video: 'https://youtu.be/...', pdf: { es: 'sermons/titulo.pdf', en: 'sermons/title.pdf' } } */
   sermons: [],
