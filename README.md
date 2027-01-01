@@ -14,6 +14,12 @@ Everything the church may need to change is in one file, [`church.js`](church.js
 
 An empty value (`''`) or an empty list (`[]`) is left out of the page, so never fill a gap with a guess.
 
+## The store
+
+The twelve products in the store are examples with "Coming soon". They are the list `goods` in `church.js`, one entry for each product. Take an entry out and that product is gone.
+
+When the church has an online store, put its address in `shop`. "Coming soon" then goes away and every product's button opens that store. A product can also have its own address in `link`. Nobody ever pays on this site.
+
 ## Everything here is public
 
 Anyone can read this repository, including old versions of every file. Keep out passwords, keys, private details, and photos of children without a parent's permission.
