@@ -26,9 +26,11 @@ The Bible is Reina-Valera 1909 and the King James Version, both free for everyon
 
 They are in [`memory/verses.js`](memory/verses.js), each one with its book, chapter and verse in both languages. The first ones in the list come first in the games. The verse of the day comes from `daily.json`. Raise `version` in `church.js` afterwards, as above.
 
-## Change the voice or the verses of the children's game
+## Change the voice of the children's game
 
 `kids.html` is the game for children who can't read yet. Its voice is a computer voice, one file for each verse and language in `kids/voice/`. Each file holds the parts of the verse, then where it is written, then "Amen". To use a person's voice, record the same words, save them under the same name and write the new times in [`kids/verses.js`](kids/verses.js). Raise `version` in `church.js` afterwards, as above.
+
+A new verse also needs the names of its two sound files in the list `VOICES` in [`sw.js`](sw.js), and a file that you delete has to come out of that list. Otherwise the verse has no voice when there is no signal.
 
 ## Everything here is public
 
@@ -38,7 +40,7 @@ Anyone can read this repository, including old versions of every file. Keep out 
 
 Put the last good version back first, then look for the cause.
 
-- **You changed `church.js` by hand:** open it here, tap **History**, open the last good version, copy all of it, and paste it over the current one.
+- **You changed a file by hand, such as `church.js`:** open it here, tap **History**, open the last good version, copy all of it, and paste it over the current one.
 - **The change came in a pull request:** open that pull request, tap **Revert**, and merge the new one it makes.
 
 Either way, raise `version` above the broken one, so phones fetch the site again.

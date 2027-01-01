@@ -40,9 +40,9 @@
     const from = el && el.closest('.dial') ? $('.up') : el; setDial(false); if (k === 'whatsapp') return toast('nowa'); if (k.startsWith('no')) return toast(k); if (ROOM[k]) openRoom(k, from);
   }
   /* the memory games, with the verse of the day, with the one that is open in the Bible, or with the one they were learning */
-  function learn(el) { const w = el && el.dataset.verse; if (w !== 'open') return MEMORY.open({ verse: w, from: el }); READER.now().then(verse => MEMORY.open({ verse, from: el })).catch(() => toast('nobible')) }
+  function learn(el) { const w = el && el.dataset.verse; if (w !== 'open') return MEMORY.open({ verse: w, from: el }); READER.now().then(verse => verse.es && verse.en ? MEMORY.open({ verse, from: el }) : toast('onelang')).catch(() => toast('nobible')) }
   /* a double tap opens a thing once: the second tap must not press what just slid in under the finger */
-  let tap = 0; addEventListener('click', e => { if (e.detail && e.timeStamp - opened < 400) { e.preventDefault(); e.stopPropagation() } tap = e.timeStamp }, true); const opens = () => { opened = tap };
+  let tap = 0; addEventListener('click', e => { if (e.detail && e.timeStamp - opened < 400) { e.preventDefault(); e.stopPropagation() } tap = e.timeStamp }, true); const opens = () => { opened = tap }, hold = () => { opened = performance.now() };   /* hold: the same after the memory games close, whose taps are not heard here */
   /* no signal: say so, and don't send anyone to a page that can't open */
   addEventListener('click', e => { const a = e.target.closest('a[href^="http"],a[download]'); if (a && navigator.onLine === false) { e.preventDefault(); toast('needsignal') } }); const offline = () => body.classList.contains('wait') ? setTimeout(offline, 300) : toast('nosignal'); addEventListener('offline', offline); if (navigator.onLine === false) offline();
   document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && b.tagName === 'A') setDial(false); else if (b) act(b.dataset.go, b) });
@@ -114,5 +114,5 @@
   const paint = () => { $$('.switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === root.lang))); $('#nav').setAttribute('aria-label', L('menu')); $('.ball').title = L('home'); menu.setAttribute('aria-label', L('menu')); $('[name="apple-mobile-web-app-title"]').content = L('appname'); const m = $('link[rel=manifest]'), f = root.lang === 'es' ? 'site.webmanifest' : 'site-en.webmanifest'; if (m.getAttribute('href') !== f) m.setAttribute('href', f) };
   const speak = to => { root.lang = to; try { localStorage.setItem('lang', to) } catch (e) {} paint(); if (fullOn) redo = true; else PAGE.relay(); here(PAGE.at()) };
   document.addEventListener('click', e => { const b = e.target.closest('.switch button'); if (!b) return; const to = b.closest('.top') ? (root.lang === 'es' ? 'en' : 'es') : b.dataset.l; if (to === root.lang) return; speak(to); if (!b.offsetWidth) { const o = $$('button', b.parentNode).find(x => x.offsetWidth); if (o) o.focus({ preventScroll: true }) } }); paint(); here(0);
-  window.MENU = { act, toast, veil, closeRoom, openRoom, openFull, closeFull, full, speak, send, fetchBible, room, ball, mid, fill }; window.__act = (k, s) => act(k, s ? $(s) : null);
+  window.MENU = { act, toast, veil, hold, closeRoom, openRoom, openFull, closeFull, full, speak, send, fetchBible, room, ball, mid, fill }; window.__act = (k, s) => act(k, s ? $(s) : null);
 }

@@ -1,6 +1,7 @@
 {
 /* VUELA, FLY. One tap is one beat of the wings. The clouds carry words, and only the right ones bring the dove to the ark: first the words of the verse, then the book, the chapter and
    the verse number. Three feathers: falling into the water, crashing and wrong words cost one, and four right in a row bring one back. */
+const SIDE = matchMedia('(orientation:landscape) and (max-height:480px) and (pointer:coarse)');   /* the same as .turn in memory.css: the message covers the game */
 const PIC = 'memory/', FW = 184, FH = 268, BX = 75, BY = 143, CW = 620, CH = 260;
 const mix = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), soft = x => x * x * (3 - 2 * x), near = (a, b, v, dt) => a + (b - a) * (1 - Math.exp(-dt * v)), TAU = Math.PI * 2;
 const FEATHER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="va" d="M6.300 17.700C4.600 10.800 10 3.600 20.600 3.400 20.900 13.400 13.400 19.600 6.300 17.700Z"/><path class="sh" d="M3.200 20.800 15 9"/></svg>';
@@ -44,9 +45,9 @@ function sky(el, c, D) {
   S.clear = () => { gates.forEach(g => { g.done = true; g.s.forEach(s => s.gone = 1) }); S.gate = null };
   S.good = (G, i) => { const s = G.s[i]; G.done = true; S.gate = null; s.pop = .001; glow = 1; s.b.hidden = true; S.puff(G.x + s.dx, s.y, 9, 15); S.row++; const plus = 10 * Math.min(5, S.row); S.score += plus; if (S.row % 4 === 0 && S.left < 3) { S.left++; SOUND.ting?.(); S.shout('Una pluma más', 'One more feather') } all('right', G); if (still) S.y = s.y };
   S.bad = (G, i) => { const s = G.s[i], ok = G.s[G.good]; G.done = true; S.gate = null; s.rain = .001; ok.b.classList.add('ok'); ok.ok = 1; all('wrong', G); if (still) { S.y = s.y; c.redraw?.() } };
-  /* a feather is lost. kind: word, water, wall, hawk, storm */
+  /* a feather is lost. kind: word, water, wall, hawk, storm. The storm only takes the feather: it says nothing about how well the words are known */
   S.hurt = kind => {
-    if (S.safe > 0 && kind !== 'word' || S.mode !== 'fly') return false; S.left--; S.row = 0; S.safe = 1.5; S.shake = 1; if (!still) falls.push({ x: S.x - 12, y: S.y + 4, t: 0, s: Math.random() > .5 ? 1 : -1 }); if (kind !== 'word') { c.miss++; c.slip++; SOUND.hit?.() } all('hurt', kind); feathers(c); if (S.left <= 0) c.out?.(); return true;
+    if (S.safe > 0 && kind !== 'word' || S.mode !== 'fly') return false; S.left--; S.row = 0; S.safe = 1.5; S.shake = 1; if (!still) falls.push({ x: S.x - 12, y: S.y + 4, t: 0, s: Math.random() > .5 ? 1 : -1 }); if (kind !== 'word') { if (kind !== 'storm') { c.miss++; c.slip++ } SOUND.hit?.() } all('hurt', kind); feathers(c); if (S.left <= 0) c.out?.(); return true;
   };
 
   /* ---------- pictures ---------- */
@@ -75,7 +76,7 @@ function sky(el, c, D) {
   return {
     tick(t, dt) {
       S.t = t; const g = air.g, w = S.w = air.w, h = S.h = air.h, st = el.dataset.stage, play = st === 'play', cl = X.cloud; if (!started) { started = true; S.room(); S.y = mid(); S.xx = S.x }
-      if (play && ($('.sheet') || S.away)) { S.away = false; if (S.mode === 'fly' && !S.held) { S.held = true; c.hold?.(true) } }
+      if (play && ($('.sheet') || S.away || SIDE.matches)) { S.away = false; if (S.mode === 'fly' && !S.held) { S.held = true; c.hold?.(true) } }
       const frozen = S.held || !!$('.sheet'), fly = play && S.mode === 'fly' && !frozen && !still, G = S.gate; S.p = c.p; S.push = 0; S.fast = 1; S.lit = 1;
       if (fly) { S.safe = Math.max(0, S.safe - dt); all('step', dt) }
       /* the air goes by: fast after every cloud, then calm enough to read */
@@ -143,7 +144,7 @@ async function flight(c) {
     $$('.cite .u', c.el).forEach(x => x.classList.remove('got')); $$('.u', c.verse).concat($$('.cite .u', c.el)).forEach((x, k) => setTimeout(() => { if (!alive() || x.classList.contains('got')) return; x.classList.add('off'); $('.w', x).setAttribute('aria-hidden', 'true') }, c.calm ? 0 : k * 26));
     await new Promise(ok => { if (c.calm) return setTimeout(ok, 30); c.off = () => { c.off = null; ok() } }); if (!alive()) return;
     c.begin(STEP.length); c.spoilt = !!again; let k = 0, back = [];
-    const tips = () => { const p = STEP[k].p; if (p) c.tip(...REF.tip[p]); else if (k < 2 && !c.calm) c.tip(...(D.tip || ['Entra en la palabra que sigue.', 'Fly into the next word.'])); else c.tip('', '') };
+    const tips = () => { const p = STEP[k].p; if (p) c.tip(...REF.tip[p]); else if (k < 2 && !c.calm) c.tip(...(k && D.tip || ['Entra en la palabra que sigue.', 'Fly into the next word.'])); else c.tip('', '') };
     const ask = () => {
       if (!alive() || S.mode === 'rest') return; const q = STEP[k], most = S.sea - S.top < 236 ? 2 : 3; let n = Math.min(most, D.rows ? D.rows(S, k, STEP.length) : k < 2 ? 2 : 3), words; if (c.slip >= 3) n = 2;
       if (q.p) { words = REF.near(c, q.p, n); if (q.p !== 'b' && !/-/.test(q.tile)) words.sort((a, b) => a - b); else words = mixed(words) }
@@ -225,5 +226,5 @@ const DANGER = {
   }
 };
 
-DOVE({ hour: 'day', dangers: [DANGER.storm()], read: [2.4, 1.9], tip: ['Que no te alcance la tormenta.', 'Don’t let the storm catch you.'] });
+DOVE({ hour: 'day', dangers: [DANGER.storm()], read: [2.4, 1.9], tip: ['Los aros de oro alejan la tormenta.', 'The gold rings push the storm back.'] });
 }

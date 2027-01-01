@@ -44,7 +44,7 @@ GAME[5] = (() => {
   const mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
   return {
     name: ['De memoria', 'By heart'], nofly: true,
-    size: [19, 40],
+    size: [16, 40],
     rounds: [
       { play, ask: 'tap', wide: 4.3, oil: 1, secs: n => 6 + n * .5, say: mouse ? ['Dilo de memoria. Si te trabas, mantén presionada la página.', 'Say it from memory. If you get stuck, press and hold the page.'] : ['Dilo de memoria. Si te trabas, alumbra la página con el dedo.', 'Say it from memory. If you get stuck, light the page with your finger.'] },
       { play, ask: 'tap', n: 6, wide: 2.9, oil: .5, secs: n => 3 + n * .17, say: ['Otra vez, con una luz más pequeña.', 'Again, with a smaller light.'] },
@@ -59,7 +59,7 @@ GAME[5] = (() => {
     .spill{position:absolute;left:-200px;top:-200px;width:400px;height:400px;opacity:0;will-change:transform,opacity;background:radial-gradient(closest-side,rgba(214,140,58,.5),rgba(176,106,42,.24) 42%,rgba(120,72,34,.08) 72%,transparent)}
     /* the page */
     .board{margin:12px var(--gut) 6px;padding:22px 20px;border-radius:5px;background:#0D162E;box-shadow:0 0 0 1px rgba(221,187,102,.26),0 16px 34px rgba(2,5,14,.5)}
-    &[data-stage=play] .board{cursor:pointer}&[data-stage=play]{touch-action:none}
+    &[data-stage=play] .board{cursor:pointer}&[data-light=night]{touch-action:none}
     .verse{position:relative;color:#0D162E;   /* exactly the dark of the page: without light there is nothing to read */
       text-wrap:pretty}
     .verse,.verse *,.board,.tray{transition:none}   /* with reduced motion every size change is a tiny transition, and the engine would measure the old size */
@@ -93,13 +93,17 @@ GAME[5] = (() => {
 
     scene: (el, c) => {
       const S = $('.scene', el); S.innerHTML = '<div class="room"></div><div class="spill"></div>'; const lit = document.createElement('div'); lit.className = 'lit'; lit.innerHTML = '<div class="full"></div><div class="disc"><i></i></div><div class="bloom"></div><div class="touch"></div>'; lit.setAttribute('aria-hidden', 'true'); c.board.prepend(lit);
+      /* a verse that is taller than the page: the paper is as long as the words, and light held near an edge moves the page along */
+      const fit = c.fit; c.fit = () => { fit(); lit.style.height = ''; if (c.board.scrollHeight > c.board.clientHeight + 1) lit.style.height = c.board.scrollHeight + 'px' };
+      const along = dt => { const b = c.board, H = letters() * 2, y = Q.y - b.scrollTop, k = y > b.clientHeight - H ? 1 : y < H ? -1 : 0, was = b.scrollTop; if (!k || b.scrollHeight <= b.clientHeight + 1) return; b.scrollTop += k * Math.max(1, dt * 90); Q.y += b.scrollTop - was };
       const disc = $('.disc', lit), spill = $('.spill', S), dot = $('.touch', lit), words = c.text.split(/\s+/).length;
       const P = { x: 0, y: 0, r: 100, a: 0 }, Q = { ...P }; let lamp, oilEl, R = null, oil = 1, oilTo = 1, rate = 0, held = null, since = 0, tail = 0, demo = 0, going = false, last = 0;
       const letters = () => parseFloat(c.verse.style.fontSize) || 28, reach = () => R ? Math.max(R.wide * letters(), [0, 88, 66, 52][c.round + 1] || 52) : 100, flame = f => { if (lamp) lamp.dataset.f = f };
-      const draw = () => { disc.style.transform = `translate3d(${P.x}px,${P.y}px,0) scale(${P.r / 100})`; disc.style.opacity = P.a; spill.style.transform = `translate3d(${P.x + lit.offsetLeft + c.board.offsetLeft}px,${P.y + c.board.offsetTop}px,0) scale(${Math.min(4, P.r / 92)})`; spill.style.opacity = P.r > 400 ? 0 : P.a; if (oilEl) oilEl.style.transform = `translateY(${((1 - oil) * 50).toFixed(2)}px)` };
+      const draw = () => { disc.style.transform = `translate3d(${P.x}px,${P.y}px,0) scale(${P.r / 100})`; disc.style.opacity = P.a; spill.style.transform = `translate3d(${P.x + lit.offsetLeft + c.board.offsetLeft}px,${P.y + c.board.offsetTop - c.board.scrollTop}px,0) scale(${Math.min(4, P.r / 92)})`; spill.style.opacity = P.r > 400 ? 0 : P.a; if (oilEl) oilEl.style.transform = `translateY(${((1 - oil) * 50).toFixed(2)}px)` };
       const step = t => {
         if (!c.alive()) return; const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
         if (demo) { const k = (t - demo) / 1000, H = letters() * 1.32, top = c.verse.offsetTop + H * .5, W = lit.clientWidth; if (k > 2.9) { demo = 0; Q.a = 0; dot.style.opacity = 0; flame('rest') } else if (!c.calm) { const s = Math.max(0, Math.min(1, (k - .7) / 1.9)), e = s * s * (3 - 2 * s); Q.x = W * (.3 + .42 * e); Q.y = top + H * .25 } dot.style.transform = `translate(${P.x}px,${P.y + (mouse ? 0 : 46)}px)` }
+        if (held !== null && held !== 'tap' && !demo) along(dt);
         if (held && oil > 0) { oil = oilTo = Math.max(0, oil - dt * rate); Q.r = reach() * Math.min(1, .6 + .4 * oil / (R.oil * .25)); if (!oil) { Q.a = 0; flame('dry'); c.tip('Se acabó el aceite. Termina de memoria.', 'The oil is gone. Finish from memory.') } }
         const k = (v, to, f) => c.calm || Math.abs(to - v) < .004 ? to : v + (to - v) * (1 - Math.exp(-dt * f));
         P.x = k(P.x, Q.x, demo ? 9 : 26); P.y = k(P.y, Q.y, demo ? 9 : 26); P.r = k(P.r, Q.r, 9); P.a = k(P.a, Q.a, 13); oil = k(oil, oilTo, 5); draw();
@@ -117,18 +121,18 @@ GAME[5] = (() => {
         if (demo) { demo = 0; dot.style.opacity = 0 } clearTimeout(tail); held = e.pointerId; since = performance.now(); oil = oilTo; try { el.setPointerCapture(held) } catch (x) {} aim(e); if (P.a < .1) { P.x = Q.x; P.y = Q.y; P.r = reach() * .7 } Q.r = reach(); Q.a = 1; flame('on'); go();
       });
       el.addEventListener('pointermove', e => { if (e.pointerId === held) aim(e) }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => el.addEventListener(n, lift));
-      el.addEventListener('touchmove', e => { if (el.dataset.stage === 'play' && e.cancelable) e.preventDefault() }, { passive: false }); el.addEventListener('contextmenu', e => R && e.preventDefault());
+      el.addEventListener('touchmove', e => { if (el.dataset.light === 'night' && e.cancelable) e.preventDefault() }, { passive: false }); el.addEventListener('contextmenu', e => R && e.preventDefault());
       /* in the dark a screen reader must not read the verse out either */
       const dark = on => [c.verse, c.cite].forEach(x => on ? x.setAttribute('aria-hidden', 'true') : x.removeAttribute('aria-hidden'));
       c.lamp = {
         ready() { lamp = $('.lamp', c.hand); oilEl = $('.oil', lamp); oil = oilTo = 1; draw() },
         night(r, show) {
-          R = r; off(); rate = r.oil / r.secs(words); oilTo = r.oil; if (c.calm) oil = oilTo; el.dataset.light = 'night'; dark(true); flame('rest'); c.fit(); const W = lit.clientWidth, H = lit.clientHeight;
+          R = r; off(); rate = r.oil / r.secs(words); oilTo = r.oil; if (c.calm) oil = oilTo; el.dataset.light = 'night'; dark(true); flame('rest'); c.fit(); c.board.scrollTop = 0; const W = lit.clientWidth, H = lit.clientHeight;
           P.x = W / 2; P.y = H * .7; P.r = Math.hypot(W, H) * 1.2; P.a = 1; Q.r = reach();
           if (show) { flame('on'); P.x = Q.x = W * .3; P.y = Q.y = c.verse.offsetTop + letters() * 1; P.r = W * 1.1; Q.a = 1; demo = performance.now(); dot.style.opacity = 1 } else { Q.x = W / 2; Q.y = H; Q.a = 0; if (c.calm) P.a = 0 } go();
         },
         still() { off(); demo = 0; dot.style.opacity = 0; Q.a = 0; go() },
-        day() { off(); R = null; demo = 0; dot.style.opacity = 0; el.dataset.light = 'day'; dark(false); flame('day'); const W = lit.clientWidth, H = lit.clientHeight; if (P.a < .1) { P.x = W / 2; P.y = H; P.r = 60 } Q.x = W / 2; Q.y = H * .7; Q.r = Math.hypot(W, H) * 1.3; Q.a = 1; go(); setTimeout(() => { if (c.alive() && !R) { Q.a = 0; go() } }, 700) }
+        day() { off(); R = null; demo = 0; dot.style.opacity = 0; el.dataset.light = 'day'; dark(false); flame('day'); c.board.scrollTop = 0; const W = lit.clientWidth, H = lit.clientHeight; if (P.a < .1) { P.x = W / 2; P.y = H; P.r = 60 } Q.x = W / 2; Q.y = H * .7; Q.r = Math.hypot(W, H) * 1.3; Q.a = 1; go(); setTimeout(() => { if (c.alive() && !R) { Q.a = 0; go() } }, 700) }
       };
       return {
         right() { flame('joy'); const b = $('.bloom', lit); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go') },

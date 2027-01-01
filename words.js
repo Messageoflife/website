@@ -17,6 +17,7 @@ const WORDS = {
   invite: ['¿Quieres también el de mañana?', 'Want tomorrow’s verse too?'], invite2: ['Guarda la iglesia en tu teléfono.', 'Keep the church on your phone.'], keep: ['Ponla en mi teléfono', 'Put it on my phone'], notnow: ['Ahora no', 'Not now'],
   why1: ['Un versículo para tus preocupaciones, cada mañana', 'A verse for your worries, every morning'], why2: ['Toda la Biblia, también sin señal', 'The whole Bible, even without signal'], why3: ['Prédicas, versículos de la semana, horarios y cómo llegar', 'Sermons, the week’s verses, times and directions'],
   /* the Bible */
+  onelang: ['Este versículo no se puede practicar: en la otra Biblia tiene otro número.', 'This verse can\'t be practiced: it has another number in the other Bible.'],
   nobible: ['La Biblia no se pudo abrir. Revisa la conexión y toca otra vez.', 'The Bible could not be opened. Check the connection and tap again.'], nobook: ['Ese libro todavía no está guardado en tu teléfono. Ábrelo una vez con conexión.', 'That book is not saved on your phone yet. Open it once with a connection.']
 };
 const pair = k => { const v = typeof k === 'string' && WORDS[k] || k, [es, en] = Array.isArray(v) ? v : typeof v === 'string' ? [v] : v ? [v.es || v.en || '', v.en] : ['']; return !en ? `<span lang="es">${es}</span>` : es === en ? es : `<span class="t" lang="es">${es}</span><span class="t" lang="en">${en}</span>` };

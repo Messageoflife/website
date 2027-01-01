@@ -52,7 +52,7 @@ h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ol,ul{list-style:none}button{font:inhe
 
 /* a phone on its side is too low for a verse and its words */
 .turn{display:none;position:fixed;inset:0;z-index:60;background:#0D1832;color:#F1EEE6;align-items:center;justify-content:center;gap:18px;font-size:24px;font-weight:700;margin:0;padding:20px}.turn svg{width:44px;height:44px;flex:none;color:#DDBB66}.turn span:not(:lang(es)){display:none}html:lang(en) .turn span{display:none}html:lang(en) .turn span:lang(en){display:inline}
-@media (orientation:landscape) and (max-height:480px){.turn{display:flex}}
+@media (orientation:landscape) and (max-height:480px) and (pointer:coarse){.turn{display:flex}}
 /* narrow phones: the buttons need the room of the word. Wide windows: the games keep the shape of a phone */
 @media (max-width:350px){.ref{font-size:0}}
 @media (min-width:700px) and (min-height:481px){#phone,.sheet{left:50%;right:auto;width:460px;margin-left:-230px}}
