@@ -14,6 +14,12 @@ Everything the church may need to change is in one file, [`church.js`](church.js
 
 An empty value (`''`) or an empty list (`[]`) is left out of the page, so never fill a gap with a guess.
 
+The services are in `services`. Anything else that happens every week, such as the Bible study, is in `weekly`. Something on one date goes in `events`.
+
+## Add a sermon to read
+
+Put one PDF for each language in the folder `sermons`. In `church.js`, find `sermons` and add a line at the top of the list, like the one that is there: title, Bible passage, and the two files. The pages Sermons and Sermon PDFs show it by themselves. Raise the version number. Everything in this folder is public, so only put in what the pastor has approved.
+
 ## Change the sermon verses in the Bible each week
 
 In `church.js`, find `week`. Put the title of the sermon in both languages, and its verses the way people say them, in Spanish: `'Lucas 1:26-38'`. The English side finds the same verses by itself. With an empty list (`verses: []`) the Bible leaves this part out.
@@ -27,6 +33,10 @@ The Bible is Reina-Valera 1909 and the King James Version, both free for everyon
 Change `street`, `city`, `state` and `zip` in `church.js`, and also `spot`. A tap on the address flies over the streets of Murfreesboro to that spot before the map opens: Apple Maps on an iPhone or iPad, Google Maps everywhere else. In `spot`, write the street once more after `street`, and after `at` the place of the building. To find it, hold your finger on the building in Google Maps: the two numbers that come up, such as 35.8742 and -86.4915, go there. While the two streets are not the same, the address opens Google Maps at once, without the flight. So a forgotten `spot` never shows a wrong place.
 
 `map.json` holds the streets of Murfreesboro only. If the church leaves the town, write `spot: null`. The streets come from the US Geological Survey and are free for everyone to use.
+
+## Change 'Your first visit' and 'Who we are'
+
+Both pages are filled from `church.js`. `first` holds the questions and answers, such as how long a service lasts, children or parking. A question without an answer does not show. `leader` is the pastor: name, photo and a few lines. `believe` is what the church believes, one line each: change those only with the pastor's OK. `prayerTeam` is the short line under "Ask for prayer". Empty it if nobody reads that mailbox. Raise `version` afterwards, as above.
 
 ## Everything here is public
 
