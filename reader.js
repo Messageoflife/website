@@ -25,7 +25,7 @@ window.READER = (() => {
     get note() { return `<p class="ver">${pair('bibles')}. <span data-kept></span></p>` }
   };
   /* how much of the Bible is on this phone */
-  const kept = () => { const n = BIBLE.part(); $$('[data-kept]', full).forEach(x => { x.innerHTML = n < 0 ? '' : n >= .999 ? P2('Toda la Biblia está guardada en este teléfono. Se abre sin señal.', 'The whole Bible is saved on this phone. It opens without signal.') : P2(`Guardando la Biblia en este teléfono: ${Math.round(n * 100)}&nbsp;%`, `Saving the Bible on this phone: ${Math.round(n * 100)}%`) }) }; BIBLE.onPart(kept);
+  const kept = () => { const n = BIBLE.part(); $$('[data-kept]', full).forEach(x => { x.innerHTML = n < 0 ? '' : n >= .999 ? P2('Toda la Biblia está guardada en este teléfono. Se abre sin señal.', 'The whole Bible is saved on this phone. It opens without signal.') : navigator.onLine === false ? P2(`Sin señal: ${Math.round(n * 100)}&nbsp;% de la Biblia está en este teléfono. El resto se guarda cuando vuelva la señal.`, `No signal: ${Math.round(n * 100)}% of the Bible is on this phone. The rest is saved when the signal is back.`) : P2(`Guardando la Biblia en este teléfono: ${Math.round(n * 100)}&nbsp;%`, `Saving the Bible on this phone: ${Math.round(n * 100)}%`) }) }; BIBLE.onPart(kept);
 
   /* ---------- a chapter ---------- */
   const shown = v => `${v >= S.v && v <= S.to && S.v ? ' sel' : ''}${marked(S.b, S.c, v) ? ' hl' : ''}`;

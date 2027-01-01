@@ -93,7 +93,7 @@ const BIBLE = (() => {
      keep() fetches what is missing, one file after the other, the language in use first. part says how much is there: 0 to 1, or -1 where a phone can't keep it */
   let part = -1, busy = null; const tell = []; const all = l => [l, l === 'es' ? 'en' : 'es'].flatMap(x => Array.from({ length: 11 }, (_, i) => file(x, i)));
   const set = n => { part = n; tell.forEach(f => f(n)) }, keep = l => busy || (busy = (async () => {
-    try { if (!('caches' in self)) return; const c = await caches.open(COPY), list = all(l), miss = []; for (const u of list) if (!await c.match(u)) miss.push(u); set(1 - miss.length / list.length);
+    try { if (!('caches' in self)) return; const c = await caches.open(COPY), list = all(l), there = await Promise.all(list.map(u => c.match(u))), miss = list.filter((u, i) => !there[i]); set(1 - miss.length / list.length);
       for (const u of miss) { if (navigator.onLine === false) break; await c.add(u); set(part + 1 / list.length) } if (part > .999) set(1) } catch (e) { console.info('The Bible is not saved on this phone yet:', e.message) } finally { busy = null } })());
   const name = (b, l) => BOOKS[b - 1][l], ref = (r, l) => `${name(r.b, l)} ${r.c}${r.v ? ':' + r.v + (r.to > r.v ? '-' + r.to : '') : ''}`, parse = s => { const q = read(s); return q.list[0] && q.ch ? { b: q.list[0].n, c: q.ch, v: q.v, to: q.to } : null };
   return { read, load, swap, name, ref, parse, flat, copy: COPY, keep, part: () => part, onPart: f => tell.push(f) };
