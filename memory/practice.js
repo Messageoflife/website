@@ -1,6 +1,6 @@
 /* Three steps: one verse, three small games. Three thin rings around a gold cross, one for each step, filled from the inside out. */
 GAME[2] = {
-  name: ['Practica', 'Practice'], then: ['Ahora de memoria', 'Now by heart'],
+  name: ['Practica', 'Practice'],
   size: [19, 36],
   rounds: [
     { do: 'blanks', share: .5, ref: 'tap', say: ['Toca la palabra que falta.', 'Tap the missing word.'] },

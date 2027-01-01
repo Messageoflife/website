@@ -24,7 +24,7 @@ const paper = (g, n) => {
 let TEX;
 
 GAME[1] = {
-  name: ['Aprende', 'Learn'], then: ['Ahora practica', 'Now practice'],
+  name: ['Aprende', 'Learn'],
   size: [19, 46], tone: 'light',
   /* the reference fades with the words: first the book, then the chapter too, then all three */
   rounds: [{ do: 'blanks', share: .2, ref: 'tap', parts: ['b'] }, { do: 'blanks', share: .5, ref: 'tap', parts: ['b', 'c'] }, { do: 'blanks', share: .8, ref: 'tap' }, { do: 'blanks', share: 1, ref: 'tap', n: 6 }],
