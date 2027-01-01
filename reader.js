@@ -17,7 +17,7 @@ window.READER = (() => {
   const marked = (b, c, v) => READ.some(r => { const q = mine(r); return q.b === b && q.c === c && v >= q.v && v <= q.to });
 
   /* ---------- the pieces of the first page. room.js puts them together ---------- */
-  const head = () => `<div class="bar0"><h2>${pair('bible')}</h2><button type="button" class="tl" data-do="lang">${P2('English', 'Español')}</button><button type="button" class="ring" data-go="close">${ICON.close}<span class="sr">${pair('close')}</span></button></div>`;
+  const head = () => `<div class="bar0"><h2>${pair('bible')}</h2><button type="button" class="tl" data-do="lang"><span class="t" lang="es"><span lang="en">English</span></span><span class="t" lang="en"><span lang="es">Español</span></span></button><button type="button" class="ring" data-go="close">${ICON.close}<span class="sr">${pair('close')}</span></button></div>`;
   const field = (v = '') => `<form class="find"><i>${ICON.find}</i><input type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" value="${v}" placeholder="${say('Libro y versículo', 'Book and verse')}" aria-label="${say('Escribe libro y versículo', 'Type a book and verse')}"><button type="button" class="wipe" data-do="wipe" aria-label="${say('Borrar', 'Clear')}"${v ? '' : ' hidden'}>${ICON.close}</button></form><div class="hits" hidden></div>`;
   const wheel = (k, a, b) => `<div class="wh" data-w="${k}" role="spinbutton" tabindex="0" aria-label="${say(a, b)}"></div>`;
   const PART = {
@@ -28,13 +28,17 @@ window.READER = (() => {
   };
   /* how much of the Bible is on this phone */
   const kept = () => { const n = BIBLE.part(); $$('[data-kept]', full).forEach(x => { x.innerHTML = n < 0 ? '' : n >= .999 ? P2('Toda la Biblia está guardada en este teléfono. Se abre sin señal.', 'The whole Bible is saved on this phone. It opens without signal.') : navigator.onLine === false ? P2(`Sin señal: ${Math.round(n * 100)}&nbsp;% de la Biblia está en este teléfono. El resto se guarda cuando vuelva la señal.`, `No signal: ${Math.round(n * 100)}% of the Bible is on this phone. The rest is saved when the signal is back.`) : BIBLE.stuck() ? P2(`El ${Math.round(n * 100)}&nbsp;% de la Biblia está en este teléfono. El resto no se pudo guardar.`, `${Math.round(n * 100)}% of the Bible is on this phone. The rest could not be saved.`) : P2(`Guardando la Biblia en este teléfono: ${Math.round(n * 100)}&nbsp;%`, `Saving the Bible on this phone: ${Math.round(n * 100)}%`) }) }; BIBLE.onPart(kept);
+  /* the signal is back: the rest of the Bible goes on by itself */
+  addEventListener('offline', kept); addEventListener('online', async () => { kept(); const c = navigator.connection, left = () => BIBLE.part() >= 0 && BIBLE.part() < .999 && navigator.onLine !== false; for (let i = 0; i < 3 && left() && !(c && c.saveData); i++) { await BIBLE.keep(root.lang); if (left()) await new Promise(ok => setTimeout(ok, 3000)) } });
 
   /* ---------- a chapter ---------- */
   const shown = v => `${v >= S.v && v <= S.to && S.v ? ' sel' : ''}${marked(S.b, S.c, v) ? ' hl' : ''}`;
   const foot = () => { const K = BOOKS[S.b - 1], more = S.from >= 0 && S.from < READ.length - 1; return `<div class="ft2"><div class="tools"></div><div class="row2"><button type="button" class="ring" data-do="prev" aria-label="${say('Capítulo anterior', 'Previous chapter')}"${S.b === 1 && S.c === 1 ? ' disabled' : ''}>${ICON.prev}</button>${more ? `<button type="button" class="nx full2" data-read="${S.from + 1}"><span>${P2('Siguiente de la prédica', 'Next in the sermon')}</span><b>${both(READ[S.from + 1])}</b></button>` : `<button type="button" class="nx" data-do="start"><b>${P2('Buscar otro versículo', 'Find another verse')}</b></button>`}<button type="button" class="ring" data-do="nextc" aria-label="${say('Capítulo siguiente', 'Next chapter')}"${S.b === 66 && S.c === K.ch ? ' disabled' : ''}>${ICON.next}</button></div></div>` };
-  const readView = async () => { const l = root.lang, main = await BIBLE.load(l, S.b), d = main.c[S.c - 1], t = main.t && main.t[S.c]; if (S.v > d.length) S.v = S.to = d.length; S.to = Math.min(S.to, d.length);
+  const readView = main => { const l = root.lang, d = main.c[S.c - 1], t = main.t && main.t[S.c]; if (S.v > d.length) S.v = S.to = d.length; S.to = Math.min(S.to, d.length);
     return `${head()}<div class="hd0">${field(BIBLE.ref(S, l))}</div><div class="sc text"><h2 class="ch">${BOOKS[S.b - 1][l]} <b>${S.c}</b></h2><article>${t ? `<p class="ttl">${t}</p>` : ''}${d.map((x, i) => `<span class="vr${shown(i + 1)}" data-v="${i + 1}"><sup>${i + 1}</sup>${x}</span> `).join('')}</article><p class="ver">${pair('bibles')}. ${P2('Dominio público, texto de eBible.org.', 'Public domain, text from eBible.org.')}</p></div>${foot()}` };
-  const seek = () => { const s = $('.text .sel', full), box = $('.text', full); if (s && box) box.scrollTop = s.offsetTop - box.clientHeight * .18 };
+  const seek = near => { const s = near ? $(`.vr[data-v="${near}"]`, full) : $('.text .sel', full), box = $('.text', full); if (s && box) box.scrollTop = s.offsetTop - (near ? 6 : box.clientHeight * .18) };
+  /* the first verse that begins on the screen, 1 at the beginning of a chapter */
+  const top = () => { const box = $('.text', full); if (!box || box.scrollTop < 40) return 1; const y = box.getBoundingClientRect().top - 8, x = $$('.vr', box).find(e => e.getClientRects()[0].top > y); return x ? +x.dataset.v : 1 };
   /* the verse that is open can be passed on. The row with its button (.tools) is there only then */
   const tools = () => { const t = $('.ft2 .tools', full); if (!t) return; t.innerHTML = S.v ? `<button type="button" class="thin" data-do="send">${ICON.share}<span>${P2('Compartir', 'Share')} ${BIBLE.ref(S, root.lang)}</span></button>${typeof MEMORY !== 'undefined' && S.to - S.v < 3 ? `<button type="button" class="thin" data-go="memory" data-verse="open">${ICON.memory}<span>${pair('learnit')}</span></button>` : ''}` : ''; document.dispatchEvent(new Event('reader')) };
   const text = (d, c, v, to) => d.c[c - 1].slice(v - 1, to).join(' ');
@@ -43,11 +47,14 @@ window.READER = (() => {
   /* ---------- showing things ---------- */
   const put = (k, html, el) => { view = k.split(' ')[0]; MENU.openFull('bib ' + k, el, html, say('Biblia', 'Bible')); wire(); kept() };
   let saving; const save = () => { clearTimeout(saving); saving = setTimeout(() => { const c = navigator.connection; if (!(c && c.saveData)) BIBLE.keep(root.lang) }, 1500) };
-  function openStart(el, more = '', show = null) { turnNo++; trip = null; coming = show; settle(); put('start' + more, `${head()}<div class="sc">${ROOM3D.html(PART)}</div>`, el); tell0(); save() }
-  async function openRead(r, from = -1, el) {
-    const n = ++turnNo, slow = setTimeout(() => n === turnNo && full.classList.add('busy'), 350); Object.assign(S, { b: r.b, c: r.c, v: r.v || 0, to: r.to || r.v || 0, from }); let h;
-    try { h = await readView() } catch (e) { clearTimeout(slow); full.classList.remove('busy', 'leaving'); if (n !== turnNo) return; lost(); if (view !== 'start' || !full.classList.contains('on')) openStart(el); return } clearTimeout(slow); if (n !== turnNo) return;
-    Object.assign(pick, { b: S.b, c: S.c, v: S.v || 1 }); remember(); put('read', h, el); seek(); tools(); save();
+  function openStart(el, more = '', show = null) { turnNo++; want = trip = null; coming = show; settle(); put('start' + more, `${head()}<div class="sc">${ROOM3D.html(PART)}</div>`, el); tell0(); save() }
+  /* l: the language to read it in. Until the text is there, the page that is open stays as it is, with its own verses */
+  let want = null;
+  async function openRead(r, from = -1, el, l = root.lang) {
+    const n = ++turnNo, slow = setTimeout(() => n === turnNo && full.classList.add('busy'), 350); want = r; let main;
+    try { main = await BIBLE.load(l, r.b) } catch (e) { clearTimeout(slow); if (n !== turnNo) return; want = null; full.classList.remove('busy', 'leaving'); lost(); if (view === 'read' && full.classList.contains('on')) return; Object.assign(pick, { b: r.b, c: r.c, v: r.v || 1, l }); return openStart(el) }
+    clearTimeout(slow); if (n !== turnNo) return; want = null; if (l !== root.lang) MENU.speak(l);
+    Object.assign(S, { b: r.b, c: r.c, v: r.v || 0, to: r.to || r.v || 0, from }); const h = readView(main); Object.assign(pick, { b: S.b, c: S.c, v: S.v || r.near || 1 }); remember(); put('read', h, el); seek(S.v ? 0 : r.near); tools(); save();
   }
   /* ---------- the way in: every verse that is looked up, tapped or sent from another page is fetched from the shelf. The camera faces the wall, goes to the book, takes it out, opens it and goes into the page.
      A tap skips the trip. With less motion, or where 3D can't run, the page opens right away. near: the book already stands in front */
@@ -64,8 +71,8 @@ window.READER = (() => {
   }
   const tell0 = () => document.dispatchEvent(new Event('reader'));
   /* at: a place to open right away, such as 'Isaías 41:10', with the Spanish Bible's numbers */
-  const open = (el, at, show) => { const r = at && BIBLE.parse(at); return r ? go(mine(r), -1, el) : openStart(el, show ? ' show' : '', show) }, off = () => { if (window.WAY) WAY.off(); turnNo++; trip = null; view = ''; SHELF.stop(); tell0() };
-  const step = d => { let { b, c } = S; c += d; if (c < 1) { if (b === 1) return; b--; c = BOOKS[b - 1].ch } else if (c > BOOKS[b - 1].ch) { if (b === 66) return; b++; c = 1 } openRead({ b, c }) };
+  const open = (el, at, show) => { const r = at && BIBLE.parse(at); return r ? go(mine(r), -1, el) : openStart(el, show ? ' show' : '', show) }, off = () => { if (window.WAY) WAY.off(); turnNo++; want = trip = null; view = ''; SHELF.stop(); tell0() };
+  const step = d => { let { b, c } = want || S; c += d; if (c < 1) { if (b === 1) return; b--; c = BOOKS[b - 1].ch } else if (c > BOOKS[b - 1].ch) { if (b === 66) return; b++; c = 1 } openRead({ b, c }) };
 
   /* ---------- typing a book and a verse ---------- */
   function wire() {
@@ -112,7 +119,7 @@ window.READER = (() => {
     send: async () => { const d = await BIBLE.load(root.lang, S.b); MENU.send(`“${text(d, S.c, S.v, S.to)}” ${BIBLE.ref(S, root.lang)}`) },
     dialgo: () => go({ b: pick.b, c: pick.c, v: pick.v, to: pick.v }, -1, null, !(ROOM3D.s && ROOM3D.s.z > .3)), skip: () => trip && trip.stop(),
     /* the same place in the other language */
-    lang: () => { const t = es() ? 'en' : 'es'; if (view === 'read') { const r = BIBLE.span(S, t); MENU.speak(t); openRead(r, S.from) } else { MENU.speak(t); openStart() } }
+    lang: () => { const t = es() ? 'en' : 'es'; if (view === 'read') { const v = S.v ? 0 : top(), a = BIBLE.span(v > 1 ? { ...S, v, to: v } : S, t); openRead(v > 1 ? { b: a.b, c: a.c, v: 0, to: 0, near: a.v } : a, S.from, null, t) } else { MENU.speak(t); openStart() } }
   };
   full.addEventListener('click', e => { if (trip) { if (!e.target.closest('[data-go]')) trip.stop(); return } const el = e.target.closest('[data-do],[data-read],[data-hit],[data-v]'); if (!el || !view) return; const d = el.dataset;
     if (d.hit) return go(JSON.parse(d.hit)); if (d.read) return go(mine(READ[d.read]), +d.read); if (d.do) return DO[d.do] && DO[d.do]();

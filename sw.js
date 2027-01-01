@@ -11,7 +11,7 @@ self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(n => n.startsWith('church-') && n !== NAME || n.startsWith('bible-') && n !== BIBLE.copy).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(self.registration.scope) || q.headers.has('range')) return;
-  if (/\/b\/[a-z]+\d+\.json$/.test(u.pathname)) return e.respondWith(caches.open(BIBLE.copy).then(async c => await c.match(q, { ignoreSearch: true }) || fetch(q).then(r => { if (r.ok) c.put(q, r.clone()).catch(() => {}); return r })));
+  if (/\/b\/[a-z]+\d+\.json$/.test(u.pathname)) return e.respondWith(caches.open(BIBLE.copy).then(async c => await c.match(q, { ignoreSearch: true }) || fetch(q, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(q, r.clone()).catch(() => {}); return r })));
   const page = q.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(u.pathname.replace(/index\.html$/, ''));
   e.respondWith(caches.open(NAME).then(async c => {
     const have = await c.match(page ? './' : q, { ignoreSearch: true }); if (have) return have;
