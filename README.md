@@ -14,11 +14,29 @@ Everything the church may need to change is in one file, [`church.js`](church.js
 
 An empty value (`''`) or an empty list (`[]`) is left out of the page, so never fill a gap with a guess.
 
+## Change the sermon verses in the Bible each week
+
+In `church.js`, find `week`. Put the title of the sermon in both languages, and its verses the way people say them, in Spanish: `'Lucas 1:26-38'`. The English side finds the same verses by itself. With an empty list (`verses: []`) the Bible leaves this part out.
+
+## The Bible and the verse of the day
+
+The Bible is Reina-Valera 1909 and the King James Version, both free for everyone to use. Its text is in the folder `b`. Phones keep that text in a copy of its own, so a new version number does not make them download it again. The 366 verses of the day, one for each day of the year, are in `daily.json`.
+
+## Change the verses of the memory games
+
+They are in [`memory/verses.js`](memory/verses.js), each one with its book, chapter and verse in both languages. The first ones in the list come first in the games. The verse of the day comes from `daily.json`. Raise `version` in `church.js` afterwards, as above.
+
+## Change the voice of the children's game
+
+`kids.html` is the game for children who can't read yet. Its voice is a computer voice, one file for each verse and language in `kids/voice/`. Each file holds the parts of the verse, then where it is written, then "Amen". To use a person's voice, record the same words, save them under the same name and write the new times in [`kids/verses.js`](kids/verses.js). Raise `version` in `church.js` afterwards, as above.
+
+A new verse also needs the names of its two sound files in the list `VOICES` in [`sw.js`](sw.js), and a file that you delete has to come out of that list. Otherwise the verse has no voice when there is no signal.
+
 ## The store
 
 The twelve products in the store are examples with "Coming soon". They are the list `goods` in `church.js`, one entry for each product. Take an entry out and that product is gone.
 
-When the church has an online store, put its address in `shop`. "Coming soon" then goes away and every product's button opens that store. A product can also have its own address in `link`. Nobody ever pays on this site.
+When the church has an online store, put its address in `shop`. "Coming soon" then goes away and every product's button opens that store. A product can also have its own address in `link`. Nobody ever pays on this site. Raise `version` in `church.js` afterwards, as above.
 
 ## Everything here is public
 
@@ -28,7 +46,7 @@ Anyone can read this repository, including old versions of every file. Keep out 
 
 Put the last good version back first, then look for the cause.
 
-- **You changed `church.js` by hand:** open it here, tap **History**, open the last good version, copy all of it, and paste it over the current one.
+- **You changed a file by hand, such as `church.js`:** open it here, tap **History**, open the last good version, copy all of it, and paste it over the current one.
 - **The change came in a pull request:** open that pull request, tap **Revert**, and merge the new one it makes.
 
 Either way, raise `version` above the broken one, so phones fetch the site again.

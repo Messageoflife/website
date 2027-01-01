@@ -13,7 +13,7 @@ window.WAY = (() => {
     const o = on = { mid: 1, t: 0, anims: [], dusk,
       /* the room stays hidden until the light fills the screen */
       set(s) { const es = document.documentElement.lang === 'es', b = { n: 'B', i: -1, name: es ? 'Santa Biblia' : 'Holy Bible', kind: 2, w: .55, h: 2.04, color: s.lin('#5A1216') }; kept = s.scene.children.filter(m => (m.isMesh || m.isPoints || m.isSprite || m.isGroup) && !m.isInstancedMesh && m.visible); h = s.art.makeHero(b); if (b.tag) b.tag.visible = false; if (b.cov) b.cov.visible = false; b.n = 1; b.name = es ? 'Génesis' : 'Genesis'; s.print(h, 1, 1, 1); glow = s.glow('#FFE2A0', 1, 0, 0, 0, 0); glow.renderOrder = 9; Q = new s.T3.Quaternion(); E = new s.T3.Euler(); room(s, false) },
-      run(dt, s) { o.t = o.skip ? Math.max(o.t, T) : o.t + (++n < 3 ? .016 : Math.min(dt, .12)); if (o.t >= T && !over) { over = true; s.scene.remove(h.G, glow); room(s, true); end(o) } o.mid = 1 - sm(T - .1, T + .45, o.t); if (o.t > T + .5) { s.show = null; s.enter = .12 } },
+      run(dt, s) { o.t = o.skip ? Math.max(o.t, T) : o.t + (++n < 3 ? .016 : Math.min(dt, .12)); o.skip = false; if (o.t >= T && !over) { over = true; s.scene.remove(h.G, glow); room(s, true); end(o) } o.mid = 1 - sm(T - .1, T + .45, o.t); if (o.t > T + .5) { s.show = null; s.enter = .12 } },
       pose(s, b, P) { if (o.t < ROOM) P.hide = true },
       eye(s, cam) {
         const t = o.t; if (over) return; cam.position.z -= 9 * (1 - cl((t - 1.35) / .8)) ** 3; cam.updateMatrixWorld(); const light = sm(1.05, 1.38, t) * (1 - sm(1.46, 2.1, t)); full.style.setProperty('--lit', light.toFixed(3)); if (t >= ROOM) { h.G.visible = glow.visible = false; return room(s, true) }

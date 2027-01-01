@@ -2,7 +2,7 @@
    Two languages: { es: 'Spanish', en: 'English' }. Without en, the Spanish one shows in both. Leave something empty ('') and the page leaves it out.
    AFTER EVERY CHANGE raise the version number. Without that, phones keep showing the old page. */
 const CHURCH = {
-  version:   '0.12',
+  version:   '0.13',
   site:      'https://messageoflife.church/',
 
   /* the services, in the order of the week */
@@ -28,7 +28,7 @@ const CHURCH = {
   give:      '',     // link to the page of the company that takes the gifts
   giveSoon:  true,   // while that link is missing: true shows Give with 'Coming soon', false hides it. With a link this does nothing
   shop:      '',     // link to the online store
-  shopSoon:  true,   // while that link is missing: true shows the store with 'Coming soon', false hides it. With a link this does nothing
+  shopSoon:  true,   // while that link is missing: true shows the store with 'Coming soon', false hides it. With a link, here or on a product below, this does nothing
 
   /* this week's sermon in the Bible: its title and its verses, the way people say them. Numbers as in the Spanish Bible. Without verses ([]) the Bible leaves this part out */
   week: { title: { es: 'Una esperanza', en: 'One Hope' }, verses: ['Lucas 1:26-38', 'Lucas 1:35', 'Mateo 1:21-23', 'Juan 1:14', 'Romanos 15:13', 'Hebreos 10:23'] },
@@ -50,7 +50,7 @@ const CHURCH = {
     { id: 'beanie', title: { es: 'Gorro tejido', en: 'Beanie' }, link: '',
       about: { es: 'Tejido, con una etiqueta de la iglesia. Para los días fríos.', en: 'Knitted, with a church label. For cold days.' } },
     { id: 'tumbler', title: { es: 'Termo', en: 'Tumbler' }, link: '',
-      about: { es: 'Acero con el logo grabado a láser. Para café, té o agua.', en: 'Steel, with the logo laser engraved. For coffee, tea or water.' } },
+      about: { es: 'Acero, con el logo de la iglesia. Para café, té o agua.', en: 'Steel, with the church’s logo. For coffee, tea or water.' } },
     { id: 'mug', title: { es: 'Taza', en: 'Mug' }, link: '',
       about: { es: 'Cerámica, con el logo de la iglesia a todo color.', en: 'Ceramic, with the church’s logo in full color.' } },
     { id: 'coffee', title: { es: 'Café', en: 'Coffee' }, link: '',

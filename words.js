@@ -1,7 +1,7 @@
 /* Every word of the menus and the screens, [Spanish, English], and the first thing that runs: it puts the church's details on the page. */
 const DRAFT = document.documentElement.hasAttribute('data-draft'), SITE = CHURCH.site.replace(/^https?:\/\/|\/$/g, '');
 const WORDS = {
-  home: ['Inicio', 'Home'], visit: ['Visítanos', 'Visit'], sermons: ['Prédicas', 'Sermons'], pdfs: ['Prédicas en PDF', 'Sermon PDFs'], bible: ['Biblia', 'Bible'], events: ['Eventos', 'Events'], give: ['Ofrendar', 'Give'], shop: ['Tienda', 'Store'], contact: ['Oración y contacto', 'Prayer and contact'], app: ['App en tu teléfono', 'App on your phone'],
+  home: ['Inicio', 'Home'], visit: ['Visítanos', 'Visit'], sermons: ['Prédicas', 'Sermons'], pdfs: ['Prédicas en PDF', 'Sermon PDFs'], bible: ['Biblia', 'Bible'], memory: ['Memoriza', 'Memorize'], learnit: ['Memorizar', 'Memorize'], events: ['Eventos', 'Events'], give: ['Ofrendar', 'Give'], shop: ['Tienda', 'Store'], contact: ['Oración y contacto', 'Prayer and contact'], app: ['App en tu teléfono', 'App on your phone'],
   menu: ['Menú', 'Menu'], comingsoon: ['Muy pronto', 'Coming soon'], close: ['Cerrar', 'Close'], ask: ['¿Oramos<br>por ti?', 'Can we pray<br>for you?'], reach: ['Contacto', 'Contact'], sample: ['Ejemplo', 'Sample'],
   directions: ['Cómo llegar', 'Directions'], call: ['Llámanos', 'Call us'], whatsapp: ['WhatsApp', 'WhatsApp'], pray: ['Pide oración', 'Ask for prayer'], share: ['Comparte', 'Share'],
   watch: ['Ver', 'Watch'], week: ['Cada semana', 'Every week'], soon: ['Próximos eventos', 'Coming up'], allvid: ['Todas las prédicas en YouTube', 'All sermons on YouTube'], channel: ['Las prédicas están en nuestro canal de YouTube.', 'Our sermons are on our YouTube channel.'],
@@ -18,6 +18,7 @@ const WORDS = {
   /* the store */
   nostore: ['La tienda no se pudo abrir. Revisa la conexión y toca otra vez.', 'The store could not be opened. Check the connection and tap again.'],
   /* the Bible */
+  onelang: ['Este versículo no se puede practicar: en la otra Biblia tiene otro número.', 'This verse can\'t be practiced: it has another number in the other Bible.'],
   nobible: ['La Biblia no se pudo abrir. Revisa la conexión y toca otra vez.', 'The Bible could not be opened. Check the connection and tap again.'], nobook: ['Ese libro todavía no está guardado en tu teléfono. Ábrelo una vez con conexión.', 'That book is not saved on your phone yet. Open it once with a connection.']
 };
 const pair = k => { const v = typeof k === 'string' && WORDS[k] || k, [es, en] = Array.isArray(v) ? v : typeof v === 'string' ? [v] : v ? [v.es || v.en || '', v.en] : ['']; return !en ? `<span lang="es">${es}</span>` : es === en ? es : `<span class="t" lang="es">${es}</span><span class="t" lang="en">${en}</span>` };
