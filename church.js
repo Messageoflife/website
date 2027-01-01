@@ -32,7 +32,7 @@ const CHURCH = {
     { ask: { es: 'Cuánto dura el servicio', en: 'How long a service lasts' },  tell: { es: 'Más o menos de hora y media a una hora y 45 minutos.', en: 'About an hour and a half to an hour and 45 minutes.' } },
     { ask: { es: 'Idioma', en: 'Language' },                tell: { es: 'Predicamos en español. Con unos audífonos puedes escuchar el mensaje en inglés mientras se predica.', en: 'We preach in Spanish. With a headset, you can hear the message in English as it’s preached.' } },
     { ask: { es: 'Niños', en: 'Children' },                 tell: { es: 'Empiezan contigo y durante la prédica van a la escuela dominical.', en: 'They start with you and go to Sunday school during the sermon.' } },
-    { ask: { es: 'Cómo vestirte', en: 'What to wear' },     tell: { es: '', en: '' } }
+    { ask: { es: 'Cómo vestirte', en: 'What to wear' },     tell: { es: 'Ven como estés. No hay un código de vestir.', en: 'Come as you are. There is no dress code.' } }
   ],
 
   /* Who we are. photo: a file in the img folder, such as 'img/pastor.webp'. about: a few lines. Without a name the pastor is left out */
