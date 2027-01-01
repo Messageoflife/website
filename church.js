@@ -2,12 +2,12 @@
    Two languages: { es: 'Spanish', en: 'English' }. Without en, the Spanish one shows in both. Leave something empty ('') and the page leaves it out.
    AFTER EVERY CHANGE raise the version number. Without that, phones keep showing the old page. */
 const CHURCH = {
-  version:   '0.12',
+  version:   '0.13',
   site:      'https://messageoflife.church/',
 
-  /* the services, in the order of the week */
+  /* the services, in the order of the week. doors: when the doors open. It shows on 'Your first visit', and may be left out */
   services: [
-    { day: { es: 'Domingo',   en: 'Sunday' },    time: '10:30 AM' },
+    { day: { es: 'Domingo',   en: 'Sunday' },    time: '10:30 AM', doors: '10:00 AM' },
     { day: { es: 'Miércoles', en: 'Wednesday' }, time: '7:00 PM' }
   ],
   /* what else happens every week at the church. It shows on Events, under 'Every week', in order of day and time together with the services */
@@ -25,6 +25,29 @@ const CHURCH = {
   pastor:    'pastor@messageoflife.church',
   prayer:    'prayer@messageoflife.church',
   youtube:   'https://www.youtube.com/@MessageofLifeMinistries',
+
+  /* Your first visit: what people want to know before they come. It shows under the times and the address, in this order. Without an answer ('') a question is left out */
+  first: [
+    { ask: { es: 'Estacionamiento', en: 'Parking' },        tell: { es: 'Gratis, en la iglesia.', en: 'Free, at the church.' } },
+    { ask: { es: 'Cuánto dura el servicio', en: 'How long a service lasts' },  tell: { es: 'Más o menos de hora y media a una hora y 45 minutos.', en: 'About an hour and a half to an hour and 45 minutes.' } },
+    { ask: { es: 'Idioma', en: 'Language' },                tell: { es: 'Predicamos en español. Con unos audífonos puedes escuchar el mensaje en inglés mientras se predica.', en: 'We preach in Spanish. With a headset, you can hear the message in English as it’s preached.' } },
+    { ask: { es: 'Niños', en: 'Children' },                 tell: { es: 'Empiezan contigo y durante la prédica van a la escuela dominical.', en: 'They start with you and go to Sunday school during the sermon.' } },
+    { ask: { es: 'Cómo vestirte', en: 'What to wear' },     tell: { es: '', en: '' } }
+  ],
+
+  /* Who we are. photo: a file in the img folder, such as 'img/pastor.webp'. about: a few lines. Without a name the pastor is left out */
+  leader: { name: 'Cristian Agüero', title: { es: 'Pastor', en: 'Pastor' }, photo: '', about: { es: '', en: '' } },
+  /* What we believe, one line each. Add or change a line only with the pastor's OK. An empty list ([]) is left out */
+  believe: [
+    { es: 'La Biblia es la Palabra de Dios y guía nuestra vida.', en: 'The Bible is God’s Word, and it guides how we live.' },
+    { es: 'Hay un solo Dios: Padre, Hijo y Espíritu Santo.', en: 'There is one God: Father, Son and Holy Spirit.' },
+    { es: 'Jesús murió por nuestros pecados y resucitó. Somos salvos por gracia cuando nos arrepentimos y creemos en Él.', en: 'Jesus died for our sins and rose again. We are saved by grace when we repent and believe in Him.' },
+    { es: 'Bautizamos en agua a quienes deciden seguir a Jesús.', en: 'We baptize in water those who decide to follow Jesus.' },
+    { es: 'El Espíritu Santo nos llena de poder, nos da dones, y Dios todavía sana hoy.', en: 'The Holy Spirit fills us with power, gives us gifts, and God still heals today.' },
+    { es: 'Jesús viene otra vez.', en: 'Jesus is coming back.' }
+  ],
+  /* the short line under 'Ask for prayer'. Only while somebody really reads that mailbox and answers. Empty ('') leaves it out */
+  prayerTeam: { es: 'Nuestro equipo te responderá', en: 'Our team will answer you' },
 
   whatsapp:  '',     // such as 'https://wa.me/16155551234'
   /* giving with Zelle: a picture of the church's code in the img folder, and the address inside that code, for people who are already on their phone. Change both together */
