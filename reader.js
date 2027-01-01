@@ -34,14 +34,14 @@ window.READER = (() => {
     return `${head()}<div class="hd0">${field(BIBLE.ref(S, l))}</div><div class="sc text"><h2 class="ch">${BOOKS[S.b - 1][l]} <b>${S.c}</b></h2><article>${t ? `<p class="ttl">${t}</p>` : ''}${d.map((x, i) => `<span class="vr${shown(i + 1)}" data-v="${i + 1}"><sup>${i + 1}</sup>${x}</span> `).join('')}</article><p class="ver">${pair('bibles')}. ${P2('Dominio público, texto de eBible.org.', 'Public domain, text from eBible.org.')}</p></div>${foot()}` };
   const seek = () => { const s = $('.text .sel', full), box = $('.text', full); if (s && box) box.scrollTop = s.offsetTop - box.clientHeight * .18 };
   /* the verse that is open can be passed on. The row with its button (.tools) is there only then */
-  const tools = () => { const t = $('.ft2 .tools', full); if (!t) return; t.innerHTML = S.v ? `<button type="button" class="thin" data-do="send">${ICON.share}<span>${P2('Compartir', 'Share')} ${BIBLE.ref(S, root.lang)}</span></button>${S.to - S.v < 3 ? `<button type="button" class="thin" data-go="memory" data-verse="open">${ICON.memory}<span>${pair('learnit')}</span></button>` : ''}` : ''; document.dispatchEvent(new Event('reader')) };
+  const tools = () => { const t = $('.ft2 .tools', full); if (!t) return; t.innerHTML = S.v ? `<button type="button" class="thin" data-do="send">${ICON.share}<span>${P2('Compartir', 'Share')} ${BIBLE.ref(S, root.lang)}</span></button>${typeof MEMORY !== 'undefined' && S.to - S.v < 3 ? `<button type="button" class="thin" data-go="memory" data-verse="open">${ICON.memory}<span>${pair('learnit')}</span></button>` : ''}` : ''; document.dispatchEvent(new Event('reader')) };
   const text = (d, c, v, to) => d.c[c - 1].slice(v - 1, to).join(' ');
   async function now() { if (view !== 'read' || !S.v) return null; const o = es() ? 'en' : 'es', [c, v] = BIBLE.swap(S.b, S.c, S.v, o), to = v + S.to - S.v, a = { b: S.b, c: S.c, v: S.v, to: S.to }, b = { b: S.b, c, v, to }, [x, y] = await Promise.all([BIBLE.load(root.lang, S.b), BIBLE.load(o, S.b)]), p = text(x, a.c, a.v, a.to), q = text(y, b.c, b.v, b.to), [E, N, e, n] = es() ? [a, b, p, q] : [b, a, q, p]; return { r: [BIBLE.ref(E, 'es'), BIBLE.ref(N, 'en')], es: e, en: n } }
 
   /* ---------- showing things ---------- */
   const put = (k, html, el) => { view = k.split(' ')[0]; MENU.openFull('bib ' + k, el, html, say('Biblia', 'Bible')); wire(); kept() };
   let saving; const save = () => { clearTimeout(saving); saving = setTimeout(() => { const c = navigator.connection; if (!(c && c.saveData)) BIBLE.keep(root.lang) }, 1500) };
-  function openStart(el, more = '') { turnNo++; trip = null; put('start' + more, `${head()}<div class="sc">${ROOM3D.html(PART)}</div>`, el); tell0(); save() }
+  function openStart(el, more = '', show = null) { turnNo++; trip = null; coming = show; put('start' + more, `${head()}<div class="sc">${ROOM3D.html(PART)}</div>`, el); tell0(); save() }
   async function openRead(r, from = -1, el) {
     const n = ++turnNo, slow = setTimeout(() => full.classList.add('busy'), 350); Object.assign(S, { b: r.b, c: r.c, v: r.v || 0, to: r.to || r.v || 0, from }); let h;
     try { h = await readView() } catch (e) { clearTimeout(slow); full.classList.remove('busy', 'leaving'); if (n !== turnNo) return; lost(); if (view !== 'start' || !full.classList.contains('on')) openStart(el); return } clearTimeout(slow); if (n !== turnNo) return;
@@ -49,7 +49,7 @@ window.READER = (() => {
   }
   /* ---------- the way in: every verse that is looked up, tapped or sent from another page is fetched from the shelf. The camera faces the wall, goes to the book, takes it out, opens it and goes into the page.
      A tap skips the trip. With less motion, or where 3D can't run, the page opens right away. near: the book already stands in front */
-  let trip = null, shelfUp = null;
+  let trip = null, shelfUp = null, coming = null;
   async function go(r, from = -1, el, near) {
     if (trip) return; if (calm || !SHELF.can()) return openRead(r, from, el);
     const text = BIBLE.load(root.lang, r.b), here = view === 'start' && ROOM3D.s && ROOM3D.s.live, page = view === 'read'; text.catch(() => {});
@@ -61,7 +61,7 @@ window.READER = (() => {
   }
   const tell0 = () => document.dispatchEvent(new Event('reader'));
   /* at: a place to open right away, such as 'Isaías 41:10', with the Spanish Bible's numbers */
-  const open = (el, at) => { const r = at && BIBLE.parse(at); return r ? go(mine(r), -1, el) : openStart(el) }, off = () => { turnNo++; trip = null; view = ''; SHELF.stop(); tell0() };
+  const open = (el, at, show) => { const r = at && BIBLE.parse(at); return r ? go(mine(r), -1, el) : openStart(el, show ? ' show' : '', show) }, off = () => { if (window.WAY) WAY.off(); turnNo++; trip = null; view = ''; SHELF.stop(); tell0() };
   const step = d => { let { b, c } = S; c += d; if (c < 1) { if (b === 1) return; b--; c = BOOKS[b - 1].ch } else if (c > BOOKS[b - 1].ch) { if (b === 66) return; b++; c = 1 } openRead({ b, c }) };
 
   /* ---------- typing a book and a verse ---------- */
@@ -100,7 +100,7 @@ window.READER = (() => {
     fill('b', BOOKS.map(b => `<b class="g${SHELF.group(b.n)}">${b[l]}</b>`), pick.b); fill('c', nums(BOOKS[pick.b - 1].ch), pick.c); fill('v', nums(pick.v), pick.v); ['b', 'c', 'v'].forEach(wireOne); tell(); verses().then(tell).catch(() => { if (live()) lost() });
     /* turned on its side, or a window of another size: the dials keep their place */
     const ro = new ResizeObserver(() => { if (!live()) return ro.disconnect(); for (const k of ['b', 'c', 'v']) { const x = D[k], len = x.y ? x.w.clientHeight : x.w.clientWidth; if (!len) continue; /* hidden while somebody types */ const pad = Math.max(0, (len - x.st) / 2), t = $('.tr', x.w); if (Math.abs(parseFloat(x.y ? t.style.paddingTop : t.style.paddingLeft) - pad) < .6) continue; t.style[x.y ? 'paddingBlock' : 'paddingInline'] = pad + 'px'; x.w[x.s] = (pick[k] - 1) * x.st; bend(k) } }); ['b', 'c', 'v'].forEach(k => ro.observe(D[k].w));
-    requestAnimationFrame(() => setTimeout(() => { if (live()) o.after(box, { spinTo, pick, calm, open: () => DO.dialgo() }); if (live() && shelfUp) { shelfUp(); shelfUp = null } }, 30));
+    requestAnimationFrame(() => setTimeout(() => { if (live()) o.after(box, { spinTo, pick, calm, show: coming, open: () => DO.dialgo() }); if (live() && shelfUp) { shelfUp(); shelfUp = null } }, 30));
   }
 
   /* ---------- taps ---------- */

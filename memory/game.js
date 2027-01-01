@@ -14,12 +14,12 @@ const streak = () => { let n = 0, i = KEEP.days.includes(stamp(ago(0))) ? 0 : 1;
 /* the games in the order they lead from one to the next: learn.js, practice.js, water.js, dove.js, lamp.js */
 const ORDER = Object.keys(GAME).map(Number).sort((a, b) => a - b), EACH = 100 / ORDER.length, next = n => ORDER[ORDER.indexOf(n) + 1];
 /* how well a verse is known, 0 to 100, for each language on its own: every game counts the same, with its best result */
-const result = (v, n) => KEEP.v[v.id]?.[lang]?.[n], clean = (v, n) => Math.min(1, Math.max(0, +result(v, n)?.a || 0)), known = v => Math.round(ORDER.reduce((s, n) => s + EACH * clean(v, n), 0));
+const result = (v, n) => KEEP.v[v.id]?.[lang]?.[n], clean = (v, n) => Math.min(1, Math.max(0, +result(v, n)?.a || 0)), known = v => Math.floor(ORDER.reduce((s, n) => s + EACH * clean(v, n), 0) + 1e-9);
 const stepOf = v => ORDER.find(n => !result(v, n)) || ORDER.find(n => clean(v, n) < 1) || ORDER.at(-1);
 const clock = s => s < 60 ? `${s} s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 /* ---------- words ---------- */
-const NAMES = new Set('Dios Jehová Cristo Jesús Señor Hijo Padre Espíritu Santo Jesucristo Israel Jacob Jerusalem Judá Sión David Salomón Moisés Abram Josaphat Ezechîas Jeshurun Egipto Egipcios Asiria JAH Altísimo Omnipotente Consolador Redentor Criador Formador Hacedor Poderoso Escrituras Abba God LORD Lord Christ Jesus Son Father Spirit I O GOD JEHOVAH Judah Zion Solomon Moses Jehoshaphat Hezekiah Jesurun Egypt Egyptians Assyria Almighty Comforter Holy Ghost High God’s Father’s LORD’S God-ward'.split(' '));
+const NAMES = new Set('Dios Jehová Cristo Jesús Señor Hijo Padre Espíritu Santo Jesucristo Israel Jacob Jerusalem Judá Sión David Salomón Moisés Abram Josaphat Ezechîas Jeshurun Egipto Egipcios Asiria JAH Altísimo Omnipotente Consolador Redentor Criador Formador Hacedor Poderoso Escrituras Abba God LORD Lord Christ Jesus Son Father Spirit I O GOD JEHOVAH Judah Zion Solomon Moses Jehoshaphat Hezekiah Jesurun Egypt Egyptians Assyria Almighty Comforter Holy Ghost High God’s Father’s LORD’S God-ward Pablo Pedro Simón Juan Judas María Marta José Josué Abraham Isaac Saúl Saulo Samuel Elías Daniel Ephraim Faraón Pilato Felipe Satanás Selah Paul Peter Simon John Mary Martha Joseph Joshua Saul Pilate Philip Pharaoh Satan Aarón Aaron Samsón Samson Rubén Reuben Benjamín Benjamin Joab Moab Noé Noah Esaú Esau'.split(' '));
 const flat = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 const PRE = /^[^\p{L}\p{N}]+/u, POST = /[^\p{L}\p{N}]+$/u;
@@ -52,7 +52,7 @@ KEEP.own = KEEP.own.filter(whole).map(named).filter(v => !VERSES.includes(v));
 /* the same verse that the site shows today: number of the day in the year */
 const today = () => { const d = new Date(), x = DAILY[Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 1)) / 864e5)]; return whole(x) ? named(x) : null };
 /* a verse that is not in the church's list stays in the person's own */
-const adopt = v => { if (!VERSES.includes(v) && !KEEP.own.some(x => x.id === v.id)) KEEP.own = [v, ...KEEP.own].slice(0, 40) };
+const adopt = v => { if (!VERSES.includes(v) && !KEEP.own.some(x => x.id === v.id)) KEEP.own = [v, ...KEEP.own].slice(0, 500) };
 const all = () => { const t = today(), a = [...KEEP.own, ...VERSES]; return t && !a.some(v => v.id === t.id) ? [t, ...a] : a }, find = id => all().find(v => v.id === id);
 /* the next one that is not known yet */
 const after = v => { const a = [...KEEP.own, ...VERSES], i = a.findIndex(x => x.id === v?.id), rest = [...a.slice(i + 1), ...a.slice(0, Math.max(0, i))]; return rest.find(x => known(x) < 100) || rest[0] };
@@ -60,11 +60,18 @@ const ref = v => T(v.r[0], v.r[1]);
 const week = () => { const L = { es: 'DLMMJVS', en: 'SMTWTFS' }; return `<ol class="week" aria-hidden="true">${[6, 5, 4, 3, 2, 1, 0].map(n => { const d = ago(n), on = KEEP.days.includes(stamp(d)); return `<li class="${on ? 'on' : ''}${n ? '' : ' now'}"><i>${on ? I.ok : ''}</i>${T(L.es[d.getDay()], L.en[d.getDay()])}</li>` }).join('')}</ol>` };
 const days = n => T(n === 1 ? 'Racha: 1 día' : `${n} días seguidos`, n === 1 ? 'Streak: 1 day' : `${n} days in a row`);
 
+/* The look of each game is written with rules inside rules, and & for the game itself. iPhones before iOS 16.5 can't read that, so the rules are taken apart here */
+const plain = (css, at) => {
+  const parts = (t, by) => { const out = []; let d = 0, q = '', from = 0; for (let i = 0; i < t.length; i++) { const x = t[i]; if (q) { if (x === q && t[i - 1] !== '\\') q = '' } else if (x === '"' || x === "'") q = x; else if (/[({[]/.test(x)) d++; else if (/[)}\]]/.test(x)) { d--; if (by === ';' && x === '}' && !d) { out.push(t.slice(from, i + 1)); from = i + 1 } } else if (x === by && !d) { out.push(t.slice(from, i)); from = i + 1 } } return [...out, t.slice(from)].map(x => x.trim()).filter(Boolean) };
+  let out = '', own = ''; const flush = () => { if (own) out += `${at.join(',')}{${own}}\n`; own = '' }; at = [].concat(at);
+  for (const p of parts(css.replace(/\/\*[^]*?\*\//g, ''), ';')) { const i = p.indexOf('{'); if (!p.endsWith('}')) { own += p + ';'; continue } flush(); const head = p.slice(0, i).trim(), body = p.slice(i + 1, -1); out += head[0] === '@' ? `${head}{${plain(body, at)}}\n` : plain(body, parts(head, ',').flatMap(s => at.map(a => s.includes('&') ? s.replace(/&/g, a) : `${a} ${s}`))) } flush(); return out
+};
+
 /* the letters of this language are ready: only then is the size of a verse right */
 const letters0 = l => Promise.all([500, 600, 700, 800].map(w => document.fonts?.load(`${w} 24px "${l === 'es' ? 'Alegreya' : 'Alegreya Sans'}"`))).catch(() => {});
 function open(n, v, l) {
   if (l) lang = l; const G = GAME[n], my = ++run; KEEP.last = v.id; keep(); cancelAnimationFrame(loop);
-  document.documentElement.lang = lang; $('#look').textContent = `${G.top || ''}\n.g${n}{${G.css || ''}}`; document.body.dataset.tone = G.tone || 'dark';
+  document.documentElement.lang = lang; $('#look').textContent = `${G.top || ''}\n${plain(G.css || '', '.g' + n)}`; document.body.dataset.tone = G.tone || 'dark';
   root.innerHTML = `<div class="g g${n}" data-stage="read"><div class="scene" aria-hidden="true"></div>
     <header class="top"><button type="button" class="ring" data-do="verses">${I.list}<span class="sr">${T('Elegir versículo', 'Choose a verse')}</span></button><b class="ref">${T('Memoriza', 'Memorize')}</b><button type="button" class="ring snd" data-do="sound" aria-pressed="${KEEP.sound}">${KEEP.sound ? I.on : I.off}<span class="sr">${T('Sonido', 'Sound')}</span></button><button type="button" class="ring" data-do="lang" aria-label="${lang === 'es' ? 'English' : 'Español'}">${lang === 'es' ? 'EN' : 'ES'}</button><button type="button" class="ring" data-do="quit">${I.x}<span class="sr">${T('Cerrar', 'Close')}</span></button></header>
     <div class="steps" aria-hidden="true">${G.rounds.map(() => '<i></i>').join('')}</div>
@@ -233,14 +240,14 @@ function home(v, still) {
     <div class="sc">${cardOf(pick)}<h3>${T('Elige el juego', 'Pick the game')}</h3><div class="tiles">${tiles(pick)}</div><h3>${T('Para los niños', 'For the children')}</h3><button type="button" class="kids" data-kids><img src="memory/tile-kids.webp" width="690" height="260" alt=""><b>${T('Escucha y vuela', 'Listen and fly')}</b><span>${T('Para los que todavía no leen: la voz dice el versículo.', 'For those who can’t read yet: the voice says the verse.')}</span></button><h3>${T('Elige el versículo', 'Pick the verse')}</h3><ul>${t ? row(t, `<small>${T('El de hoy', 'Today’s verse')}</small>`) : ''}${L.map(v => row(v)).join('')}</ul><p class="ver">Reina-Valera 1909 · King James Version</p></div>`;
   document.body.append(d); old?.remove(); root.inert = true; since = since || Date.now(); document.title = lang === 'es' ? 'Memoriza la Biblia' : 'Memorize the Bible'; const nx = $('.nx', d); if (nx) $('.tiles', d).scrollLeft = Math.max(0, nx.offsetLeft - 110); still || calm ? d.classList.add('on') : requestAnimationFrame(() => d.classList.add('on')); (busy() ? $('[data-do=close]', d) : $('[data-go-on]', d)).focus({ preventScroll: true });
 }
-const shut = () => { const d = $('.sheet'); if (!d) return; root.inert = false; if (now?.t0 && since) now.t0 += Date.now() - since; since = 0; d.classList.remove('on'); setTimeout(() => d.remove(), 250); $('[data-do=verses]')?.focus({ preventScroll: true }) };
+const shut = () => { const d = $('.sheet'); if (!d) return; root.inert = false; if (now?.t0 && since) now.t0 += Date.now() - since; since = 0; d.classList.remove('on'); setTimeout(() => d.remove(), 250); ($('.flap') || $('[data-do=verses]'))?.focus({ preventScroll: true }) };
 /* two quick taps on the same spot are one: the second must not answer, start or close what has only just appeared there */
 { let t0 = 0, x0 = 0, y0 = 0; document.addEventListener('click', e => { if (!e.detail) return; const t = performance.now(); if (t - t0 < 400 && Math.hypot(e.clientX - x0, e.clientY - y0) < 30) { e.stopImmediatePropagation(); e.preventDefault(); return } t0 = t; x0 = e.clientX; y0 = e.clientY }, true) }
 const leave = () => { bare(); run++; cancelAnimationFrame(loop); parent === window ? location.assign('./') : parent.postMessage({ memory: 'close', lang }, '*') };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-do]'), kids = e.target.closest('[data-kids]'), v = e.target.closest('[data-verse]'), g = e.target.closest('[data-game],[data-go-on]');
   if (v) { const S = $('.sc'), L = $$('[aria-current]', S); pick = rows[+v.dataset.verse]; L.forEach(x => x.removeAttribute('aria-current')); v.setAttribute('aria-current', 'true'); $('.card', S).outerHTML = cardOf(pick); $('.tiles', S).innerHTML = tiles(pick); S.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return $('[data-go-on]', S).focus({ preventScroll: true }) }
-  if (kids) return void fetch('kids.html').then(r => { if (!r.ok) throw Error(r.status); location.replace('kids.html') }).catch(() => { $('span', kids).textContent = lang === 'es' ? 'Este juego necesita señal la primera vez.' : 'This game needs a signal the first time.' });
+  if (kids) return void fetch('kids.html').then(r => { if (!r.ok) throw Error(r.status); if (parent !== window) parent.postMessage({ memory: 'wait' }, '*'); location.replace('kids.html') }).catch(() => { $('span', kids).textContent = lang === 'es' ? 'Este juego necesita señal la primera vez.' : 'This game needs a signal the first time.' });
   if (g) { const n = +g.dataset.game || stepOf(pick); open(n, pick); shut(); return $('[data-do=start]')?.focus({ preventScroll: true }) } if (!b) return; const a = b.dataset.do;
   if (a === 'start') play(); if (a === 'verses') { if (busy()) now.slip++; home(now.v) }   /* the home screen shows the verse, so it counts as looking */
   if (a === 'close') shut(); if (a === 'quit') leave(); if (a === 'again') { open(now.n, now.v); if (now.G.quick) play() } if (a === 'nextgame') open(next(now.n), now.v); if (a === 'nextverse') { const x = after(now.v); open(stepOf(x), x) }
@@ -252,7 +259,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') return $('.sheet') &&
 addEventListener('resize', () => { if (!now) return; (now.sized || []).forEach(f => f()); now.pack(); now.fit(); now.fx.size?.(); now.redraw?.() });
 const bare = () => { $('.sheet')?.remove(); root.inert = false; since = 0 };
 /* the time stands still while the phone is put away */
-{ let gone = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { gone = Date.now(); return } const ms = gone ? Date.now() - gone : 0; gone = 0; if (!now || !ms) return; if (now.t0) now.t0 += ms }) }
+{ let gone = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { gone = Date.now(); return } const ms = gone ? Date.now() - gone : 0; gone = 0; if (!now || !ms) return; if (now.t0 && !since) now.t0 += ms }) }
 
 /* ---------- the start. On the site, memory.js opens this page over the rest and says which verse. Opened by its own address it starts by itself ---------- */
 const begin = (q, l) => { if (l === 'es' || l === 'en') lang = l; const v = q === 'today' ? today() : whole(q) ? named(q) : null; if (v) { if (q !== 'today') adopt(v); return open(stepOf(v), v) } home([find(KEEP.last)].find(x => x && known(x) < 100) || after(null), true) };

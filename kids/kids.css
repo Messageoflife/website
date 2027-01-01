@@ -19,10 +19,10 @@ button:focus-visible{outline:4px solid #13213F;outline-offset:3px}
 @keyframes call{50%{transform:scale(1.07)}}
 .pick{flex:0 1 122px;display:grid;justify-items:center;gap:6px;padding:10px 4px 9px;border-radius:30px;background:rgba(255,255,255,.95);box-shadow:0 5px 0 rgba(19,33,63,.2)}.pick canvas{width:min(92px,24vw);height:min(92px,24vw)}.pick b{font-size:19px;line-height:1;font-weight:700}.pick:active{transform:translateY(3px)}
 /* only when the phone plays no sound: the words, for the grown-up to read aloud */
-.aloud{display:none;margin:10px 16px 0;padding:8px 16px 9px;border-radius:18px;background:#fff;font-size:19px;line-height:1.25;font-weight:600;text-align:center;text-wrap:balance}.mute .aloud{display:block}.aloud b{display:block;font-size:16px}
+.aloud{display:none;margin:10px 16px 0;padding:8px 16px 9px;border-radius:18px;background:#fff;font-size:19px;line-height:1.25;font-weight:600;text-align:center;text-wrap:balance}.mute .aloud{display:block}.aloud b{display:block;font-size:16px}.aloud i{font-style:normal;font-weight:800;white-space:nowrap}
 .hand{position:absolute;left:50%;bottom:calc(15% + var(--sb));width:104px;height:104px;margin-left:-40px;animation:tap .9s ease-in-out infinite}.hand svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(19,33,63,.35))}
 @keyframes tap{50%{transform:translateY(16px) scale(.9)}}
 @media (min-width:700px){#app{width:430px;height:min(860px,100dvh - 32px);border-radius:34px;box-shadow:0 20px 60px rgba(0,0,0,.4)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .turn{display:none;position:fixed;inset:0;z-index:60;background:#0D1832;color:#F1EEE6;align-items:center;justify-content:center;gap:18px;font-size:24px;font-weight:700;padding:20px}.turn svg{width:44px;height:44px;flex:none;color:#DDBB66}.turn span:not(:lang(es)){display:none}html:lang(en) .turn span{display:none}html:lang(en) .turn span:lang(en){display:inline}
-@media (orientation:landscape) and (max-height:480px){.turn{display:flex}}
+@media (orientation:landscape) and (max-height:480px) and (pointer:coarse){.turn{display:flex}}

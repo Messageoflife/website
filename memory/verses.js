@@ -1,5 +1,5 @@
 /* THE VERSES TO MEMORIZE, in the order the game offers them: the easy ones first. Word for word from Reina-Valera 1909 and the King James Version, both in the public domain.
-   To add one, copy a line and change it: the reference and the whole verse, in Spanish and in English. Then raise the version number in church.js. */
+   To add one, copy a whole verse, its three lines from { to }, with the comma at the end, and change it: the reference and the whole verse, in Spanish and in English. Then raise the version number in church.js. */
 const VERSES = [
   { r: ["Filipenses 4:13", "Philippians 4:13"],
     es: "Todo lo puedo en Cristo que me fortalece.",
@@ -66,5 +66,5 @@ const VERSES = [
     en: "Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness." },
   { r: ["Isaías 43:2", "Isaiah 43:2"],
     es: "Cuando pasares por las aguas, yo seré contigo; y por los ríos, no te anegarán. Cuando pasares por el fuego, no te quemarás, ni la llama arderá en ti.",
-    en: "When thou passest through the waters, I will be with thee; and through the rivers, they shall not overflow thee: when thou walkest through the fire, thou shalt not be burned; neither shall the flame kindle upon thee." }
+    en: "When thou passest through the waters, I will be with thee; and through the rivers, they shall not overflow thee: when thou walkest through the fire, thou shalt not be burned; neither shall the flame kindle upon thee." },
 ];

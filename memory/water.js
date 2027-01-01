@@ -86,7 +86,7 @@
     const drop = (s, p) => { const v = p.y - hyTo; s.p = p; s.z = to.z + F / v; s.x = to.x + (p.x - sea.w / 2) / v; s.w = p.w / v };
     const ring = (s, warm) => c.calm || rings.push({ x: s.x, z: s.z, w: s.w, t: now, warm }), fresh = o => { const s = { up: 0, to: 1, wait: 0, kind: kind++ % 3, flip: (kind >> 1) % 2, seed: kind * 1.7, ...o }; stones.push(s); return s };
     const label = s => { const b = s.b, f = s.p; if (!b) return; const p = put(s), k = p.w / f.w; b.style.transform = Math.abs(k - 1) < .002 && Math.abs(p.y - f.y) < .3 ? '' : `translate(${(p.x - f.x).toFixed(1)}px,${(p.y - f.y).toFixed(1)}px) scale(${k.toFixed(3)})`; s.t.style.opacity = clamp(s.up * 1.8 - .8) };
-    const lay = s => { const f = s.p, t = $('.tray', el), b = s.b; b.style.left = f.x - f.w * .5 + 'px'; b.style.top = f.y - f.w * .28 - t.offsetTop + 'px'; b.style.width = f.w + 'px'; b.style.height = f.w * .56 + 'px'; fitText(s) };
+    const lay = s => { const f = s.p, t = $('.tray', el), b = s.b; if (!b) return; b.style.left = f.x - f.w * .5 + 'px'; b.style.top = f.y - f.w * .28 - t.offsetTop + 'px'; b.style.width = f.w + 'px'; b.style.height = f.w * .56 + 'px'; fitText(s) };
     /* the largest letters whose lines stay inside the round of the stone. A name such as 1 Pedro stays on one line when it can; numbers are large, all three alike */
     const ink = document.createElement('canvas').getContext('2d'), isNum = t => /^[\d-]+$/.test(t), fitText = s => {
       const num = isNum(s.word), fam = getComputedStyle(s.b).fontFamily, a = s.p.w * .435, b = s.p.w * .212, n = 2.5; let best = null;
