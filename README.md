@@ -22,6 +22,12 @@ In `church.js`, find `week`. Put the title of the sermon in both languages, and 
 
 The Bible is Reina-Valera 1909 and the King James Version, both free for everyone to use. Its text is in the folder `b`. Phones keep that text in a copy of its own, so a new version number does not make them download it again. The 366 verses of the day, one for each day of the year, are in `daily.json`.
 
+## If the church moves
+
+Change `street`, `city`, `state` and `zip` in `church.js`, and also `spot`. A tap on the address flies over the streets of Murfreesboro to that spot before the map opens: Apple Maps on an iPhone or iPad, Google Maps everywhere else. In `spot`, write the street once more after `street`, and after `at` the place of the building. To find it, hold your finger on the building in Google Maps: the two numbers that come up, such as 35.8742 and -86.4915, go there. While the two streets are not the same, the address opens Google Maps at once, without the flight. So a forgotten `spot` never shows a wrong place.
+
+`map.json` holds the streets of Murfreesboro only. If the church leaves the town, write `spot: null`. The streets come from the US Geological Survey and are free for everyone to use.
+
 ## Everything here is public
 
 Anyone can read this repository, including old versions of every file. Keep out passwords, keys, private details, and photos of children without a parent's permission.

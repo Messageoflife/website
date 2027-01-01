@@ -15,7 +15,7 @@ const CHURCH = {
   city:      'Murfreesboro',
   state:     'TN',
   zip:       '37129',
-  spot:      [35.8742, -86.4915],     // where the church stands, for the flight over the map: latitude, longitude, as Google Maps shows them. Change it together with the address. Empty ([]): the address opens Google Maps without the flight
+  spot:      { street: '4447 Manson Pike', at: [35.8742, -86.4915] },     // where the church stands, for the flight over the map: the street once more, and latitude and longitude as Google Maps shows them. The flight only starts while this street and the one above are the same
   phone:     '+1 (615) 931-7070',
   info:      'info@messageoflife.church',
   pastor:    'pastor@messageoflife.church',

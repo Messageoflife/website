@@ -38,8 +38,8 @@ if (!PAGE.flat) {
   }
   /* ---------- on into the map (map.js) ----------
      d.step(ms) moves it on, d.play() draws it over the picture of the stop with the address, d.words: how much of that stop's words is still there. From another stop the quick move comes along */
-  function dive(d, o = {}) { if (!step || !trip || !extra || hold !== null || pause || busy()) return false; if (fl) { s = fl.b; landed() } if (at !== TOWN && !go(TOWN, { ...o, fx: 1 })) return false; dv = d; rest = 0; body.classList.add('fly'); say(false); return true }
-  function surface() { if (!dv) return; dv = null; rest = 0; if (jp) { jp = null } landed(); say(true) }
+  function dive(d, o = {}) { if (!step || !trip || hold !== null || pause || busy()) return false; if (fl) { s = fl.b; landed() } if (at !== TOWN && !go(TOWN, { ...o, fx: 1 })) return false; dv = d; rest = 0; body.classList.add('fly'); say(false); return true }
+  function surface() { if (!dv) return; dv = null; rest = 0; jp = null; landed(); words(); say(true) }
   /* the picture on the screen, kept as it is */
   function grab() { const r = w.r, W1 = r.domElement.width, H1 = r.domElement.height; if (!snap) { snap = new T.DataTexture(new Uint8Array(4 * 4 * 3), 4, 4, T.RGBFormat); snap.minFilter = snap.magFilter = T.LinearFilter; snap.generateMipmaps = false; snap.needsUpdate = true; r.initTexture(snap) } snap.image = { data: null, width: W1, height: H1 }; r.copyFramebufferToTexture(new T.Vector2(0, 0), snap); over.u.a.value = snap }
   function warm() { if (!snap) { draw(t, s); grab() } over.u.a.value = snap; over.use(fx); over.visible = true; w.draw(); over.visible = false }

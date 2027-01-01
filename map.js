@@ -4,25 +4,29 @@
    map.json: real streets and interstates (US Geological Survey, public domain). Lengths in it are km east and north of the middle of town. */
 window.MAP = (() => {
   const MS = 3000, HOLD = 350, BACK = 1150, EARTH = 6371, LAT0 = 35.8456, LNG0 = -86.3903, D2R = Math.PI / 180, $ = s => document.querySelector(s), root = document.documentElement, body = document.body, L = k => WORDS[k][root.lang === 'es' ? 0 : 1];
-  const spot = CHURCH.spot && CHURCH.spot.length === 2 ? [(CHURCH.spot[1] - LNG0) * D2R * Math.cos(LAT0 * D2R) * EARTH, (CHURCH.spot[0] - LAT0) * D2R * EARTH] : null, STREET = (CHURCH.street || '').replace(/^\s*\d+\S*\s+/, '');
-  let data = null, asked = false, scene = null, X = null, on = null, box = null;
+  const at0 = CHURCH.spot && CHURCH.spot.street === CHURCH.street && CHURCH.spot.at || [], spot = at0.length === 2 ? [(at0[1] - LNG0) * D2R * Math.cos(LAT0 * D2R) * EARTH, (at0[0] - LAT0) * D2R * EARTH] : null, STREET = (CHURCH.street || '').replace(/^\s*\d+\S*\s+/, '');
+  /* An iPhone opens another app only within about half a second of a tap. Google Maps would come as a page in the browser after the flight; Apple Maps has an address of its own (maps:)
+     that may also be opened later, without a tap. So the flight ends in Apple Maps on iPhone and iPad and in Google Maps everywhere else, and a link to Google Maps stays there */
+  const APPLE = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, GOAL = APPLE ? LINKS.apple : LINKS.directions;
+  let data = null, asked = false, none = !spot, scene = null, X = null, on = null, box = null;
 
   /* ---------- the lines of map.json: first point, then steps ---------- */
   const lines = (str, ux, uy) => str.split('|').map(l => { let x = 0, y = 0; return l.split(' ').map(q => { const [a, b] = q.split(',').map(Number); x += a; y += b; return [x * ux, y * uy] }) });
   function read(j) {
     const U = .005, cx = Math.cos(LAT0 * D2R) * EARTH * D2R, cy = EARTH * D2R;
-    const wide = (s, k) => lines(s, k, k).map(l => l.map(([a, b]) => [(a - LNG0) * cx, (b - LAT0) * cy])); data = [[0, lines(j.road0, U, U)], [1, lines(j.road1, U, U)], [2, lines(j.road2, U, U)], [3, lines(j.river, U, U)], [4, wide(j.state, .01)], [5, wide(j.main, .01)]]; data.lights = wide(j.lights, .005)[0];
+    const wide = (s, k) => lines(s, k, k).map(l => l.map(([a, b]) => [(a - LNG0) * cx, (b - LAT0) * cy])); data = [[0, lines(j.road0, U, U)], [1, lines(j.road1, U, U)], [2, lines(j.road2, U, U)], [3, lines(j.river, U, U)], [4, wide(j.state, .01)], [5, wide(j.main, .01)]]; data.lights = wide(j.lights, .005)[0]; data.street = j.street;
   }
 
   /* ---------- what is drawn, built once and kept in the scene of the page ---------- */
   function build(w, P) {
-    if (!data) return; scene = w.scene; AX = V(1, 0, 0); AY = V(0, 1, 0); Q = new T.Quaternion(); const R = seeded(5), seg4 = [], k4 = [], lamp = [], lk = [];
+    X = null; if (!data) return; scene = w.scene; AX = V(1, 0, 0); AY = V(0, 1, 0); Q = new T.Quaternion(); const R = seeded(5), seg4 = [], k4 = [], lamp = [], lk = [];
     /* the church's own street: the nearest line, drawn brighter */
-    let own = null, best = .25; data.forEach(([c, ls]) => c && c < 3 && ls.forEach(l => { for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]], dx = b[0] - a[0], dy = b[1] - a[1], f = clamp(((spot[0] - a[0]) * dx + (spot[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)), d = Math.hypot(a[0] + dx * f - spot[0], a[1] + dy * f - spot[1]) + (c === 2 ? .12 : 0); if (d < best) { best = d; own = { l, x: a[0] + dx * f, y: a[1] + dy * f, a: Math.atan2(dy, dx) } } } }));
+    let own = null, best = .25; data.forEach(([c, ls]) => c && c < 3 && ls.forEach(l => { for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]], dx = b[0] - a[0], dy = b[1] - a[1], f = clamp(((spot[0] - a[0]) * dx + (spot[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)), d = Math.hypot(a[0] + dx * f - spot[0], a[1] + dy * f - spot[1]) + (c === 2 ? .12 : 0); if (d < best) { best = d; own = { l, x: a[0] + dx * f, y: a[1] + dy * f, a: Math.atan2(dy, dx) } } } })); if (!own) return void (none = true);      // no street near the spot: a wrong place, no flight
+    if (STREET.toLowerCase() !== (data.street || '').toLowerCase()) own = null;      // map.json knows the name of one street only
     data.forEach(([c, ls]) => ls.forEach(l => { let len = R() * 9; for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]]; seg4.push(a[0], a[1], b[0], b[1]); k4.push(c, len, own && l === own.l ? 1 : 0, R()); len += Math.hypot(b[0] - a[0], b[1] - a[1]) } if (c < 3) [l[0], l[l.length - 1]].forEach(p => { lamp.push(p[0], p[1], 0); lk.push(c === 2 ? .7 + R() : 1.1 + R(), R(), 0) }) })); data.lights.forEach(p => { lamp.push(p[0], p[1], 0); lk.push(.7 + R() * R() * 1.5, R(), 1) });
 
     /* G: the place under the middle of the picture (km). S: how many units a km is. O: where that place is in the scene. px: pixels for one km */
-    const u = { G: { value: new T.Vector2() }, S: { value: 1 }, O: { value: P.town.clone() }, px: { value: 1 }, R: { value: new T.Vector2(1, 1) }, dp: { value: 1 }, far: { value: 7 }, a: { value: 0 }, t: w.S.t, C: { value: new T.Vector2(...spot) }, near: { value: 0 }, M: { value: new T.Vector2() } }, MAX = w.r.capabilities.isWebGL2 ? { blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor } : { blending: T.AdditiveBlending };
+    const u = { G: { value: new T.Vector2() }, S: { value: 1 }, O: { value: P.town.clone() }, px: { value: 1 }, R: { value: new T.Vector2(1, 1) }, dp: { value: 1 }, far: { value: 7 }, a: { value: 0 }, t: w.S.t, C: { value: new T.Vector2(...spot) }, near: { value: 0 }, M: { value: new T.Vector2() } }, MAX = w.r.capabilities.isWebGL2 || w.r.extensions.get('EXT_blend_minmax') ? { blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor } : { blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor };
     const AT = `uniform vec2 G;uniform float S,px,dp,far,a,t;uniform vec3 O;uniform vec2 R;vec3 at(vec2 k){vec2 d=k-G;return O+vec3(d.x,-dot(d,d)/12742.,-d.y)*S;}float fin(float x,float y,float v){return smoothstep(x,y,v);}`;
     /* the ground: night over fields and town, with a grain that stays the same size however close you are, so that you feel the speed */
     const ground = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: Object.assign({}, u, { a: { value: 0 } }), transparent: true, depthWrite: false, toneMapped: false, vertexShader: AT + 'varying vec2 k;varying vec3 W;void main(){vec3 p=O+vec3(position.x,0.,position.z)*90.-vec3(0.,.004,0.);W=p;k=G+vec2(p.x-O.x,O.z-p.z)/S;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
@@ -76,43 +80,45 @@ window.MAP = (() => {
   }
 
   /* ---------- the words over it ---------- */
-  function open(href, el) {
+  function open() {
     box = document.createElement('div'); box.id = 'fly'; box.className = 'ui'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', L('directions'));
-    const link = `href="${href}" rel="noopener"`, one = CHURCH.street || CHURCH.city, two = CHURCH.street ? TOWN : '';
-    box.innerHTML = `<a class="all" ${link} tabindex="-1" aria-hidden="true"></a><button type="button" class="shut">${ICON.close}<span class="sr">${pair('close')}</span></button><div class="low"><p class="names" aria-hidden="true"><b>Tennessee</b><b>${CHURCH.city}</b><b class="end">${one}<small>${two}</small></b></p><p class="sr">${one}, ${two}</p><a class="gold" ${link}><u></u>${ICON.visit}<b>${pair('openmap')}</b></a><p class="say" role="status"><span>${pair('mapnow')}</span></p></div>`;
+    const link = `href="${GOAL}" rel="noopener"`, one = CHURCH.street || CHURCH.city, two = CHURCH.street ? TOWN : '';
+    box.innerHTML = `<a class="all" ${link} tabindex="-1" aria-hidden="true"></a><button type="button" class="shut">${ICON.close}<span class="sr">${pair('close')}</span></button><div class="low"><p class="names" aria-hidden="true"><b>Tennessee</b><b>${CHURCH.city}</b><b class="end">${one}<small>${two}</small></b></p><p class="sr">${one}, ${two}</p><a class="gold" ${link}><u></u>${ICON.visit}<b>${pair(APPLE ? 'openapple' : 'openmap')}</b></a><p class="say" role="status"><span>${pair('mapnow')}</span></p>${APPLE ? `<a class="or" href="${LINKS.directions}" rel="noopener">${pair('orgoogle')}</a>` : ''}</div>`;
     body.append(box); void box.offsetWidth; box.classList.add('on'); body.classList.add('fly-on'); $('#world').inert = true; box.querySelector('.gold').focus({ preventScroll: true });
-    box.querySelector('.shut').onclick = e => { e.stopPropagation(); back() }; const t0 = performance.now(); box.addEventListener('click', e => { if (!e.target.closest('a')) return; if (performance.now() - t0 < 450) e.preventDefault(); else left() });      // the second half of a double tap is not a wish to skip
+    box.querySelector('.shut').onclick = e => { e.stopPropagation(); back() }; box.oncontextmenu = e => { if (e.target.closest('.all')) e.preventDefault() }; const t0 = performance.now(); box.addEventListener('click', e => { if (!e.target.closest('a')) return; if (performance.now() - t0 < 450) e.preventDefault(); else left() });      // the second half of a double tap is not a wish to skip
   }
   const tell = k => { if (box) box.querySelector('.say').innerHTML = `<span>${pair(k)}</span>` };
   /* Google Maps has been asked for, by a tap or at the end of the flight. If this page is still here after a while, it says what to do */
   function left() { if (!on) return; on.sent = true; if (navigator.onLine === false) return tell('needsignal'); tell('mapgo'); clearTimeout(on.late); on.late = setTimeout(() => on && tell('mapnot'), 5000) }
   const clean = () => { if (!box) return; const q = box; box = null; q.classList.remove('on'); q.inert = true; body.classList.remove('fly-on'); $('#world').inert = false; setTimeout(() => q.remove(), 320) };
   /* the end, back at the stop with the address */
-  function done() { const o = on; if (!o) return; on = null; clearTimeout(o.late); clearTimeout(o.safe); clean(); show(false); PAGE.surface(); if (o.el && o.el.isConnected) o.el.focus({ preventScroll: true }) }
-  function back() { if (!on || on.dir < 0) return; on.dir = -1; clearTimeout(on.safe); clearTimeout(on.late); clean(); on.safe = setTimeout(done, BACK + 1500) }
-  function arrive() { const o = on; if (!o || o.sent || o.dir < 0) return; o.p = 1; box.classList.add('there'); const all = box.querySelector('.all'); if (all) all.remove(); box.querySelector('.gold').click() }
+  function done() { const o = on; if (!o) return; on = null; clearTimeout(o.late); clearTimeout(o.safe); clean(); show(false); PAGE.surface(); const a = $('[data-stop=visit] [data-f=address] a'); if (a) a.focus({ preventScroll: true }) }
+  function back() { if (!on || on.dir < 0) return; on.dir = -1; clearTimeout(on.safe); clearTimeout(on.late); clean(); on.safe = setTimeout(done, BACK + 1500); if (on.sent && !APPLE) window.stop() }      // X also calls off a Google Maps that is still on its way
+  function arrive() { const o = on; if (!o || o.sent || o.dir < 0) return; if (X) o.p = 1; box.classList.add('there'); const all = box.querySelector('.all'); if (all) all.remove(); box.querySelector('.gold').click() }
 
-  const can = () => !!(spot && data && X && PAGE.step && !PAGE.calm && !on && navigator.onLine !== false);
+  const thin = () => !!(navigator.connection && navigator.connection.saveData), can = () => !!(!none && (X || !thin()) && PAGE.step && !PAGE.calm && !on && navigator.onLine !== false);
   function fly(a, o) {
-    if (!can()) return false; const d = { p: 0, dir: 1, words: 1, wait: 0, n: 0, sent: false, el: a,
-      step(ms) { if (this.n++ < 2) ms = Math.min(ms, 17); if (this.dir < 0) { this.p -= ms / BACK; if (this.p <= 0) { this.p = 0; done() } } else if (this.p < 1) this.p = Math.min(1, this.p + ms / MS); else if (this.wait < HOLD && (this.wait += ms) >= HOLD) arrive(); this.words = 1 - seg(this.p, 0, .07); if (box) { const e = ease(this.p), k = e < .40 ? 0 : e < .76 ? 1 : 2; if (k !== this.k) { this.k = k; box.querySelectorAll('.names b').forEach((b, i) => b.classList.toggle('on', i === k)) } box.style.setProperty('--p', this.p.toFixed(4)) } },
+    if (!can()) return false; const d = { p: 0, dir: 1, words: 1, wait: 0, n: 0, age: 0, sent: false,
+      step(ms) { if (this.n++ < 2) ms = Math.min(ms, 17); this.age += ms; if (!X && this.dir > 0) { if (none || this.none || this.age > 2500) arrive() }      // the streets are still on their way: the words and the button are there already
+        else if (this.dir < 0) { this.p -= ms / BACK; if (this.p <= 0) { this.p = 0; done() } } else if (this.p < 1) this.p = Math.min(1, this.p + ms / MS); else if (this.wait < HOLD && (this.wait += ms) >= HOLD) arrive(); this.words = 1 - Math.max(seg(this.p, 0, .07), this.dir > 0 ? seg(this.age, 0, 210) : 0); if (box) { const e = ease(this.p), k = e < .40 ? 0 : e < .76 ? 1 : 2; if (k !== this.k) { this.k = k; box.querySelectorAll('.names b').forEach((b, i) => b.classList.toggle('on', i === k)) } box.style.setProperty('--p', this.p.toFixed(4)) } },
       play(w, P) { frame(w, P, this.p) }, off() { const o = on; on = null; clearTimeout(o && o.safe); clearTimeout(o && o.late); clean() } };
-    if (!PAGE.dive(d, o)) return false; on = d; open(a.href, a);
+    if (!PAGE.dive(d, o)) return false; on = d; open(); fetchIt();
     d.safe = setTimeout(() => { if (on === d && d.dir > 0 && !d.sent) arrive() }, MS + HOLD + 4000);      // whatever happens to the picture, the map opens
     return true;
   }
 
-  /* ---------- who starts it: every link that shows the address. 'Directions' in the gold button's list opens Google Maps at once ---------- */
+  /* ---------- who starts it: every link that shows the address. 'Directions' on a gold button and in the gold button's list opens Google Maps at once ---------- */
   document.addEventListener('click', e => {
-    const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.href !== new URL(LINKS.directions, location).href || a.closest('#fly,.dial') || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; if (on) return e.preventDefault(); if (!can()) return;
-    const o = window.MENU ? MENU.mid(a) : {}; if (window.MENU) MENU.shut(true); if (fly(a, o)) e.preventDefault();
+    const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.href !== new URL(LINKS.directions, location).href || a.closest('#fly,.dial,.gold') || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; if (on) return e.preventDefault();
+    const o = window.MENU ? MENU.mid(a) : {}; if (can()) { if (window.MENU) MENU.shut(true); if (fly(a, o)) return e.preventDefault() } if (window.MENU && navigator.onLine !== false) MENU.toast('mapgo');      // no flight: the link goes on by itself, and the page says so
   });
-  addEventListener('keydown', e => { if (on && e.key === 'Escape') back(); else if (box && e.key === 'Tab') { const f = [...box.querySelectorAll('button,a.gold')], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus() } });
+  addEventListener('keydown', e => { if (on && e.key === 'Escape') back(); else if (box && e.key === 'Tab') { const f = [...box.querySelectorAll('button,a.gold,a.or')], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus() } });
   /* gone to Google Maps: whoever comes back finds the page as it was */
   document.addEventListener('visibilitychange', () => { if (document.hidden && on && on.sent) done() }); addEventListener('pageshow', e => { if (e.persisted && on) done() });
 
-  /* ---------- the streets are fetched after the page has come to rest, never before its words ---------- */
-  const fetchIt = () => { if (asked || !spot || PAGE.calm || !PAGE.step) return; asked = true; fetch('map.json').then(r => { if (!r.ok) throw Error(r.status); return r.json() }).then(j => { read(j); PAGE.extra(build) }).catch(e => { asked = false; console.info('The address stays a plain link:', e.message) }) };
-  PAGE.on(e => { if (e === 'rest' && !asked) { const c = navigator.connection; if (!(c && c.saveData)) setTimeout(fetchIt, 1200) } });
-  return { fly, back, fetch: fetchIt, can, get on() { return on }, at(p) { if (on) { on.p = p; on.step(0) } } };
+  /* ---------- the streets are fetched after the page has come to rest, never before its words, and built while nothing moves ---------- */
+  const make = () => { if (data && !X && !none && (on || PAGE.rest())) PAGE.extra(build) };
+  const fetchIt = () => { if (asked || none || PAGE.calm || !PAGE.step) return; asked = true; fetch('map.json').then(r => { if (!r.ok) throw Error(r.status); return r.json() }).then(j => { read(j); on ? make() : setTimeout(make, 400) }).catch(e => { asked = false; if (on) on.none = true; console.info('The address stays a plain link:', e.message) }) };
+  PAGE.on(e => { if (e === 'rest' && !X && !none && !thin()) setTimeout(data ? make : fetchIt, data ? 400 : 600) });
+  return { fly, back, fetch: fetchIt, can, get ready() { return !!X }, get on() { return on }, at(p) { if (on) { on.p = p; on.step(0) } } };
 })();
