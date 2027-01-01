@@ -108,9 +108,19 @@ window.MAP = (() => {
   }
 
   /* ---------- who starts it: every link that shows the address. 'Directions' on a gold button and in the gold button's list opens Google Maps at once ---------- */
+  const address = el => { const a = el && el.closest && el.closest('a[href]'); return a && a.href === new URL(LINKS.directions, location).href && !a.closest('#fly,.dial,.gold') ? a : null };
+  function start(a) { if (!can()) return false; const o = window.MENU ? MENU.mid(a) : {}; if (window.MENU) MENU.shut(true); return fly(a, o) }
+  /* a finger: an iPhone makes a click out of a touch only if it finds a link right there and nothing else changes in that moment. So the flight starts from the finger itself, when it
+     leaves the address where it came down, and the whole row of the address counts, not only its letters. Moving away (a swipe) or holding on (the phone's own menu) is not a tap */
+  const row = (el, x, y) => { const q = el && el.closest && el.closest('.stop.on') && $('.stop.on [data-f=address]'), r = q && q.parentElement.getBoundingClientRect(); return r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom ? address(q.querySelector('a')) : null };
+  let finger = null; const at1 = e => e.changedTouches[0];
+  addEventListener('touchstart', e => { const q = at1(e), a = !on && e.touches.length === 1 && (address(e.target) || row(e.target, q.clientX, q.clientY)); finger = a ? { a, x: q.clientX, y: q.clientY, t: e.timeStamp } : null }, { passive: true });
+  addEventListener('touchmove', e => { const q = at1(e); if (finger && Math.hypot(q.clientX - finger.x, q.clientY - finger.y) > 14) finger = null }, { passive: true }); addEventListener('touchcancel', () => { finger = null });
+  addEventListener('touchend', e => { const f = finger; finger = null; if (f && e.timeStamp - f.t < 900 && start(f.a) && e.cancelable) e.preventDefault() }, { passive: false });
+  /* a mouse, the keyboard, VoiceOver */
   document.addEventListener('click', e => {
-    const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.href !== new URL(LINKS.directions, location).href || a.closest('#fly,.dial,.gold') || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; if (on) return e.preventDefault();
-    const o = window.MENU ? MENU.mid(a) : {}; if (can()) { if (window.MENU) MENU.shut(true); if (fly(a, o)) return e.preventDefault() } if (window.MENU && navigator.onLine !== false) MENU.toast('mapgo');      // no flight: the link goes on by itself, and the page says so
+    const a = address(e.target); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; if (on || start(a)) return e.preventDefault();
+    if (window.MENU && navigator.onLine !== false) MENU.toast('mapgo');      // no flight: the link goes on by itself, and the page says so
   });
   addEventListener('keydown', e => { if (on && e.key === 'Escape') back(); else if (box && e.key === 'Tab') { const f = [...box.querySelectorAll('button,a.gold,a.or')], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus() } });
   /* gone to Google Maps: whoever comes back finds the page as it was */
