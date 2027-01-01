@@ -39,7 +39,7 @@
 
 .show .bar0,.show .sc{opacity:0;pointer-events:none}.show .far{visibility:hidden}#full.show{background:none;transition:none;transform:none;opacity:1}.show .gl{animation:none}.show .shade{opacity:0}.start .shade{transition:opacity .4s}.full-on.coming #nav{visibility:visible!important}
 /* the way in from the icon (way.js): the page behind gets dark, and the light from the open Bible fills the screen */
-.dusk{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 70% at 50% 42%,#1B2C5C,#0A1124 70%)}#full.show::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:#FFF3D2;opacity:var(--lit,0)}.gap #full.show::before{animation:come .8s both}
+.dusk{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 70% at 50% 42%,#1B2C5C,#0A1124 70%)}#full.show::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:#FFF3D2;opacity:var(--lit,0)}.gap #full.show::before{z-index:7;animation:come .8s both}
 
 /* ---------- this week's sermon ---------- */
 .week h3{font-size:24px;line-height:1.1;font-weight:800}.week .st{color:var(--soft);margin:3px 0 8px}.vs button{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;width:100%;min-height:52px;padding:11px 0 9px;border-top:1.5px solid var(--line)}.vs b{font-size:21px;line-height:1.15}.vs span[data-first]{grid-row:2;color:var(--soft);font-size:17px;line-height:1.25}.vs i{grid-row:1/3;grid-column:2;color:var(--acc)}
