@@ -2,7 +2,7 @@
    Two languages: { es: 'Spanish', en: 'English' }. Without en, the Spanish one shows in both. Leave something empty ('') and the page leaves it out.
    AFTER EVERY CHANGE raise the version number. Without that, phones keep showing the old page. */
 const CHURCH = {
-  version:   '0.10',
+  version:   '0.11',
   site:      'https://messageoflife.church/',
 
   /* the services, in the order of the week */
@@ -34,7 +34,9 @@ const CHURCH = {
 
   /* newest first. video: link to the sermon on YouTube. pdf: a file in the sermons folder, one for each language */
   /* such as:  { title: { es: 'Título', en: 'Title' }, about: { es: 'Juan 3:16', en: 'John 3:16' }, video: 'https://youtu.be/...', pdf: { es: 'sermons/titulo.pdf', en: 'sermons/title.pdf' } } */
-  sermons: [],
+  sermons: [
+    { title: { es: 'Una esperanza: El nacimiento de Jesús', en: 'One Hope: The Birth of Jesus' }, about: { es: 'Lucas 1:35', en: 'Luke 1:35' }, video: '', pdf: { es: 'sermons/una-esperanza-es.pdf', en: 'sermons/una-esperanza-en.pdf' } }
+  ],
   /* such as:  { title: { es: 'Vigilia', en: 'Prayer night' }, about: { es: '5 de marzo, 7:00 PM', en: 'March 5, 7:00 PM' }, picture: 'img/vigilia.webp' } */
   events: [],
   /* such as:  { title: { es: 'Camiseta', en: 'T-shirt' }, picture: 'img/camiseta.webp' } */

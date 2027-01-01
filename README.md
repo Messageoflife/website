@@ -14,6 +14,10 @@ Everything the church may need to change is in one file, [`church.js`](church.js
 
 An empty value (`''`) or an empty list (`[]`) is left out of the page, so never fill a gap with a guess.
 
+## Add a sermon to read
+
+Put one PDF for each language in the folder `sermons`. In `church.js`, find `sermons` and add a line at the top of the list, like the one that is there: title, Bible passage, and the two files. The pages Sermons and Sermon PDFs show it by themselves. Raise the version number. Everything in this folder is public, so only put in what the pastor has approved.
+
 ## Change the sermon verses in the Bible each week
 
 In `church.js`, find `week`. Put the title of the sermon in both languages, and its verses the way people say them, in Spanish: `'Lucas 1:26-38'`. The English side finds the same verses by itself. With an empty list (`verses: []`) the Bible leaves this part out.
