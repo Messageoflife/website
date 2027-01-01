@@ -14,6 +14,14 @@ Everything the church may need to change is in one file, [`church.js`](church.js
 
 An empty value (`''`) or an empty list (`[]`) is left out of the page, so never fill a gap with a guess.
 
+## Change the sermon verses in the Bible each week
+
+In `church.js`, find `week`. Put the title of the sermon in both languages, and its verses the way people say them, in Spanish: `'Lucas 1:26-38'`. The English side finds the same verses by itself. With an empty list (`verses: []`) the Bible leaves this part out.
+
+## The Bible and the verse of the day
+
+The Bible is Reina-Valera 1909 and the King James Version, both free for everyone to use. Its text is in the folder `b`. Phones keep that text in a copy of its own, so a new version number does not make them download it again. If a verse is ever corrected, change the name of that copy too: in `bible.js`, `bible-1` becomes `bible-2`. The 366 verses of the day, one for each day of the year, are in `daily.json`.
+
 ## Everything here is public
 
 Anyone can read this repository, including old versions of every file. Keep out passwords, keys, private details, and photos of children without a parent's permission.
