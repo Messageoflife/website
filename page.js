@@ -73,7 +73,7 @@ if (!PAGE.flat) {
   function loop(n) {
     if (PAGE.flat) return; requestAnimationFrame(loop); if (hold !== null || !trip || pause) { last = 0; return } const dt = last ? Math.min(100, n - last) : 0;
     if (film) {
-      if (scrollY > 24 && rate === 1) rate = Math.max(1, (END - t) / 1.3); last = n; t += dt / 1000 * rate; if (t > END * .86 && body.classList.contains('playing')) playing(false);
+      if (!step && scrollY > 24 && rate === 1) rate = Math.max(1, (END - t) / 1.3); last = n; t += dt / 1000 * rate; if (t > END * .86 && body.classList.contains('playing')) playing(false);
       if (t >= END) { old = film; film = null; try { localStorage.setItem('intro', '1') } catch (e) {} setTimeout(() => { if (old) { w.drop(old); old = null } }, 400); playing(false); say(true) }
       adapt(dt); draw(t, 0); return;
     }
