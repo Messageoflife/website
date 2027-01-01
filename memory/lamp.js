@@ -111,7 +111,7 @@ GAME[5] = (() => {
       };
       const go = () => { if (!going) { going = true; last = performance.now(); requestAnimationFrame(step) } };
       /* on a phone the light sits just above the fingertip, so the finger never hides the words */
-      const aim = e => { const b = lit.getBoundingClientRect(), up = e.pointerType === 'mouse' ? 0 : 46; Q.x = Math.max(0, Math.min(b.width, e.clientX - b.left)); Q.y = Math.max(letters() * .8, Math.min(b.height - letters() * .5, e.clientY - b.top - up)) };
+      const aim = e => { const b = lit.getBoundingClientRect(), up = e.pointerType === 'mouse' ? 0 : 46; Q.x = Math.max(0, Math.min(b.width, e.clientX - b.left)); const y0 = c.board.scrollTop; Q.y = Math.max(y0 + letters() * .8, Math.min(y0 + Math.min(b.height, c.board.clientHeight) - letters() * .5, e.clientY - b.top - up)) };
       const off = () => { clearTimeout(tail); if (held === null) return; held = null; Q.a = 0; if (oil > 0) flame('rest'); go() };
       /* a short tap still gives most of a second of light */
       const lift = e => { if (e.pointerId !== held) return; const left = 850 - (performance.now() - since); if (left < 450) return off(); held = 'tap'; tail = setTimeout(off, left) };
