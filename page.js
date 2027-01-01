@@ -39,11 +39,11 @@ if (!PAGE.flat) {
   function warm() { if (!snap) { draw(t, s); grab() } over.u.a.value = snap; over.use(fx); over.visible = true; w.draw(); over.visible = false }
 
   const room = d => { const q = panels[at].firstElementChild, m = q.scrollHeight - q.clientHeight; return m > 12 && (d > 0 ? q.scrollTop < m - 2 : q.scrollTop > 2) }, mine = e => e.target.closest && e.target.closest('.ui');
-  let tx = 0, ty = 0, mode = '', inside = false, wt = 0, wa = 0;
-  addEventListener('touchstart', e => { if (!step) return; inside = !!e.target.closest('.in'); mode = mine(e) && !e.target.closest('#next,body:not(.dial-on) .bar') || pause ? 'ui' : e.touches.length > 1 ? 'zoom' : busy() && !film ? 'dead' : 'wait'; tx = e.touches[0].clientX; ty = e.touches[0].clientY }, { passive: true });
+  let tx = 0, ty = 0, mode = '', inside = false, slop = 8, wt = 0, wa = 0;
+  addEventListener('touchstart', e => { if (!step) return; inside = !!e.target.closest('.in'); slop = mine(e) ? 15 : 8; mode = mine(e) && !e.target.closest('#next,body:not(.dial-on) .ball') || pause ? 'ui' : e.touches.length > 1 ? 'zoom' : busy() && !film ? 'dead' : 'wait'; tx = e.touches[0].clientX; ty = e.touches[0].clientY }, { passive: true });
   addEventListener('touchmove', e => {
     if (!step || mode === 'zoom' || mode === 'ui' || e.touches.length > 1) return; const dx = tx - e.touches[0].clientX, dy = ty - e.touches[0].clientY;
-    if (mode === 'wait' && Math.abs(dx) < 8 && Math.abs(dy) < 8) return;                                     // a tap may wobble a little
+    if (mode === 'wait' && Math.abs(dx) < slop && Math.abs(dy) < slop) return;                                     // a tap may wobble a little
     if (mode === 'wait' && !film && inside && room(dy)) mode = 'read'; if (mode === 'read') return; if (e.cancelable) e.preventDefault();
     if (mode === 'wait' && Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { mode = 'done'; fly(dy > 0 ? 1 : -1) }
   }, { passive: false });

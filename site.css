@@ -44,7 +44,7 @@ h2{font-size:clamp(32px,min(9vw,5vh),58px);line-height:1.02;letter-spacing:-.012
 @media (max-height:480px){.step .stop>.in{padding-top:6px;padding-bottom:12px;max-width:62%;bottom:calc(var(--bar) + var(--sb));max-height:calc(100svh - var(--bar) - var(--sb) - var(--strip) - 62px)}.step .hero>.in{padding-top:calc(64px + var(--strip));max-height:none;bottom:auto}}
 
 /* reduced motion, or no 3D: the page scrolls, and stands still while something is open */
-html:not(.step):not(.still) .stop>.in{padding-bottom:46px}html:not(.step):has(.swing,.room-on,.dial-on){overflow:hidden}
+@media (min-height:481px){html:not(.step):not(.still) .stop:not(.hero)>.in{padding-bottom:46px}}#veil,#dim{touch-action:pinch-zoom}html:not(.step):has(.swing,.room-on,.dial-on){overflow:hidden}
 /* no 3D: still pictures */
 .still #c{display:none}.still #road{height:auto}.still .stop{position:relative;height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;visibility:visible;pointer-events:auto;background:var(--navy) 50% 0/cover no-repeat}
 .still .stop>.in{position:relative;bottom:auto;width:100%;padding-top:42svh;padding-bottom:calc(var(--bar) + var(--sb) + 48px)}.still .hero{justify-content:flex-start}.still .hero>.in{padding-top:calc(76px + var(--strip) + var(--st));padding-bottom:46svh}
@@ -58,7 +58,7 @@ html:not(.step):not(.still) .stop>.in{padding-bottom:46px}html:not(.step):has(.s
 #burger{width:46px;height:46px;border-radius:23px;display:grid;place-content:center;border:1.5px solid rgba(255,255,255,.4)}.top .switch button[aria-pressed=true]{display:none}
 #skip{position:fixed;z-index:30;right:20px;bottom:calc(22px + var(--sb));min-height:48px;padding:2px 24px 0;border-radius:24px;font-weight:700;font-size:18px;background:rgba(9,16,36,.62);border:1.5px solid rgba(255,255,255,.45);opacity:0;pointer-events:none;visibility:hidden;transition:opacity .35s,visibility 0s .35s}.playing:not(.wait) #skip{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .35s}
 #next{position:fixed;z-index:12;left:0;right:0;bottom:calc(var(--sb) + 118px);margin:0 auto;width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:23px;font-size:18px;font-weight:700;background:rgba(11,20,42,.58);border:1.5px solid rgba(255,255,255,.28);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}#next .w{display:none}#next.first{width:max-content;padding:2px 14px 0 20px;gap:4px}#next.first .w{display:inline}#next svg{animation:nudge 1.9s ease-in-out infinite}@keyframes nudge{0%,100%{transform:none}50%{transform:translateY(3px)}}
-html:not(.step) #next{display:none}.acts{transition:opacity .2s}body:not(.rest) .acts{opacity:0;visibility:hidden}body:not(.rest) #nav *{pointer-events:none!important}.rest #next:not(.last){opacity:1;visibility:visible;transition:opacity .4s .35s,visibility 0s}.dial-on #next:not(#x){opacity:0;visibility:hidden}.dial-on .stop{opacity:0!important;transition:opacity .2s}
+html:not(.step) #next{display:none}.acts{transition:opacity .25s}body:not(.rest) .acts{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility 0s .2s}body:not(.rest) #nav *{pointer-events:none!important}.rest #next:not(.last){opacity:1;visibility:visible;transition:opacity .4s .35s,visibility 0s}.dial-on #next:not(#x){opacity:0;visibility:hidden}.dial-on .stop{opacity:0!important;transition:opacity .2s}
 
 /* ---------- the bar: away while anything moves, here when it rests ---------- */
 #nav{position:fixed;z-index:14;left:0;right:0;bottom:0;pointer-events:none;visibility:hidden;transition:visibility 0s .22s;--go:cubic-bezier(.2,.9,.25,1.12)}#nav button,#nav a{pointer-events:auto}.rest #nav{visibility:visible;transition:none}
@@ -111,4 +111,4 @@ html:not(.step) #next{display:none}.acts{transition:opacity .2s}body:not(.rest) 
 @media (max-width:384px){.mail div{padding:4px 0 3px}.mail dt{font-size:17px;line-height:1}.mail dd{font-size:18px;line-height:1.15}.mail a{padding:15px 0 9px;margin:-15px 0 -9px}}
 @media (max-width:384px){.row{font-size:21px;padding:5px 0}}@media (max-width:360px){.end strong{font-size:28px}}@media (max-width:344px){.yt:not(#x){display:none}}
 @media (max-height:480px){.top::before{bottom:0}.mail{max-width:300px}.talk.first{grid-template-columns:200px minmax(0,1fr)}.goods{grid-template-columns:repeat(4,1fr)}.card{max-width:340px}}
-@media (min-width:860px) and (max-height:480px){.step .stop:not(.hero)>.in{top:calc(62px + var(--strip))}}
+@media (max-height:480px){.step .stop:not(.hero)>.in{top:auto}.stop .facts:not(.mail) dd{font-size:20px}}
