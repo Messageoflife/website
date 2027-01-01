@@ -12,7 +12,7 @@ const DAY = (() => {
   }
   const ready = fetch('daily.json').then(r => { if (!r.ok) throw Error(r.status); return r.json() }).then(a => { if (Array.isArray(a) && a.length > 364) list = a }).catch(e => console.info('The list of daily verses did not load:', e.message)).then(put);
   /* an app on the Home Screen can stay open over night */
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && nth(new Date()) !== nth(date)) put() });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && nth(new Date()) !== nth(date)) { put(); const open = document.querySelector('#full .v1'); if (open) open.closest('#full').innerHTML = view() } });
   /* the message comes in when the first screen has come to rest, and then stays */
   PAGE.on(e => { if (e === 'rest') ready.then(() => document.body.classList.add('told')) });
 
@@ -24,7 +24,7 @@ const DAY = (() => {
   const later = () => { try { localStorage.setItem('notnow', Date.now()) } catch (e) {} };
   const WHY = [['sun', 'why1'], ['nosig', 'why2'], ['church', 'why3']], invite = () => home || asked() ? '' : `<aside class="inv"><img src="img/app-icon.png" alt="" width="56" height="56"><h3>${pair('invite')}</h3><p>${pair('invite2')}</p><ul>${WHY.map(w => `<li><i>${ICON[w[0]]}</i><span>${pair(w[1])}</span></li>`).join('')}</ul><button type="button" class="gold" data-go="keep"><b>${pair('keep')}</b></button><button type="button" class="soft" data-go="notnow">${pair('notnow')}</button></aside>`;
   const long = () => pair([big(date.toLocaleDateString('es-US', { weekday: 'long', day: 'numeric', month: 'long' })), date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })]);
-  const view = () => `<div class="bar0"><span>${long()}</span><button type="button" class="ring" data-go="close">${ICON.close}<span class="sr">${pair('close')}</span></button></div><div class="sc"><div class="v1"><small>${pair('peace')}</small><p class="${size(es() ? row.es : row.en)}">${pair([row.es, row.en])}</p><cite>${pair(row.r)}, ${pair('bibles')}</cite><div class="two2"><button type="button" class="thin" data-go="chapter">${ICON.bible}${pair('chapter')}</button><button type="button" class="thin" data-go="sendday">${ICON.share}${pair('pass')}</button></div><div class="tools"></div></div>${invite()}</div>`;
+  const view = () => (nth(new Date()) !== nth(date) && put(), `<div class="bar0"><span>${long()}</span><button type="button" class="ring" data-go="close">${ICON.close}<span class="sr">${pair('close')}</span></button></div><div class="sc"><div class="v1"><small>${pair('peace')}</small><p class="${size(es() ? row.es : row.en)}">${pair([row.es, row.en])}</p><cite>${pair(row.r)}, ${pair('bibles')}</cite><div class="two2"><button type="button" class="thin" data-go="chapter">${ICON.bible}${pair('chapter')}</button><button type="button" class="thin" data-go="sendday">${ICON.share}${pair('pass')}</button></div><div class="tools"></div></div>${invite()}</div>`);
   const words = () => `“${es() ? row.es : row.en}” ${row.r[es() ? 0 : 1]}`;
   return { ready, view, words, later, now: () => row };
 })();

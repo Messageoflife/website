@@ -29,7 +29,7 @@ function opening(w) {
   puffs.frustumCulled = false; puffs.renderOrder = 151; [sky, puffs].forEach(m => { m.layers.enable(1); m.visible = false; w.scene.add(m) });
 
   /* box: the words, in pixels (top, bottom). The clouds leave exactly that much room */
-  const me = { full: false, box(y0, y1) { u.R.value.set(w.W, w.H); const wide = w.W > w.H, h = Math.max(60, (y1 - y0) / 2); u.B.value.set(w.W / 2, (y0 + y1) / 2, wide ? Math.min(w.W / 2, Math.max(w.W * .36, 300)) : w.W / 2, h); u.sz.value = wide ? Math.max(w.H * .8, w.W * .52) : w.W },
+  const me = { full: false, box(y0, y1) { u.R.value.set(w.W, w.H); const wide = w.W > w.H, size = wide ? Math.max(w.H * .8, Math.min(w.H * .93, w.W * .52)) : w.W; y0 -= Math.max(0, w.H < 500 ? size - 335 : wide ? 0 : (w.W - 430) * .2) /* on a phone held sideways and on a tablet the clouds are big for so few lines, so they move up */; const h = Math.max(60, (y1 - y0) / 2); u.B.value.set(w.W / 2, (y0 + y1) / 2, wide ? Math.min(w.W / 2, Math.max(w.W * .36, 300)) : w.W / 2, h); u.sz.value = size },
     move(d, alone) {
       const on = d > -.86 && d < .62; sky.visible = puffs.visible = on; me.full = false; if (!on) { w.cam.layers.mask = 3; return }
       const come = K(-.86, -.46, d), go = Math.pow(seg(d, .02, .60), 1.35); u.d.value = d; u.o.value = K(-.50, -.05, d); u.g.value = d < 0 ? 1 - Math.pow(come, .8) : go; u.a.value = d < 0 ? K(-.86, -.58, d) : 1 - K(.20, .60, d);

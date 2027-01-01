@@ -83,15 +83,17 @@
   function closeFull(now) {
     if (!fullOn) return; fullOn = ''; full.classList.remove('on'); menu.inert = false; if (!menuOn) inert(false); body.classList.remove('full-on'); if (redo) { redo = false; PAGE.relay() } veil(); if (window.READER) READER.off(); setTimeout(() => { if (!fullOn) { full.hidden = true; full.innerHTML = '' } }, now ? 0 : 340); if (fback && !now && fback.isConnected) fback.focus({ preventScroll: true });
   }
-  /* the Bible is its own six files. They are fetched a little after the page has come to rest, or as soon as somebody opens it */
-  let bring; const add = (tag, o) => new Promise((ok, no) => { const n = Object.assign(document.createElement(tag), o, { onload: ok, onerror: () => { n.remove(); no(Error('did not load')) } }); document.head.append(n) });
-  const fetchBible = () => bring || (bring = Promise.all([add('link', { rel: 'stylesheet', href: 'bible.css' }), ...['bible.js', 'shelf.js', 'room.js', 'reader.js', 'way.js'].map(src => add('script', { src, async: false }))]).catch(e => { bring = null; throw e }));
+  /* the Bible is its own six files. They are fetched a little after the page has come to rest, or as soon as somebody opens it.
+     The scripts run one after the other. If one doesn't arrive, the next tap goes on from there */
+  const JS = ['bible.js', 'shelf.js', 'room.js', 'reader.js', 'way.js'], got = new Set(); let bring, ready = false; const add = (tag, o) => new Promise((ok, no) => { const n = Object.assign(document.createElement(tag), o, { onload: ok, onerror: () => { n.remove(); no(Error('did not load')) } }); document.head.append(n) });
+  const need = async (u, tag, o) => { if (!got.has(u)) { await add(tag, o); got.add(u) } }, style = () => need('bible.css', 'link', { rel: 'stylesheet', href: 'bible.css' }), scripts = async () => { JS.forEach(u => got.has(u) || add('link', { rel: 'preload', as: 'script', href: u }).catch(() => {})); for (const u of JS) await need(u, 'script', { src: u }) };
+  const fetchBible = () => bring || (bring = Promise.allSettled([style(), scripts()]).then(a => { const bad = a.find(x => x.reason); if (bad) { bring = null; throw bad.reason } ready = true }));
   /* the app on the Home Screen fetches the whole Bible on its own, a little after it opens. So it is there without signal, as the invitation says, even if nobody opened it before */
   { let once = 0; const ok = () => { const c = navigator.connection; return !(c && c.saveData) }; PAGE.on(e => { if (e !== 'rest' || once++) return; setTimeout(() => ok() && fetchBible().catch(() => {}), 4000); if (home) setTimeout(() => navigator.onLine !== false && ok() && fetchBible().then(() => BIBLE.keep(root.lang)).catch(() => {}), 8000) }) }
   function openBible(el, at) {
-    setDial(false); const way = !at && el && el.closest('.bar'), enter = () => way ? WAY.play(el) : READER.open(el, at); if (window.WAY) return enter();
-    const wait = () => openFull('bib wait', el, `<div class="bar0"><h2>${B('bible')}</h2><button type="button" class="ring" data-go="close">${ICON.close}<span class="sr">${B('close')}</span></button></div><u></u>`, L('bible')); let busy = true; const late = way ? setTimeout(() => busy && !fullOn && !menuOn && !roomOn && wait(), 600) : wait();
-    return fetchBible().then(() => { busy = false; clearTimeout(late); if (fullOn === 'bib wait') READER.open(el, at); else if (way && !fullOn && !menuOn && !roomOn) enter() }).catch(e => { busy = false; clearTimeout(late); console.info('Bible:', e.message); if (fullOn === 'bib wait') closeFull(); toast('nobible') });
+    setDial(false); const way = !at && el && el.closest('.bar'), enter = () => way ? WAY.play(el) : READER.open(el, at); if (ready) return enter();
+    const wait = () => openFull('bib wait', el, `<div class="bar0"><h2>${B('bible')}</h2><button type="button" class="ring" data-go="close">${ICON.close}<span class="sr">${B('close')}</span></button></div><u></u>`, L('bible')); let busy = true, shown = !way; const late = way ? setTimeout(() => { if (busy && !fullOn && !menuOn && !roomOn) { shown = true; wait() } }, 600) : wait();
+    return fetchBible().then(() => { busy = false; clearTimeout(late); if (fullOn === 'bib wait') READER.open(el, at); else if (!shown && !fullOn && !menuOn && !roomOn) enter() /* whoever closed the page that waits has changed their mind */ }).catch(e => { busy = false; clearTimeout(late); console.info('Bible:', e.message); if (fullOn === 'bib wait') closeFull(); toast('nobible') });
   }
 
   /* ---------- passing the link on ---------- */
