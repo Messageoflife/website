@@ -61,7 +61,7 @@ window.READER = (() => {
   }
   const tell0 = () => document.dispatchEvent(new Event('reader'));
   /* at: a place to open right away, such as 'Isaías 41:10', with the Spanish Bible's numbers */
-  const open = (el, at, show) => { const r = at && BIBLE.parse(at); return r ? go(mine(r), -1, el) : openStart(el, show ? ' show' : '', show) }, off = () => { turnNo++; trip = null; view = ''; SHELF.stop(); tell0() };
+  const open = (el, at, show) => { const r = at && BIBLE.parse(at); return r ? go(mine(r), -1, el) : openStart(el, show ? ' show' : '', show) }, off = () => { if (window.WAY) WAY.off(); turnNo++; trip = null; view = ''; SHELF.stop(); tell0() };
   const step = d => { let { b, c } = S; c += d; if (c < 1) { if (b === 1) return; b--; c = BOOKS[b - 1].ch } else if (c > BOOKS[b - 1].ch) { if (b === 66) return; b++; c = 1 } openRead({ b, c }) };
 
   /* ---------- typing a book and a verse ---------- */
