@@ -76,7 +76,7 @@ const BIBLE = (() => {
   const ORD = [['(primer[oa]?|first|1(ra|era|er|ro|ero|st|a|o)|i)', '1 '], ['(segund[ao]|second|2(da|do|nd|a|o)|ii)', '2 '], ['(tercer[oa]?|third|3(ra|era|er|ro|ero|rd|a|o)|iii)', '3 ']].map(([r, n]) => [RegExp('^' + r + '\\.?(\\s+(epistola|carta|libro|epistle|letter|book))?(\\s+(de|a|of|to))?(\\s+(los|san|the|st))?\\s+(?=[a-z])'), n]);
   /* what was typed -> { list: the books it can be, best first, ch, v, to } */
   function read(q) {
-    let s = flat(q).split(';')[0].replace(/[º°ª]/g, ' ').replace(/[–—]/g, '-').replace(/\b(y|and)\b|&/g, ' & ').replace(/\b(capitulos?|chapters?|cap|versiculos?|verses?|vers|ver|vv?)\b\.?/g, ' ').replace(/\s+/g, ' ').trim(); for (const [r, n] of ORD) if (r.test(s)) { s = s.replace(r, n); break }
+    let s = flat(q).split(';')[0].replace(/[º°ª]/g, ' ').replace(/[–—]/g, '-').replace(/\b(y|and)\b|&/g, ' & ').replace(/\b(capitulos?|chapters?|cap|versiculos?|versos?|verses?|vers|ver|vs|vv?)\b\.?/g, ' ').replace(/\b(hasta( el)?|through|thru)\b/g, ' - ').replace(/\b(del|desde( el)?|from|el)\s+(?=\d)/g, ' ').replace(/\s+/g, ' ').trim(); for (const [r, n] of ORD) if (r.test(s)) { s = s.replace(r, n); break }
     s = s.replace(/^((el )?evangelio( de| segun)?|(the )?gospel( of| according to)?)\s+(?=[a-z])/, '').replace(/^(san|st|saint)\.?\s+(?=[a-z])/, '');
     /* the name, then 3 | 3:16 | 3:16-18 | 3:5,6 | 3:5 y 6 | 5-7 (chapters: the first one opens) | 3:16-4:2 (to the end of the chapter) */
     const p = s.match(/^([123]?\s*[a-z][a-z .]*?)\.?\s*(?:(\d+)(?:\s*(-|&|\bal?\b|\bto\b)\s*(\d+)|\s*[:.,\s]\s*(\d+)((?:\s*(?:-|&|,|\s|\bal?\b|\bto\b)+\s*\d+)*)(\s*:\s*\d+)?)?)?[\s:.,&-]*$/); if (!p) return { list: [], typed: s };
@@ -99,7 +99,7 @@ const BIBLE = (() => {
   let part = -1, busy = null, stuck = false; const tell = []; const all = l => [l, l === 'es' ? 'en' : 'es'].flatMap(x => Array.from({ length: 11 }, (_, i) => file(x, i)));
   const set = n => { part = n; tell.forEach(f => f(n)) }, keep = l => busy || (busy = (async () => {
     stuck = false; try { if (!('caches' in self)) return; const c = await caches.open(COPY), list = all(l), there = await Promise.all(list.map(u => c.match(u))), miss = list.filter((u, i) => !there[i]); set(1 - miss.length / list.length);
-      for (const u of miss) { if (navigator.onLine === false) break; await c.add(u); set(part + 1 / list.length) } if (part > .999) set(1) } catch (e) { console.info('The Bible is not saved on this phone yet:', e.message); stuck = true; if (part >= 0) set(part) } finally { busy = null } })());
+      for (const u of miss) { if (navigator.onLine === false) break; await c.add(new Request(u, { cache: 'no-cache' })); set(part + 1 / list.length) } if (part > .999) set(1) } catch (e) { console.info('The Bible is not saved on this phone yet:', e.message); stuck = true; if (part >= 0) set(part) } finally { busy = null } })());
   const name = (b, l) => BOOKS[b - 1][l], ref = (r, l) => `${name(r.b, l)} ${r.c}${r.v ? ':' + r.v + (r.to > 200 ? '-…' : r.to > r.v ? '-' + r.to : '') : ''}`, parse = s => { const q = read(s); return q.list[0] && q.ch ? { b: q.list[0].n, c: q.ch, v: q.v, to: q.to } : null };
   return { read, load, swap, span, name, ref, parse, flat, copy: COPY, keep, part: () => part, stuck: () => stuck, onPart: f => tell.push(f) };
 })();
