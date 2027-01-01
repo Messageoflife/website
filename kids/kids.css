@@ -1,0 +1,28 @@
+/* The game for children who can't read yet */
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#13213F;overscroll-behavior:none}
+body{display:grid;place-items:center;font-family:"Alegreya",Georgia,serif;color:#13213F;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html[lang=en] body{font-family:"Alegreya Sans",system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #13213F;outline-offset:3px}
+#app{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;background:#5CA3DF;touch-action:none}
+#sky,#ui{position:absolute;inset:0;width:100%;height:100%}
+#ui{display:flex;flex-direction:column;pointer-events:none}#ui button{pointer-events:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.top{display:flex;align-items:center;padding:calc(10px + var(--st)) 16px 0}.sp{flex:1}
+.round{flex:none;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;font-weight:800;font-size:17px}.round svg{width:26px;height:26px;stroke:#13213F}
+/* the way out while a child plays is for the grown-up: small and pale */
+.small{width:44px;height:44px;background:rgba(255,255,255,.28)}.small svg{width:22px;height:22px;stroke:#fff}
+.go{margin-top:auto;display:flex;justify-content:center;gap:clamp(8px,3vw,18px);padding:0 14px calc(13vh + var(--sb))}.go.end{padding-bottom:calc(4vh + var(--sb))}
+.big{width:132px;height:132px;border-radius:50%;background:#FFD23E;box-shadow:0 7px 0 #E09A17,0 14px 26px rgba(19,33,63,.28);display:grid;place-items:center;animation:call 1.5s ease-in-out infinite}.big svg{width:76px;height:76px;fill:#fff;stroke:#fff}.big:active{transform:translateY(4px)}.end .big{width:96px;height:96px}.end .big svg{width:56px;height:56px}
+@keyframes call{50%{transform:scale(1.07)}}
+.pick{flex:0 1 122px;display:grid;justify-items:center;gap:6px;padding:10px 4px 9px;border-radius:30px;background:rgba(255,255,255,.95);box-shadow:0 5px 0 rgba(19,33,63,.2)}.pick canvas{width:min(92px,24vw);height:min(92px,24vw)}.pick b{font-size:19px;line-height:1;font-weight:700}.pick:active{transform:translateY(3px)}
+/* only when the phone plays no sound: the words, for the grown-up to read aloud */
+.aloud{display:none;margin:10px 16px 0;padding:8px 16px 9px;border-radius:18px;background:#fff;font-size:19px;line-height:1.25;font-weight:600;text-align:center;text-wrap:balance}.mute .aloud{display:block}.aloud b{display:block;font-size:16px}
+.hand{position:absolute;left:50%;bottom:calc(15% + var(--sb));width:104px;height:104px;margin-left:-40px;animation:tap .9s ease-in-out infinite}.hand svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(19,33,63,.35))}
+@keyframes tap{50%{transform:translateY(16px) scale(.9)}}
+@media (min-width:700px){#app{width:430px;height:min(860px,100dvh - 32px);border-radius:34px;box-shadow:0 20px 60px rgba(0,0,0,.4)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.turn{display:none;position:fixed;inset:0;z-index:60;background:#0D1832;color:#F1EEE6;align-items:center;justify-content:center;gap:18px;font-size:24px;font-weight:700;padding:20px}.turn svg{width:44px;height:44px;flex:none;color:#DDBB66}.turn span:not(:lang(es)){display:none}html:lang(en) .turn span{display:none}html:lang(en) .turn span:lang(en){display:inline}
+@media (orientation:landscape) and (max-height:480px){.turn{display:flex}}
