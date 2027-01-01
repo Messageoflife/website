@@ -88,8 +88,9 @@ window.MAP = (() => {
     box.querySelector('.shut').onclick = e => { e.stopPropagation(); back() }; box.oncontextmenu = e => { if (e.target.closest('.all')) e.preventDefault() }; const t0 = performance.now(); box.addEventListener('click', e => { if (!e.target.closest('a')) return; if (performance.now() - t0 < 450) e.preventDefault(); else left() });      // the second half of a double tap is not a wish to skip
   }
   const tell = k => { if (box) box.querySelector('.say').innerHTML = `<span>${pair(k)}</span>` };
-  /* Google Maps has been asked for, by a tap or at the end of the flight. If this page is still here after a while, it says what to do */
-  function left() { if (!on) return; on.sent = true; if (navigator.onLine === false) return tell('needsignal'); tell('mapgo'); clearTimeout(on.late); on.late = setTimeout(() => on && tell('mapnot'), 5000) }
+  /* Google Maps has been asked for, by a tap or at the end of the flight. If this page is still here after a while, it says what to do.
+     On a real iPhone the map came only after a tap on the button (in the private preview), so there it says so sooner */
+  function left() { if (!on) return; on.sent = true; if (navigator.onLine === false) return tell('needsignal'); tell('mapgo'); clearTimeout(on.late); on.late = setTimeout(() => on && tell('mapnot'), APPLE ? 1800 : 5000) }
   const clean = () => { if (!box) return; const q = box; box = null; q.classList.remove('on'); q.inert = true; body.classList.remove('fly-on'); $('#world').inert = false; setTimeout(() => q.remove(), 320) };
   /* the end, back at the stop with the address */
   function done() { const o = on; if (!o) return; on = null; clearTimeout(o.late); clearTimeout(o.safe); clean(); show(false); PAGE.surface(); const a = $('[data-stop=visit] [data-f=address] a'); if (a) a.focus({ preventScroll: true }) }
