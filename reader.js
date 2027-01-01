@@ -5,13 +5,15 @@ window.READER = (() => {
   const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], root = document.documentElement, calm = PAGE.calm, full = MENU.full, es = () => root.lang === 'es', say = (a, b) => es() ? a : b, P2 = (a, b) => pair([a, b]), lim = (x, a, b) => Math.min(b, Math.max(a, x));
   const toast = (a, b) => MENU.toast([a, b]), lost = () => MENU.toast(navigator.onLine === false ? 'nobook' : 'nobible');
   /* S: what is being read (from: which of the sermon's verses, -1 = none). pick: where the dials stand. The phone remembers the last place */
-  const S = { b: 43, c: 3, v: 0, to: 0, from: -1 }, pick = { b: 43, c: 3, v: 16 }; let view = '', turnNo = 0;
-  try { const m = (localStorage.getItem('bible') || '').split('.').map(Number); if (BOOKS[m[0] - 1] && m[1] > 0 && m[1] <= BOOKS[m[0] - 1].ch && m[2] > 0) Object.assign(pick, { b: m[0], c: m[1], v: m[2] }) } catch (e) {}
-  const remember = () => { try { localStorage.setItem('bible', `${pick.b}.${pick.c}.${pick.v}`) } catch (e) {} };
+  const S = { b: 43, c: 3, v: 0, to: 0, from: -1 }, pick = { b: 43, c: 3, v: 16, l: '' }; let view = '', turnNo = 0;
+  try { const m = (localStorage.getItem('bible') || '').split('.').map(Number); if (BOOKS[m[0] - 1] && m[1] > 0 && m[1] <= BOOKS[m[0] - 1].ch && m[2] > 0) Object.assign(pick, { b: m[0], c: m[1], v: m[2], l: /en$/.test(localStorage.getItem('bible')) ? 'en' : 'es' }) } catch (e) {}
+  const remember = () => { pick.l = root.lang; try { localStorage.setItem('bible', `${pick.b}.${pick.c}.${pick.v}.${pick.l}`) } catch (e) {} };
+  /* the language may have changed outside the Bible: the dials then go to the same verse, with its number in the other language */
+  const settle = () => { if (pick.l && pick.l !== root.lang) [pick.c, pick.v] = BIBLE.swap(pick.b, pick.c, pick.v, root.lang); pick.l = root.lang };
 
   /* ---------- this week's sermon, from church.js. The numbers there are the Spanish Bible's ---------- */
   const WEEKLY = CHURCH.week || {}, READ = (WEEKLY.verses || []).map(s => { const r = BIBLE.parse(s); if (!r) console.warn('church.js, week: this verse is not understood:', s); return r }).filter(Boolean);
-  const mine = r => { const [c, v] = es() ? [r.c, r.v] : BIBLE.swap(r.b, r.c, r.v || 1, 'en'); return { b: r.b, c, v: r.v ? v : 0, to: r.v ? v + (r.to || r.v) - r.v : 0 } }, both = r => P2(BIBLE.ref(r, 'es'), (r2 => BIBLE.ref(r2, 'en'))((([c, v]) => ({ b: r.b, c, v: r.v ? v : 0, to: r.v ? v + (r.to || r.v) - r.v : 0 }))(BIBLE.swap(r.b, r.c, r.v || 1, 'en'))));
+  const mine = r => es() ? { b: r.b, c: r.c, v: r.v || 0, to: r.v ? r.to || r.v : 0 } : BIBLE.span(r, 'en'), both = r => P2(BIBLE.ref(r, 'es'), BIBLE.ref(BIBLE.span(r, 'en'), 'en'));
   const marked = (b, c, v) => READ.some(r => { const q = mine(r); return q.b === b && q.c === c && v >= q.v && v <= q.to });
 
   /* ---------- the pieces of the first page. room.js puts them together ---------- */
@@ -25,7 +27,7 @@ window.READER = (() => {
     get note() { return `<p class="ver">${pair('bibles')}. <span data-kept></span></p>` }
   };
   /* how much of the Bible is on this phone */
-  const kept = () => { const n = BIBLE.part(); $$('[data-kept]', full).forEach(x => { x.innerHTML = n < 0 ? '' : n >= .999 ? P2('Toda la Biblia está guardada en este teléfono. Se abre sin señal.', 'The whole Bible is saved on this phone. It opens without signal.') : navigator.onLine === false ? P2(`Sin señal: ${Math.round(n * 100)}&nbsp;% de la Biblia está en este teléfono. El resto se guarda cuando vuelva la señal.`, `No signal: ${Math.round(n * 100)}% of the Bible is on this phone. The rest is saved when the signal is back.`) : P2(`Guardando la Biblia en este teléfono: ${Math.round(n * 100)}&nbsp;%`, `Saving the Bible on this phone: ${Math.round(n * 100)}%`) }) }; BIBLE.onPart(kept);
+  const kept = () => { const n = BIBLE.part(); $$('[data-kept]', full).forEach(x => { x.innerHTML = n < 0 ? '' : n >= .999 ? P2('Toda la Biblia está guardada en este teléfono. Se abre sin señal.', 'The whole Bible is saved on this phone. It opens without signal.') : navigator.onLine === false ? P2(`Sin señal: ${Math.round(n * 100)}&nbsp;% de la Biblia está en este teléfono. El resto se guarda cuando vuelva la señal.`, `No signal: ${Math.round(n * 100)}% of the Bible is on this phone. The rest is saved when the signal is back.`) : BIBLE.stuck() ? P2(`El ${Math.round(n * 100)}&nbsp;% de la Biblia está en este teléfono. El resto no se pudo guardar.`, `${Math.round(n * 100)}% of the Bible is on this phone. The rest could not be saved.`) : P2(`Guardando la Biblia en este teléfono: ${Math.round(n * 100)}&nbsp;%`, `Saving the Bible on this phone: ${Math.round(n * 100)}%`) }) }; BIBLE.onPart(kept);
 
   /* ---------- a chapter ---------- */
   const shown = v => `${v >= S.v && v <= S.to && S.v ? ' sel' : ''}${marked(S.b, S.c, v) ? ' hl' : ''}`;
@@ -36,14 +38,14 @@ window.READER = (() => {
   /* the verse that is open can be passed on. The row with its button (.tools) is there only then */
   const tools = () => { const t = $('.ft2 .tools', full); if (!t) return; t.innerHTML = S.v ? `<button type="button" class="thin" data-do="send">${ICON.share}<span>${P2('Compartir', 'Share')} ${BIBLE.ref(S, root.lang)}</span></button>${typeof MEMORY !== 'undefined' && S.to - S.v < 3 ? `<button type="button" class="thin" data-go="memory" data-verse="open">${ICON.memory}<span>${pair('learnit')}</span></button>` : ''}` : ''; document.dispatchEvent(new Event('reader')) };
   const text = (d, c, v, to) => d.c[c - 1].slice(v - 1, to).join(' ');
-  async function now() { if (view !== 'read' || !S.v) return null; const o = es() ? 'en' : 'es', [c, v] = BIBLE.swap(S.b, S.c, S.v, o), to = v + S.to - S.v, a = { b: S.b, c: S.c, v: S.v, to: S.to }, b = { b: S.b, c, v, to }, [x, y] = await Promise.all([BIBLE.load(root.lang, S.b), BIBLE.load(o, S.b)]), p = text(x, a.c, a.v, a.to), q = text(y, b.c, b.v, b.to), [E, N, e, n] = es() ? [a, b, p, q] : [b, a, q, p]; return { r: [BIBLE.ref(E, 'es'), BIBLE.ref(N, 'en')], es: e, en: n } }
+  async function now() { if (view !== 'read' || !S.v) return null; const o = es() ? 'en' : 'es', a = { b: S.b, c: S.c, v: S.v, to: S.to }, b = BIBLE.span(a, o), [x, y] = await Promise.all([BIBLE.load(root.lang, S.b), BIBLE.load(o, S.b)]), p = text(x, a.c, a.v, a.to), q = text(y, b.c, b.v, b.to), [E, N, e, n] = es() ? [a, b, p, q] : [b, a, q, p]; return { r: [BIBLE.ref(E, 'es'), BIBLE.ref(N, 'en')], es: e, en: n } }
 
   /* ---------- showing things ---------- */
   const put = (k, html, el) => { view = k.split(' ')[0]; MENU.openFull('bib ' + k, el, html, say('Biblia', 'Bible')); wire(); kept() };
   let saving; const save = () => { clearTimeout(saving); saving = setTimeout(() => { const c = navigator.connection; if (!(c && c.saveData)) BIBLE.keep(root.lang) }, 1500) };
-  function openStart(el, more = '', show = null) { turnNo++; trip = null; coming = show; put('start' + more, `${head()}<div class="sc">${ROOM3D.html(PART)}</div>`, el); tell0(); save() }
+  function openStart(el, more = '', show = null) { turnNo++; trip = null; coming = show; settle(); put('start' + more, `${head()}<div class="sc">${ROOM3D.html(PART)}</div>`, el); tell0(); save() }
   async function openRead(r, from = -1, el) {
-    const n = ++turnNo, slow = setTimeout(() => full.classList.add('busy'), 350); Object.assign(S, { b: r.b, c: r.c, v: r.v || 0, to: r.to || r.v || 0, from }); let h;
+    const n = ++turnNo, slow = setTimeout(() => n === turnNo && full.classList.add('busy'), 350); Object.assign(S, { b: r.b, c: r.c, v: r.v || 0, to: r.to || r.v || 0, from }); let h;
     try { h = await readView() } catch (e) { clearTimeout(slow); full.classList.remove('busy', 'leaving'); if (n !== turnNo) return; lost(); if (view !== 'start' || !full.classList.contains('on')) openStart(el); return } clearTimeout(slow); if (n !== turnNo) return;
     Object.assign(pick, { b: S.b, c: S.c, v: S.v || 1 }); remember(); put('read', h, el); seek(); tools(); save();
   }
@@ -56,8 +58,9 @@ window.READER = (() => {
     if (!here) { const up = new Promise(ok => { shelfUp = ok }); openStart(el, page ? ' page' : ''); trip = { up } } else trip = { up: Promise.resolve() };
     const me = trip, n = turnNo, stop = new Promise(ok => { me.stop = ok }); full.classList.remove('typing'); full.classList.add('leaving', 'trip'); const a = document.activeElement; if (a && a.blur) a.blur();
     full.insertAdjacentHTML('beforeend', `<button type="button" class="skip2" data-do="skip"><b>${BIBLE.ref(r, root.lang)}</b><span>${P2('Saltar', 'Skip')}</span></button>`); $('.skip2', full).focus({ preventScroll: true });
-    let bad = false; try { await Promise.race([stop, text.then(() => new Promise(() => {})), me.up.then(() => ROOM3D.fly({ i: r.b - 1, c: r.c, v: r.v || 0, to: r.to || r.v || 0, text, near, white: page })), new Promise(ok => setTimeout(ok, 12000))]) } catch (e) { bad = true }
-    trip = null; if (n !== turnNo || !view) return; if (!bad) return openRead(r, from, el); Object.assign(pick, { b: r.b, c: r.c, v: r.v || 1 }); lost(); openStart(el);
+    /* the book is slow to arrive: a line moves, and the X is back */ const wait = setTimeout(() => n === turnNo && full.classList.add('busy'), 2600), never = () => new Promise(() => {}); text.then(() => { clearTimeout(wait); if (n === turnNo) full.classList.remove('busy') }, () => clearTimeout(wait));
+    let bad = false; try { await Promise.race([stop, text.then(never), me.up.then(() => n !== turnNo ? never() : ROOM3D.fly({ i: r.b - 1, c: r.c, v: r.v || 0, to: r.to || r.v || 0, text, near, white: page })), new Promise(ok => setTimeout(ok, 12000))]) } catch (e) { bad = true }
+    clearTimeout(wait); trip = null; if (n !== turnNo || !view) return; if (!bad) return openRead(r, from, el); Object.assign(pick, { b: r.b, c: r.c, v: r.v || 1, l: root.lang }); lost(); openStart(el);
   }
   const tell0 = () => document.dispatchEvent(new Event('reader'));
   /* at: a place to open right away, such as 'Isaías 41:10', with the Spanish Bible's numbers */
@@ -106,10 +109,10 @@ window.READER = (() => {
   /* ---------- taps ---------- */
   const DO = {
     start: () => openStart(), prev: () => step(-1), nextc: () => step(1), wipe() {},
-    send: async () => { try { const n = await now(); if (n) MENU.send(`“${es() ? n.es : n.en}” ${n.r[es() ? 0 : 1]}`) } catch (e) { const d = (await BIBLE.load(root.lang, S.b)); MENU.send(`“${text(d, S.c, S.v, S.to)}” ${BIBLE.ref(S, root.lang)}`) } },
+    send: async () => { const d = await BIBLE.load(root.lang, S.b); MENU.send(`“${text(d, S.c, S.v, S.to)}” ${BIBLE.ref(S, root.lang)}`) },
     dialgo: () => go({ b: pick.b, c: pick.c, v: pick.v, to: pick.v }, -1, null, !(ROOM3D.s && ROOM3D.s.z > .3)), skip: () => trip && trip.stop(),
     /* the same place in the other language */
-    lang: () => { const t = es() ? 'en' : 'es'; if (view === 'read') { const [c, v] = BIBLE.swap(S.b, S.c, S.v || 1, t); MENU.speak(t); openRead({ b: S.b, c, v: S.v ? v : 0, to: S.v ? v + S.to - S.v : 0 }, S.from) } else { const [c, v] = BIBLE.swap(pick.b, pick.c, pick.v, t); pick.c = c; pick.v = v; MENU.speak(t); openStart() } }
+    lang: () => { const t = es() ? 'en' : 'es'; if (view === 'read') { const r = BIBLE.span(S, t); MENU.speak(t); openRead(r, S.from) } else { MENU.speak(t); openStart() } }
   };
   full.addEventListener('click', e => { if (trip) { if (!e.target.closest('[data-go]')) trip.stop(); return } const el = e.target.closest('[data-do],[data-read],[data-hit],[data-v]'); if (!el || !view) return; const d = el.dataset;
     if (d.hit) return go(JSON.parse(d.hit)); if (d.read) return go(mine(READ[d.read]), +d.read); if (d.do) return DO[d.do] && DO[d.do]();

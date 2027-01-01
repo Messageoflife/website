@@ -76,7 +76,7 @@ function sky(el, c, D) {
   return {
     tick(t, dt) {
       S.t = t; const g = air.g, w = S.w = air.w, h = S.h = air.h, st = el.dataset.stage, play = st === 'play', cl = X.cloud; if (!started) { started = true; S.room(); S.y = mid(); S.xx = S.x }
-      if (play && ($('.sheet') || S.away || SIDE.matches)) { S.away = false; if (S.mode === 'fly' && !S.held) { S.held = true; c.hold?.(true) } }
+      if (play && !still && ($('.sheet') || S.away || SIDE.matches)) { S.away = false; if (S.mode === 'fly' && !S.held) { S.held = true; c.hold?.(true) } }
       const frozen = S.held || !!$('.sheet'), fly = play && S.mode === 'fly' && !frozen && !still, G = S.gate; S.p = c.p; S.push = 0; S.fast = 1; S.lit = 1;
       if (fly) { S.safe = Math.max(0, S.safe - dt); all('step', dt) }
       /* the air goes by: fast after every cloud, then calm enough to read */
