@@ -11,7 +11,7 @@ window.READER = (() => {
 
   /* ---------- this week's sermon, from church.js. The numbers there are the Spanish Bible's ---------- */
   const WEEKLY = CHURCH.week || {}, READ = (WEEKLY.verses || []).map(s => { const r = BIBLE.parse(s); if (!r) console.warn('church.js, week: this verse is not understood:', s); return r }).filter(Boolean);
-  const mine = r => { const [c, v] = es() ? [r.c, r.v] : BIBLE.swap(r.b, r.c, r.v || 1, 'en'); return { b: r.b, c, v: r.v ? v : 0, to: r.v ? v + (r.to || r.v) - r.v : 0 } }, both = r => P2(BIBLE.ref(r, 'es'), (r2 => BIBLE.ref(r2, 'en'))((([c, v]) => ({ b: r.b, c, v: r.v ? v : 0, to: r.v ? v + (r.to || r.v) - r.v : 0 }))(BIBLE.swap(r.b, r.c, r.v || 1, 'en'))));
+  const mine = r => es() ? { b: r.b, c: r.c, v: r.v || 0, to: r.v ? r.to || r.v : 0 } : BIBLE.span(r, 'en'), both = r => P2(BIBLE.ref(r, 'es'), BIBLE.ref(BIBLE.span(r, 'en'), 'en'));
   const marked = (b, c, v) => READ.some(r => { const q = mine(r); return q.b === b && q.c === c && v >= q.v && v <= q.to });
 
   /* ---------- the pieces of the first page. room.js puts them together ---------- */
@@ -36,7 +36,7 @@ window.READER = (() => {
   /* the verse that is open can be passed on. The row with its button (.tools) is there only then */
   const tools = () => { const t = $('.ft2 .tools', full); if (!t) return; t.innerHTML = S.v ? `<button type="button" class="thin" data-do="send">${ICON.share}<span>${P2('Compartir', 'Share')} ${BIBLE.ref(S, root.lang)}</span></button>` : ''; document.dispatchEvent(new Event('reader')) };
   const text = (d, c, v, to) => d.c[c - 1].slice(v - 1, to).join(' ');
-  async function now() { if (view !== 'read' || !S.v) return null; const o = es() ? 'en' : 'es', [c, v] = BIBLE.swap(S.b, S.c, S.v, o), to = v + S.to - S.v, a = { b: S.b, c: S.c, v: S.v, to: S.to }, b = { b: S.b, c, v, to }, [x, y] = await Promise.all([BIBLE.load(root.lang, S.b), BIBLE.load(o, S.b)]), p = text(x, a.c, a.v, a.to), q = text(y, b.c, b.v, b.to), [E, N, e, n] = es() ? [a, b, p, q] : [b, a, q, p]; return { r: [BIBLE.ref(E, 'es'), BIBLE.ref(N, 'en')], es: e, en: n } }
+  async function now() { if (view !== 'read' || !S.v) return null; const o = es() ? 'en' : 'es', a = { b: S.b, c: S.c, v: S.v, to: S.to }, b = BIBLE.span(a, o), [x, y] = await Promise.all([BIBLE.load(root.lang, S.b), BIBLE.load(o, S.b)]), p = text(x, a.c, a.v, a.to), q = text(y, b.c, b.v, b.to), [E, N, e, n] = es() ? [a, b, p, q] : [b, a, q, p]; return { r: [BIBLE.ref(E, 'es'), BIBLE.ref(N, 'en')], es: e, en: n } }
 
   /* ---------- showing things ---------- */
   const put = (k, html, el) => { view = k.split(' ')[0]; MENU.openFull('bib ' + k, el, html, say('Biblia', 'Bible')); wire(); kept() };
@@ -109,7 +109,7 @@ window.READER = (() => {
     send: async () => { try { const n = await now(); if (n) MENU.send(`“${es() ? n.es : n.en}” ${n.r[es() ? 0 : 1]}`) } catch (e) { const d = (await BIBLE.load(root.lang, S.b)); MENU.send(`“${text(d, S.c, S.v, S.to)}” ${BIBLE.ref(S, root.lang)}`) } },
     dialgo: () => go({ b: pick.b, c: pick.c, v: pick.v, to: pick.v }, -1, null, !(ROOM3D.s && ROOM3D.s.z > .3)), skip: () => trip && trip.stop(),
     /* the same place in the other language */
-    lang: () => { const t = es() ? 'en' : 'es'; if (view === 'read') { const [c, v] = BIBLE.swap(S.b, S.c, S.v || 1, t); MENU.speak(t); openRead({ b: S.b, c, v: S.v ? v : 0, to: S.v ? v + S.to - S.v : 0 }, S.from) } else { const [c, v] = BIBLE.swap(pick.b, pick.c, pick.v, t); pick.c = c; pick.v = v; MENU.speak(t); openStart() } }
+    lang: () => { const t = es() ? 'en' : 'es'; if (view === 'read') { const r = BIBLE.span(S, t); MENU.speak(t); openRead(r, S.from) } else { const [c, v] = BIBLE.swap(pick.b, pick.c, pick.v, t); pick.c = c; pick.v = v; MENU.speak(t); openStart() } }
   };
   full.addEventListener('click', e => { if (trip) { if (!e.target.closest('[data-go]')) trip.stop(); return } const el = e.target.closest('[data-do],[data-read],[data-hit],[data-v]'); if (!el || !view) return; const d = el.dataset;
     if (d.hit) return go(JSON.parse(d.hit)); if (d.read) return go(mine(READ[d.read]), +d.read); if (d.do) return DO[d.do] && DO[d.do]();
