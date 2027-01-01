@@ -1,27 +1,30 @@
-/* The bar with the planet, the page that swings open, the buttons that come up, and the screens. They come only when a flight is over (PAGE says 'rest').
-   The page that swings open holds everything there is to see. The gold button holds what you do right now: get there, call, write, ask for prayer, share. */
+/* The bar with the planet, the page that swings open, the gold button with its list, and the screens. They come only when a flight is over (PAGE says 'rest').
+   The page that swings open holds everything there is to see. The gold button asks 'Can we pray for you?' and holds what you do right now: ask for prayer, write, call, get there, share. */
 {
   const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], root = document.documentElement, body = document.body, calm = PAGE.calm, B = pair, L = k => WORDS[k][root.lang === 'es' ? 0 : 1];
   /* made-up samples and things that are still missing show only on the draft. The real site leaves them out until they exist. */
   const real = a => (a || []).filter(s => DRAFT || !s.sample), S = real(CHURCH.sermons), EVENTS = real(CHURCH.events), GOODS = real(CHURCH.goods), mine = s => s.pdf && (s.pdf[root.lang] || s.pdf.es || s.pdf.en);
-  const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone, has = { pdfs: S.some(mine), give: DRAFT || LINKS.give, shop: DRAFT || LINKS.shop, app: !home, call: LINKS.call, whatsapp: DRAFT || LINKS.whatsapp, pray: LINKS.pray }, exists = k => !(k in has) || !!has[k];
-  const PLACES = ['visit', 'sermons', 'pdfs', 'events', 'give', 'shop', 'contact', 'app'].filter(exists), NOW = ['directions', 'call', 'whatsapp', 'pray', 'share'].filter(exists);
+  const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ZELLE = CHURCH.zelleCode || CHURCH.zelle, has = { sermons: DRAFT || S.length || LINKS.youtube, pdfs: S.some(mine), give: DRAFT || LINKS.give || ZELLE, shop: DRAFT || LINKS.shop, app: !home, call: LINKS.call, whatsapp: DRAFT || LINKS.whatsapp, pray: LINKS.pray }, exists = k => !(k in has) || !!has[k];
+  const PLACES = ['visit', 'sermons', 'pdfs', 'events', 'give', 'shop', 'contact', 'app'].filter(exists), NOW = ['pray', 'whatsapp', 'call', 'directions', 'share'].filter(exists);
   /* a button, or a real link when it leads out of the page */
   const go = (k, c, inner, more = '') => LINKS[k] && k !== 'give' && k !== 'shop' ? `<a class="${c}" data-go="${k}" href="${LINKS[k]}" rel="noopener"${more}>${inner}</a>` : `<button type="button" class="${c}" data-go="${k}"${more}>${inner}</button>`;
-  const it = k => go(k, 'it', `<i>${ICON[k]}</i><b>${B(k)}</b>`), px = Math.round(92 * Math.min(3, devicePixelRatio || 1));
-  $('#nav').innerHTML = `<div class="dial" id="dial">${NOW.map((k, i) => go(k, 'quick', `<b>${B(k)}</b><i>${ICON[k]}</i>`, ` style="--i:${NOW.length - 1 - i}"`)).join('')}</div>
-    <div class="bar">${it('visit')}${it('sermons')}<button type="button" class="ball" data-go="home"><canvas class="spr" width="${px}" height="${px}" aria-hidden="true"></canvas><b>${B('home')}</b></button>${it(exists('give') ? 'give' : 'events')}<button type="button" class="up" data-go="dial" aria-expanded="false" aria-controls="dial"><i>${ICON.plus}</i><b>${B('reach')}</b></button></div>`;
+  const it = (k, word = k) => go(k, 'it', `<i>${ICON[k]}</i><b>${B(word)}</b>`), px = n => Math.round(n * Math.min(3, devicePixelRatio || 1));
+  $('#nav').innerHTML = `<div class="bar">${it('visit')}${it(exists('sermons') ? 'sermons' : 'share')}<button type="button" class="ball" data-go="home"><canvas class="spr" width="${px(94)}" height="${px(113)}" aria-hidden="true"></canvas><span class="sr">${B('home')}</span></button>${it('events')}${exists('give') ? it('give') : it('contact', 'reach')}</div>
+    <div class="side"><button type="button" class="up" data-go="dial" aria-expanded="false" aria-controls="dial"><b>${B(exists('pray') ? 'ask' : 'reach')}</b><i>${ICON[exists('pray') ? 'pray' : 'contact']}</i></button>
+    <div class="dial" id="dial">${NOW.map(k => go(k, 'quick', `<i>${ICON[k]}</i><b>${B(k)}</b>`)).join('')}<button type="button" class="x" data-go="dial">${ICON.close}<span class="sr">${B('close')}</span></button></div></div>`;
 
-  /* ---------- the planet on the button: 48 pictures of the real 3D planet, one for each step of a turn ---------- */
+  /* ---------- the planet on the button, drawn live (globe.js). Until it is drawn, and where it can't be, the still picture behind it shows ---------- */
   const ball = { c: $('.ball .spr'), a: 0, run: 0,
-    draw() { if (!this.i) return; const k = ((Math.round(this.a * 48) % 48) + 48) % 48, { c } = this, x = c.getContext('2d'); if (k === this.k) return; this.k = k; x.clearRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(this.i, k % 8 * 280, Math.floor(k / 8) * 280, 280, 280, 0, 0, c.width, c.height) },
+    draw() { const ok = GLOBE.draw(this.c, this.a); this.c.classList.toggle('on', ok); if (!ok) this.c.width = this.c.width },
+    /* where the planet itself is, without the cross: there the big one comes out of it */
+    at() { const r = this.c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .628, r: r.width * .385 } },
     turn(n, ms, slow) { if (calm) return; cancelAnimationFrame(this.run); const a0 = this.a % 1, a1 = Math.round(a0) + n, t0 = performance.now(), step = t => { const p = Math.min(1, Math.max(0, (t - t0) / ms)), e = slow ? 1 - Math.pow(1 - p, 3) : p < .5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2; this.a = a0 + (a1 - a0) * e; this.draw(); if (p < 1) this.run = requestAnimationFrame(step); else this.a = 0 }; this.run = requestAnimationFrame(step) } };
-  { const i = new Image(); i.onload = () => { ball.i = i; ball.draw() }; i.src = 'home/planet.webp' }
+  ball.draw(); addEventListener('globe', () => ball.draw());
   setInterval(() => { if (PAGE.rest() && !menuOn && !roomOn && !document.hidden) ball.turn(1, 3000) }, 7500);
 
   /* ---------- a flight is over, or the next one starts ---------- */
   let opened = -1e4, dial = false, menuOn = false, roomOn = false, back = null, tapped = false;
-  const here = at => $$('.bar [data-go]').forEach(b => { const on = b.dataset.go === 'home' && at === 0 || b.dataset.go === 'visit' && at === 1; on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current') });
+  const here = at => $$('.bar [data-go]').forEach(b => { const on = b.dataset.go === 'home' && at === 0 || b.dataset.go === 'visit' && at === 1 || b.dataset.go === 'contact' && at === 4; on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current') });
   PAGE.on((e, at) => { if (e !== 'rest') return setDial(false); here(at); ball.turn(1, 1300, true); if (tapped && document.activeElement === body) { const h = $('.stop.on h1,.stop.on h2,.stop.on p,.stop.on strong'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } } tapped = false });
   addEventListener('keydown', () => root.classList.add('keys'), true); addEventListener('pointerdown', () => root.classList.remove('keys'), true); $('#next').addEventListener('click', () => { tapped = true });
 
@@ -30,7 +33,7 @@
   let bell; const toast = k => { const t = $('#toast'); t.innerHTML = B(k); t.classList.add('on'); clearTimeout(bell); bell = setTimeout(() => t.classList.remove('on'), 3600) };
   function act(k, el) {
     if (k === 'dial') return setDial(!dial); if (k === 'menu') return openMenu(el); if (k === 'close') return roomOn ? closeRoom() : shut(); if (k === 'send') return send(); if (k === 'copy') return copy();
-    if (k === 'home') { ball.turn(2, 1500, true); tapped = true; const was = menuOn; shut(true); return void setTimeout(() => PAGE.go(0, { ...mid(ball.c), force: 1 }), was ? 60 : 0) }
+    if (k === 'home') { ball.turn(2, 1500, true); tapped = true; const was = menuOn; shut(true); return void setTimeout(() => PAGE.go(0, { ...ball.at(), force: 1 }), was ? 60 : 0) }
     if (k === 'visit' || k === 'contact') { const m = mid(el); tapped = true; shut(true); return void setTimeout(() => PAGE.go(k === 'visit' ? 1 : 4, { ...m, fx: 1 }), 40) }
     const from = el && el.closest('.dial') ? $('.up') : el; setDial(false); if (k === 'whatsapp') return toast('nowa'); if (k.startsWith('no')) return toast(k); if (ROOM[k]) openRoom(k, from);
   }
@@ -39,7 +42,7 @@
   /* no signal: say so, and don't send anyone to a page that can't open */
   addEventListener('click', e => { const a = e.target.closest('a[href^="http"],a[download]'); if (a && navigator.onLine === false) { e.preventDefault(); toast('needsignal') } }); const offline = () => body.classList.contains('wait') ? setTimeout(offline, 300) : toast('nosignal'); addEventListener('offline', offline); if (navigator.onLine === false) offline();
   document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && b.tagName === 'A') setDial(false); else if (b) act(b.dataset.go, b) });
-  function setDial(on) { if (dial === on) return; dial = on; if (on) opens(); else if ($('#dial').contains(document.activeElement)) $('.up').focus({ preventScroll: true }); body.classList.toggle('dial-on', on); $('.top').inert = $('#road').inert = on; $('.up').setAttribute('aria-expanded', String(on)) }
+  function setDial(on) { if (dial === on) return; const had = $('.side').contains(document.activeElement); dial = on; if (on) opens(); body.classList.toggle('dial-on', on); $('.top').inert = $('#road').inert = on; $('.up').setAttribute('aria-expanded', String(on)); if (had) $(on ? '.dial [data-go]' : '.up').focus({ preventScroll: true }) }
   const veil = () => { $('#veil').classList.toggle('on', menuOn || roomOn); PAGE.pause(roomOn || menuOn) };
   $('#veil').onclick = () => roomOn ? closeRoom() : shut(); $('#dim').onclick = () => setDial(false);
 
@@ -61,7 +64,7 @@
     sermons: () => `${S.length ? '' : `<p class="big">${B('channel')}</p>`}<div class="talks">${S.map((s, i) => `<article class="talk${i ? '' : ' first'}"><span class="pic"><img src="${pic(s)}" alt="">${tag(s)}</span><div><h3>${B(s.title)}</h3><p>${B(s.about)}</p><div class="pills">${watch(s)}${mine(s) ? `<a class="pill" data-pdf href="${mine(s)}" download rel="noopener">${ICON.download}<b>PDF</b></a>` : ''}</div></div></article>`).join('')}</div>${LINKS.youtube ? gold('youtube', 'youtube', 'allvid') : ''}`,
     pdfs: () => `<p class="big">${B('pdftext')}</p>${S.filter(mine).map(s => `<article class="sheet"><i>${ICON.pdfs}</i><div><h3>${B(s.title)}</h3><p>${B(s.about)}</p>${tag(s)}<div class="pills">${pdfs(s)}</div></div></article>`).join('')}`,
     events: () => `<h3>${B('week')}</h3><dl class="facts">${WEEK.map(s => `<div><dt>${B(s.day)}</dt><dd>${s.time}</dd></div>`).join('')}</dl>${go('directions', 'line', `${ICON.visit}<b>${join(CHURCH.street, CHURCH.city)}</b>`)}${EVENTS.length ? `<h3>${B('soon')}</h3><div class="talks">${EVENTS.map(s => `<article class="talk"><span class="pic"><img src="${pic(s)}" alt=""></span><div><h3>${B(s.title)}</h3><p>${B(s.about)}</p>${tag(s)}</div></article>`).join('')}</div>` : ''}`,
-    give: () => `<div class="gift">${ICON.give}</div><p class="big">${B('givetext')}</p>${LINKS.give ? `<a class="gold" href="${LINKS.give}" rel="noopener">${ICON.out}<b>${B('givebtn')}</b></a>` : gold('nogive', 'out', 'givebtn')}`,
+    give: () => `${ZELLE ? `<div class="zelle">${CHURCH.zelleCode ? `<img class="code" src="${CHURCH.zelleCode}" alt="${L('zellecode')}" width="488" height="488">` : ''}${CHURCH.zelle ? `<a class="gold" href="${CHURCH.zelle}" rel="noopener">${ICON.out}<b>${B('zelle')}</b></a>` : ''}</div>` : `<div class="gift">${ICON.give}</div>`}${LINKS.give ? `<p class="big">${B('givetext')}</p><a class="gold" href="${LINKS.give}" rel="noopener">${ICON.out}<b>${B('givebtn')}</b></a>` : ZELLE ? '' : gold('nogive', 'out', 'givebtn')}`,
     shop: () => `<p class="big">${B('shoptext')}</p><div class="goods">${GOODS.map(s => `<div><span class="pic"><img src="${pic(s)}" alt="">${tag(s)}</span><b>${B(s.title)}</b></div>`).join('')}</div>${LINKS.shop ? `<a class="gold" href="${LINKS.shop}" rel="noopener">${ICON.out}<b>${B('shopbtn')}</b></a>` : gold('noshop', 'out', 'shopbtn')}`,
     share: () => `<p class="big">${B('sharetext')}</p><figure class="card"><img src="img/share.jpg" alt="" width="1200" height="630"><figcaption><b>Iglesia Mensaje de Vida | Message of Life Church</b><small>${SITE}</small></figcaption></figure>${navigator.share ? gold('send', 'share', 'send') : ''}${go('copy', navigator.share ? 'plain' : 'gold', `${ICON.copy}<b>${B('copy')}</b>`)}`,
     app: () => `<div class="tile"><img src="img/app-icon.png" alt="" width="180" height="180"><b>${B('appname')}</b></div><p class="big">${B('apptext')}</p><h3>iPhone</h3><ol lang="es" class="t"><li>Abre ${SITE} en Safari.</li><li>Toca Compartir ${ICON.ios}<small>¿No lo ves? Toca primero los tres puntos o las tres líneas junto a la dirección.</small></li><li>Toca Agregar a inicio.<small>¿No aparece? Toca primero Ver más.</small></li><li>Toca Agregar.</li></ol><ol lang="en" class="t"><li>Open ${SITE} in Safari.</li><li>Tap Share ${ICON.ios}<small>Don’t see it? First tap the three dots or the three lines next to the address.</small></li><li>Tap Add to Home Screen.<small>Not there? First tap View More.</small></li><li>Tap Add.</li></ol><h3>Android</h3><ol lang="es" class="t"><li>Abre ${SITE} en Chrome.</li><li>Toca el menú ${ICON.dots}</li><li>Toca Instalar o Agregar a la pantalla principal.<small>El nombre cambia según tu versión de Chrome.</small></li></ol><ol lang="en" class="t"><li>Open ${SITE} in Chrome.</li><li>Tap the menu ${ICON.dots}</li><li>Tap Install or Add to Home screen.<small>The name depends on your version of Chrome.</small></li></ol>`
@@ -83,7 +86,7 @@
   }
 
   /* ---------- language: what they picked last, or the language of the phone ---------- */
-  const paint = () => { $$('.switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === root.lang))); $('#nav').setAttribute('aria-label', L('menu')); menu.setAttribute('aria-label', L('menu')); $('[name="apple-mobile-web-app-title"]').content = L('appname'); const m = $('link[rel=manifest]'), f = root.lang === 'es' ? 'site.webmanifest' : 'site-en.webmanifest'; if (m.getAttribute('href') !== f) m.setAttribute('href', f) };
+  const paint = () => { $$('.switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === root.lang))); $('#nav').setAttribute('aria-label', L('menu')); $('.ball').title = L('home'); menu.setAttribute('aria-label', L('menu')); $('[name="apple-mobile-web-app-title"]').content = L('appname'); const m = $('link[rel=manifest]'), f = root.lang === 'es' ? 'site.webmanifest' : 'site-en.webmanifest'; if (m.getAttribute('href') !== f) m.setAttribute('href', f) };
   document.addEventListener('click', e => { const b = e.target.closest('.switch button'); if (!b) return; const to = b.closest('.top') ? (root.lang === 'es' ? 'en' : 'es') : b.dataset.l; if (to === root.lang) return; root.lang = to; try { localStorage.setItem('lang', to) } catch (e) {} paint(); PAGE.relay(); here(PAGE.at()); if (!b.offsetWidth) { const o = $$('button', b.parentNode).find(x => x.offsetWidth); if (o) o.focus({ preventScroll: true }) } }); paint(); here(0);
   window.MENU = { act, toast, closeRoom, openRoom, room, ball, mid, fill }; window.__act = (k, s) => act(k, s ? $(s) : null);
 }

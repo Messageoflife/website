@@ -2,7 +2,7 @@
    Two languages: { es: 'Spanish', en: 'English' }. Without en, the Spanish one shows in both. Leave something empty ('') and the page leaves it out.
    AFTER EVERY CHANGE raise the version number. Without that, phones keep showing the old page. */
 const CHURCH = {
-  version:   '0.7',
+  version:   '0.8',
   site:      'https://messageoflife.church/',
 
   /* the services, in the order of the week */
@@ -22,7 +22,10 @@ const CHURCH = {
   youtube:   'https://www.youtube.com/@MessageofLifeMinistries',
 
   whatsapp:  '',     // such as 'https://wa.me/16155551234'
-  give:      '',     // link to the payment company's page
+  /* giving with Zelle: a picture of the church's code in the img folder, and the address inside that code, for people who are already on their phone. Change both together */
+  zelleCode: '',
+  zelle:     '',
+  give:      '',     // or a link to another payment company's page
   shop:      '',     // link to the online store
 
   /* newest first. video: link to the sermon on YouTube. pdf: a file in the sermons folder, one for each language */
