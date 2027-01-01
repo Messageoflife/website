@@ -76,7 +76,7 @@ const SHELF = (() => {
   /* ---------- one room ---------- */
   let S0 = null, rest = 0;
   function start(box, k, def) {
-    clearTimeout(rest); const f0 = S0 && S0.box === box && S0.f; halt(); if (!boot()) { box.classList.add('flat'); return null }
+    clearTimeout(rest); const f0 = S0 && S0.wb === $('.wh[data-w=b]', box) && S0.f; halt(); if (!boot()) { box.classList.add('flat'); return null }
     const l = root.lang, scene = new T3.Scene(), cam = new T3.PerspectiveCamera(30, 1, .05, 90), wb = $('.wh[data-w=b]', box), sc = $('.sc', box), view = { dist: 7, high: 2.9, wide: 3, ...def.view };
     const s = S0 = { T3, K, box, scene, cam, view, l, at: k.pick.b - 1, goal: k.pick.b - 1, vel: 0, t: 0, set: 1, enter: k.calm ? 1 : 0, lift: 0, calm: k.calm, live: true, wb, k, def, ratio: Math.min(devicePixelRatio || 1, 2), R, mix, cl, sm, out, frac, lin, plank, woodMat, bin: [], books: [] };
     box.classList.add('is3d'); box.prepend(gl.domElement); const shade = document.createElement('div'); shade.className = 'shade'; gl.domElement.after(shade); scene.environment = K.env; gl.toneMappingExposure = def.light || 1;
@@ -149,7 +149,7 @@ const SHELF = (() => {
 
   /* ---------- what reader.js needs to know: its dials, and what happens when they turn. room.js gives the rest ---------- */
   const look = o => { const cur = {}; const say2 = box => { const g = $('.go', box); if (!g) return; const r = BIBLE.ref({ b: cur.b, c: cur.c, v: cur.v, to: 0 }, root.lang); if (g.dataset.r !== r) { g.dataset.r = r; g.innerHTML = `<span>${say('Abrir', 'Open')} <b>${r}</b></span>` } };
-    return { axis: { b: 'x' }, step: { b: 46, c: 44, v: 44 }, far: 4, ...o, after(box, k) { o.s = start(box, k, o) }, fly: p => S0 && S0.live ? S0.fly(p) : Promise.resolve(), cut: () => { if (S0 && S0.f) S0.f.done() },
+    return { axis: { b: 'x' }, step: { b: 46, c: 44, v: 44 }, far: 4, ...o, get s() { return S0 }, after(box, k) { start(box, k, o) }, fly: p => S0 && S0.live ? S0.fly(p) : Promise.resolve(), cut: () => { if (S0 && S0.f) S0.f.done() },
       turn(box, k, at, pick) { if (k === 'b' && S0 && S0.box === box) S0.goal = at; const n = Math.round(at) + 1; if (k === 'b') { cur.b = cl(n, 1, 66); cur.c = Math.min(pick.c, BOOKS[cur.b - 1].ch); cur.v = pick.v } else cur[k] = n; if (cur.b && cur.c && cur.v) say2(box) },
       told(box, p) { Object.assign(cur, p); say2(box) } } };
   return { look, start, stop, free, can: () => !PAGE.calm && !!boot(), info: () => gl && gl.info, LEATHER, group };
