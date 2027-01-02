@@ -7,7 +7,7 @@ const mix = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.max(
 const FEATHER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="va" d="M6.300 17.700C4.600 10.800 10 3.600 20.600 3.400 20.900 13.400 13.400 19.600 6.300 17.700Z"/><path class="sh" d="M3.200 20.800 15 9"/></svg>';
 const VANE = typeof Path2D === 'function' ? new Path2D('M6.3 17.7C4.6 10.8 10 3.6 20.6 3.4 20.9 13.4 13.4 19.6 6.3 17.7Z') : null;
 let ART; const art = () => {
-  if (ART) return ART; const load = n => { const i = new Image(); i.src = PIC + n; return i }, ok = i => i.complete && i.naturalWidth ? i : null, P = { dove: load('dove.webp'), cloud: load('clouds.webp') }, X = ART = { get dove() { return ok(P.dove) }, get cloud() { return ok(P.cloud) }, rain: null, night: null };
+  if (ART) return ART; const load = n => { const i = new Image(); i.onload = () => now?.redraw?.(); i.onerror = () => setTimeout(() => { i.src = PIC + n }, 2500); i.src = PIC + n; return i }, ok = i => i.complete && i.naturalWidth ? i : null, P = { dove: load('dove.webp'), cloud: load('clouds.webp') }, X = ART = { get dove() { return ok(P.dove) }, get cloud() { return ok(P.cloud) }, rain: null, night: null };
   const tint = c => { const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH * 3; const g = cv.getContext('2d'); g.drawImage(P.cloud, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = c; g.fillRect(0, 0, CW, CH * 3); return cv };
   P.cloud.addEventListener('load', () => { X.rain = tint('rgba(40,54,92,.74)'); X.night = tint('rgba(62,84,138,.60)'); X.grey = tint('rgba(120,138,172,.50)') }); return X;
 };
@@ -159,7 +159,7 @@ async function flight(c) {
       else { c.wrong(g.s[i].b.firstChild); if (!q.p) back.push(g.s[i].b.textContent); S.bad(g, i); S.hurt('word'); if (S.left > 0) c.calm ? setTimeout(ask, 900) : ask() }
     };
     /* no feathers left: read it once more, then fly again with three */
-    c.out = () => { S.pick = null; S.mode = 'rest'; S.lag = .3; setTimeout(() => { if (!alive()) return; S.clear(); c.point(null); c.redraw?.(); c.tip('Míralo una vez más y vuelve a volar.', 'Look at it once more, then fly again.'); c.paint(U); $$('.cite .u', c.el).forEach(x => { x.classList.remove('off'); $('.w', x).removeAttribute('aria-hidden') }); c.hand.insertAdjacentHTML('beforeend', `<button type="button" class="gold" data-go>${T('Volar otra vez', 'Fly again')}</button>`); $('[data-go]', c.hand).onclick = () => play(true).then(done) }, c.calm ? 900 : 900) };
+    c.out = () => { S.pick = null; S.mode = 'rest'; S.lag = .3; setTimeout(() => { if (!alive()) return; S.clear(); c.point(null); c.redraw?.(); c.tip('Míralo una vez más y vuelve a volar.', 'Look at it once more, then fly again.'); c.paint(U); $$('.cite .u', c.el).forEach(x => { x.classList.remove('off'); $('.w', x).removeAttribute('aria-hidden') }); c.hand.insertAdjacentHTML('beforeend', `<button type="button" class="gold" data-go>${T('Volar otra vez', 'Fly again')}</button>`); $('[data-go]', c.hand).onclick = () => play(true).then(done); rest() }, c.calm ? 900 : 900) };
     c.hold = on => { if (on) c.tip('Toca para seguir.', 'Tap to go on.'); else if (STEP[k]) tips() };
     ask();
   });
@@ -211,7 +211,7 @@ const DOVE = D => { GAME[4] = {
 const DANGER = {
   /* ---------- the storm behind: it gains on the dove, right words and golden rings leave it behind ---------- */
   storm: ({ gain = .062, back = .12, bad = .17 } = {}) => S => {
-    let z = .1, to = .1, ring = null, bolt = 0, B = []; const edge = () => mix(4, S.x + 10, clamp(z)), strike = (x, y0, y1) => { B = [[x, y0]]; while (B.at(-1)[1] < y1) { const [a, b] = B.at(-1); B.push([a + (Math.random() - .5) * 44, b + 14 + Math.random() * 22]) } bolt = 1 };
+    let z = .1, to = .1, ring = null, bolt = 0, B = []; const edge = () => mix(4, S.x + 10, clamp(z)), strike = (x, y0, y1) => { B = [[x, y0]]; while (B[B.length - 1][1] < y1) { const [a, b] = B[B.length - 1]; B.push([a + (Math.random() - .5) * 44, b + 14 + Math.random() * 22]) } bolt = 1 };
     return {
       start() { z = to = .3; ring = null; bolt = 0 }, right() { to = Math.max(.1, to - back) }, wrong() { to += bad },
       gate(G) { if (G.n && S.k2 > .05) { const a = Math.random(); ring = { x: G.x - G.w * .5 - 92, y: S.top + 36 + (S.sea - S.top - 92) * a, got: 0 } } },

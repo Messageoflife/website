@@ -14,13 +14,23 @@ Everything the church may need to change is in one file, [`church.js`](church.js
 
 An empty value (`''`) or an empty list (`[]`) is left out of the page, so never fill a gap with a guess.
 
+The services are in `services`. Anything else that happens every week, such as the Bible study, is in `weekly`. Something on one date goes in `events`.
+
+## Add a sermon to read
+
+Put one PDF for each language in the folder `sermons`. In `church.js`, find `sermons` and add a line at the top of the list, like the one that is there: title, Bible passage, and the two files. The pages Sermons and Sermon PDFs show it by themselves. Raise the version number. Everything in this folder is public, so only put in what the pastor has approved.
+
 ## Change the sermon verses in the Bible each week
 
 In `church.js`, find `week`. Put the title of the sermon in both languages, and its verses the way people say them, in Spanish: `'Lucas 1:26-38'`. The English side finds the same verses by itself. With an empty list (`verses: []`) the Bible leaves this part out.
 
 ## The Bible and the verse of the day
 
-The Bible is Reina-Valera 1909 and the King James Version, both free for everyone to use. Its text is in the folder `b`. Phones keep that text in a copy of its own, so a new version number does not make them download it again. The 366 verses of the day, one for each day of the year, are in `daily.json`.
+The Bible is Reina-Valera 1909 and the King James Version, both free for everyone to use. Its text is in the folder `b`. Phones keep that text in a copy of its own, so a new version number does not make them download it again. If a verse is ever corrected, change the name of that copy too: in `bible.js`, `bible-1` becomes `bible-2`. The 366 verses of the day, one for each day of the year, are in `daily.json`.
+
+## Change 'Your first visit' and 'Who we are'
+
+Both pages are filled from `church.js`. `first` holds the questions and answers, such as how long a service lasts, children or parking. A question without an answer does not show. `leader` is the pastor: name, photo and a few lines. `believe` is what the church believes, one line each: change those only with the pastor's OK. `prayerTeam` is the short line under "Ask for prayer". Empty it if nobody reads that mailbox. Raise `version` afterwards, as above.
 
 ## Change the verses of the memory games
 
@@ -28,7 +38,7 @@ They are in [`memory/verses.js`](memory/verses.js), each one with its book, chap
 
 ## Change the voice of the children's game
 
-`kids.html` is the game for children who can't read yet. Its voice is a computer voice, one file for each verse and language in `kids/voice/`. Each file holds the parts of the verse, then where it is written, then "Amen". To use a person's voice, record the same words, save them under the same name and write the new times in [`kids/verses.js`](kids/verses.js). Raise `version` in `church.js` afterwards, as above.
+`kids.html` is the game for children who can't read yet. Its voice is a computer voice, one file for each verse and language in `kids/voice/`. Each file holds the parts of the verse, then where it is written, then "Amen". To use a person's voice, record the same words, save them under the same name and write the new times in [`kids/verses.js`](kids/verses.js). Raise `version` in `church.js` afterwards, as above, and also the number in `voice-1` in [`sw.js`](sw.js). Otherwise phones that already have the old voice keep it.
 
 A new verse also needs the names of its two sound files in the list `VOICES` in [`sw.js`](sw.js), and a file that you delete has to come out of that list. Otherwise the verse has no voice when there is no signal.
 

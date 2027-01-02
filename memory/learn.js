@@ -101,6 +101,7 @@ GAME[1] = {
     .tile,&>.fly{font-weight:600;background:linear-gradient(168deg,#FFFDF7,#F4EFE3 60%,#E9E1D0);box-shadow:inset 0 0 0 .5px rgba(120,96,50,.35),1px 1px 1px rgba(3,7,18,.5),3px 7px 12px rgba(3,7,18,.42)}
     .tile{padding-inline:15px;rotate:-.7deg;transition:opacity .25s,transform .12s,translate .4s cubic-bezier(.2,.8,.3,1)}
     .tile:nth-child(2n){rotate:.6deg}.tile:nth-child(3n){rotate:-.3deg}.tile:nth-child(5n){rotate:1deg}
+    .pick.pb .tile{padding-inline:6px}
     &.brief .tile{min-height:max(54px,var(--th));font-size:var(--ts,23px);padding-inline:18px}&.brief .bank{gap:12px 14px}&.brief>.fly{font-size:23px}
     .tile.new{animation:g2lay .3s}
     .tile.hint{box-shadow:0 0 0 3px #13213F,0 0 0 6px #DDBB66}

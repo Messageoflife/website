@@ -10,13 +10,19 @@ const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.600" stro
 const ICO = { home: ico('<path d="M4 11 12 4l8 7v8.500h-5.500V14h-5v5.500H4z"/>'), back: ico('<path d="m15 5-7 7 7 7"/>'), play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z" stroke-width="3" stroke-linejoin="round"/></svg>' };
 const HAND = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 31V12.500a5 5 0 0 1 10 0V27l14 3.500c4 1 5.500 3.500 5 7.500l-2 13c-.6 4-3 6-7 6H31c-3 0-5-1-7-3.500L13.500 41c-2.500-3.500 1.500-8 5.500-5.500z" fill="#FFE2C6" stroke="#13213F" stroke-width="3" stroke-linejoin="round"/></svg>';
 
+/* two quick taps on the same spot are one. A child who keeps tapping the small house must not land on the arrow that stands there on the next screen */
+{ let t0 = -1e9, x0 = 0, y0 = 0; document.addEventListener('click', e => { if (!e.detail || !e.target.closest('button')) return; const t = performance.now(), again = t - t0 < 700 && Math.hypot(e.clientX - x0, e.clientY - y0) < 30; t0 = t; x0 = e.clientX; y0 = e.clientY; if (again) { e.stopImmediatePropagation(); e.preventDefault() } }, true) }
+/* the phone is locked, in another app, or on its side under the sign that says so: no voice, and nothing moves on */
+const SIDE = matchMedia('(orientation:landscape) and (max-height:480px) and (pointer:coarse)'), away = () => document.hidden || SIDE.matches;
+
 let lang = 'es', run = 0, KEEP = { at: 0 }; try { const l = localStorage.getItem('lang'); lang = l === 'es' || l === 'en' ? l : /^es/i.test(navigator.language || '') ? 'es' : 'en'; KEEP = { ...KEEP, ...JSON.parse(localStorage.getItem('kidsdove') || '{}') } } catch (e) {} KEEP.at = (KEEP.at | 0) % KIDS.length;
 const keep = () => { try { localStorage.setItem('kidsdove', JSON.stringify({ at: KEEP.at })); localStorage.setItem('lang', lang) } catch (e) {} }, L = (es, en) => lang === 'es' ? es : en;
 
 /* ---------- the voice and the small sounds. The times run on the clock of the sound, so nothing slips when the phone stops for a moment ---------- */
 const VOICE = (() => {
   let a, out, air, now = null, dead = false; const have = {};
-  const wake = () => { if (!a && !dead) { try { a = new (window.AudioContext || window.webkitAudioContext)(); out = a.createGain(); out.gain.value = .34; out.connect(a.destination); if (navigator.audioSession) navigator.audioSession.type = 'playback' /* a child can't find the switch that silences the phone */ } catch (e) { dead = true } } if (a && a.state !== 'running') a.resume().catch(() => {}) };
+  const wake = () => { if (!a && !dead) { try { a = new (window.AudioContext || window.webkitAudioContext)(); out = a.createGain(); out.gain.value = .34; out.connect(a.destination) } catch (e) { dead = true } } if (!a || away()) return; loud('playback'); /* a child can't find the switch that silences the phone */ if (a.state !== 'running') a.resume().catch(() => {}) };
+  const loud = k => { try { if (navigator.audioSession) navigator.audioSession.type = k } catch (e) {} }, doze = () => { if (a && a.state === 'running') a.suspend().catch(() => {}) };
   const load = k => { const key = k + '-' + lang; return have[key] || (have[key] = fetch(`${VOICES}${key}.mp3`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer() }).then(b => new Promise((ok, no) => { const p = a.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no) })).catch(e => { delete have[key]; console.info('The voice did not load:', e.message || e); return null })) };
   const clock = () => now.src ? a.currentTime : performance.now() / 1000, stop = () => { say.my = null; if (!now) return; const n = now; now = null; try { n.src?.stop() } catch (e) {} n.done(false) };
   /* say(id, cues, from, to) plays the parts from..to and gives true when they were heard to the end. Without sound the time still passes, so a parent can read aloud */
@@ -27,7 +33,7 @@ const VOICE = (() => {
   const note = (f, at = 0, len = .5, vol = .22, type = 'triangle', f2) => { const t = a.currentTime + at, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len + .05) };
   const hush = (f0, f1, len, vol) => { if (!air) { air = a.createBuffer(1, a.sampleRate * .5, a.sampleRate); const d = air.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 } const t = a.currentTime, s = a.createBufferSource(), b = a.createBiquadFilter(), g = a.createGain(); s.buffer = air; b.type = 'bandpass'; b.Q.value = .9; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .03); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(b).connect(g).connect(out); s.start(t); s.stop(t + len) };
   const P = [0, 2, 4, 7, 9], hz = n => 392 * 2 ** ((P[n % 5] + 12 * Math.floor(n / 5)) / 12), safe = f => (...x) => { try { if (a && a.state === 'running') f(...x) } catch (e) {} };
-  return { wake, load: k => a && load(k), say, stop, tick, busy: () => !!now, flap: safe(() => hush(520, 210, .16, .22)), hit: safe(() => [0, 2, 4, 5, 7].forEach((n, i) => note(hz(n), i * .06, .7, .2))), land: safe(() => [0, 2, 3, 5, 7, 10].forEach((n, i) => note(hz(n), i * .11, 1.500, .16))) };
+  return { wake, doze, loud, load: k => a && load(k), say, stop, tick, busy: () => !!now, flap: safe(() => hush(520, 210, .16, .22)), hit: safe(() => [0, 2, 4, 5, 7].forEach((n, i) => note(hz(n), i * .06, .7, .2))), land: safe(() => [0, 2, 3, 5, 7, 10].forEach((n, i) => note(hz(n), i * .11, 1.500, .16))) };
 })();
 
 /* ---------- the sky, the hills, the dove ---------- */
@@ -48,7 +54,7 @@ const glow = (x, y, r, c, a) => { const f = g.createRadialGradient(x, y, r * .2,
 const BOW = ['#EF5B5B', '#F9A13E', '#FBDD54', '#65C466', '#4BA6E8', '#9A76D6'];
 /* what the dove flies into. Each one draws itself at x, y with the radius r. near is the part that lies in front of the dove */
 const DRAW = {
-  star: (b, r, t) => { glow(b.x, b.y, r * 2.100, '255,240,160', .85 + Math.sin(t * 3) * .1); star(b.x, b.y, r, Math.sin(t * 1.600) * .12); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(b.x - r * .24, b.y - r * .34, r * .15, r * .09, -.6, 0, 7); g.fill() },
+  star: (b, r, t) => { if (CALM) t = 0; glow(b.x, b.y, r * 2.100, '255,240,160', .85 + Math.sin(t * 3) * .1); star(b.x, b.y, r, Math.sin(t * 1.600) * .12); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(b.x - r * .24, b.y - r * .34, r * .15, r * .09, -.6, 0, 7); g.fill() },
   picture: (b, r, t) => { glow(b.x, b.y, r * 1.900, '255,244,190', .9); if (ok(FACE(b.n))) g.drawImage(FACE(b.n), b.x - r, b.y - r, r * 2, r * 2) },
   ring: (b, r, t, front) => { if (!front) glow(b.x, b.y, r * 1.900, '255,250,214', .8); BOW.forEach((c, i) => { const q = r * (1.180 - i * .075); g.beginPath(); g.ellipse(b.x, b.y, q * .56, q, 0, front ? -Math.PI / 2 : Math.PI / 2, front ? Math.PI / 2 : Math.PI * 1.500); g.strokeStyle = c; g.lineWidth = r * .085; g.stroke() }) }
 };
@@ -59,14 +65,14 @@ const harbor = () => { const w = S.ark.w = Math.min(S.w * .74, S.h * .46), y = S
 const ground = () => S.h - hills[1].H + 30;
 let last = 0;
 function frame(ms) {
-  requestAnimationFrame(frame); const t = ms / 1000, dt = Math.min(.05, t - last || .016); last = t; VOICE.tick(dt); const { w, h } = S, b = S.target, A = S.ark, go = CALM ? 0 : S.pace * dt; S.far += go;
+  requestAnimationFrame(frame); const t = ms / 1000, dt = Math.min(.05, t - last || .016); last = t; if (SIDE.matches) return; VOICE.tick(dt); const { w, h } = S, b = S.target, A = S.ark, go = CALM ? 0 : S.pace * dt; S.far += go;
   /* the dove. It sinks slowly, rests on the meadow as long as it likes, and is drawn a little towards the star */
   if (S.mode === 'play' && !CALM) {
     if (S.down && (S.hold -= dt) < 0) { S.hold = .3; flap() }
     S.v = Math.min(150 * S.k, S.v + 400 * S.k * dt); S.y += S.v * dt;
     if (b && !b.hit && b.x - S.x < S.r * 3.200 && b.x > S.x - 20) S.y = near(S.y, b.y, (Math.abs(b.y - S.y) < S.r * 2 ? 1.600 : .2) + b.again, dt);
     if (S.y < S.top) { S.y = S.top; S.v = Math.max(0, S.v) } const low = ground() - 24; if (S.y > low) { S.y = low; S.v = 0; if ((S.lag -= dt) < 0) { S.lag = .7; S.beat = 0 } }
-  } else if (!S.landed && S.mode !== 'play') { const to = S.goal || { x: w * .5 - 14, y: h * .30 }; if ((S.lag -= dt) < 0) { S.lag = S.goal ? .6 : .95; S.beat = 0 } S.y = CALM ? to.y : near(S.y, to.y + (S.goal ? 0 : Math.sin(t * 1.800) * 9), 2.400, dt); S.v = S.goal ? 0 : Math.cos(t * 1.800) * 20 }
+  } else if (!S.landed && S.mode !== 'play') { const to = S.goal || { x: w * .5 - 14, y: h * .30 }; if (!CALM && (S.lag -= dt) < 0) { S.lag = S.goal ? .6 : .95; S.beat = 0 } S.y = CALM ? to.y : near(S.y, to.y + (S.goal ? 0 : Math.sin(t * 1.800) * 9), 2.400, dt); S.v = S.goal || CALM ? 0 : Math.cos(t * 1.800) * 20 }
   const at = S.mode === 'play' ? S.x : (S.goal?.x ?? w * .5 - 14); S.xx = S.xx == null || CALM ? at : near(S.xx, at, 2.400, dt); S.beat = Math.min(1, S.beat + dt / (S.mode === 'play' ? .42 : .8)); S.tilt = near(S.tilt, clamp(S.v / 900, -.26, .18), 9, dt);
 
   /* the picture, far to near */
@@ -75,7 +81,7 @@ function frame(ms) {
   hills.forEach((o, k) => { if (k && A) { const x = A.x, y = A.y; g.fillStyle = '#7CC565'; g.beginPath(); g.ellipse(x, y + h * .34, w * .95, h * .36, 0, 0, 7); g.fill(); const W = A.w, H = W * .7, rock = CALM ? 0 : Math.sin(t * 1.300) * .012; g.save(); g.translate(x, y + H * .06); g.rotate(rock); if (ok(SHIP)) g.drawImage(SHIP, -W / 2, -H, W, H); if (S.landed && ok(HOME)) { const q = W * .25, hop = CALM ? 0 : Math.max(0, Math.sin(t * 5)) * (VOICE.busy() ? 3 : 0); g.drawImage(HOME, -q * .46, -H * .845 - q * .8 - hop, q, q * .8) } g.restore() } for (let q = -((S.far * o.speed) % o.W); q < w; q += o.W) g.drawImage(o.c, q, h - o.H, o.W, o.H) });
 
   /* the star: it comes, and it waits a little at its place before it goes by */
-  if (b) { b.age += dt; if (!b.hit) { if (!CALM) b.x -= S.speed * (b.x > w * .78 ? 1.400 : .86) * dt; b.y = b.y0 + (CALM ? 0 : Math.sin(t * 1.500) * 6); if (!CALM && Math.hypot((b.x - S.x - 12) * .9, b.y - S.y) < b.r + 20) b.meet(); if (b.x < -b.r * 2) { b.again++; b.x = w + b.r * 1.600; b.r = S.r * Math.min(1.500, 1 + b.again * .18); b.y0 = mix(b.y0, clamp(S.y, S.top + b.r, ground() - b.r * .6), 1) } } DRAW[S.kind](b, b.r * Math.min(1, b.age * 4) * (b.hit ? Math.max(0, 1 - b.hit * 5) : 1), t); if (b.hit && (b.hit += dt) > .22) S.target = null }
+  if (b) { b.age += dt; if (!b.hit) { if (!CALM) b.x -= S.speed * (b.x > w * .78 ? 1.400 : .86) * dt; b.y = b.y0 + (CALM ? 0 : Math.sin(t * 1.500) * 6); if (!CALM && Math.hypot((b.x - S.x - 12) * .9, b.y - S.y) < b.r + 20) b.meet(); if (CALM && b.age > 6) flap(); if (b.x < -b.r * 2) { b.again++; b.x = w + b.r * 1.600; b.r = S.r * Math.min(1.500, 1 + b.again * .18); b.y0 = mix(b.y0, clamp(S.y, S.top + b.r, ground() - b.r * .6), 1) } } DRAW[S.kind](b, b.r * Math.min(1, b.age * 4) * (b.hit ? Math.max(0, 1 - b.hit * 5) : 1), t); if (b.hit && (b.hit += dt) > .22) S.target = null }
   /* the picture of what the voice is saying */
   const p = S.show; if (p) { p.t += dt; if (p.out) p.out += dt * 3.200; const in1 = clamp(p.t * 3.400), e = 1 + 2.200 * (in1 - 1) ** 3 + 1.200 * (in1 - 1) ** 2, R = Math.min(w * .33, h * .19), r = Math.max(0, CALM ? R : R * e) * (p.out ? Math.max(0, 1 - p.out * .5) : 1), k = clamp(p.t * 2.200), box = $('.aloud'), py = Math.max(h * .36, box ? box.offsetTop + box.offsetHeight + R + 8 : 0), x = CALM ? w * .58 : mix(p.x, w * .58, k), y = CALM ? py : mix(p.y, py, k); g.globalAlpha = p.out ? Math.max(0, 1 - p.out) : 1; g.save(); g.shadowColor = 'rgba(19,33,63,.30)'; g.shadowBlur = 18; g.shadowOffsetY = 7; if (ok(FACE(p.n)) && r > 1) g.drawImage(FACE(p.n), x - r, y - r, r * 2, r * 2); g.restore(); g.globalAlpha = 1; if (p.out >= 1) S.show = null }
 
@@ -99,7 +105,7 @@ function home() {
 
 /* ---------- a verse ---------- */
 async function play(i, kind) {
-  const my = home(), v = KIDS[i], n = v[lang].length, cue = v.cue[lang], pics = v.pic[lang], alive = () => my === run, wait = ms => new Promise(r => setTimeout(r, ms)); pics.forEach(FACE); VOICE.wake(); VOICE.load(v.id);
+  const my = home(), v = KIDS[i], n = v[lang].length, cue = v.cue[lang], pics = v.pic[lang], alive = () => my === run, wait = ms => new Promise(r => { let l = 0; const f = n => { if (l && !SIDE.matches) ms -= Math.min(50, n - l); l = n; ms > 0 ? requestAnimationFrame(f) : r() }; requestAnimationFrame(f) }); pics.forEach(FACE); VOICE.wake(); VOICE.load(v.id);
   Object.assign(S, { mode: 'play', kind, pace: S.speed * .6, y: S.h * .46, v: 0, quiet: 0 }); KEEP.at = i; keep();
   ui.innerHTML = `<div class="top"><button type="button" class="round small" data-do="home">${ICO.home}<span class="sr">${L('Salir', 'Leave')}</span></button></div><div class="aloud"><b>${L('Sin sonido. Léele tú:', 'No sound. Read it aloud:')}</b> ${v[lang].join(' ')} <i>${L(...v.r)}</i></div>`;
   /* a verse of two parts is heard twice on the way, so every verse has three or four stars */
@@ -114,12 +120,12 @@ async function play(i, kind) {
 }
 
 /* inside the site, a page that can't be fetched would leave an empty frame with no way out, so the frame is closed instead */
-const leave = () => { keep(); VOICE.stop(); if (!BACK) return; if (parent === window) return location.replace(BACK); fetch(BACK).then(r => { if (!r.ok) throw Error(r.status); parent.postMessage({ memory: 'wait' }, '*'); location.replace(BACK) }).catch(() => parent.postMessage({ memory: 'lost' }, '*')) };
+const leave = () => { keep(); VOICE.stop(); VOICE.loud('auto'); if (!BACK) return; if (parent === window) return location.replace(BACK); parent.postMessage({ memory: 'wait' }, '*'); fetch(BACK).then(r => { if (!r.ok) throw Error(r.status); location.replace(BACK) }).catch(() => parent.postMessage({ memory: 'lost' }, '*')) };
 app.addEventListener('pointerdown', e => { VOICE.wake(); if (e.target.closest('button') || S.mode !== 'play') return; e.preventDefault(); S.down = true; S.hold = .42; flap() });
 ['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, () => { S.down = false }));
 document.addEventListener('click', e => { const p = e.target.closest('[data-play]'), d = e.target.closest('[data-do]'); VOICE.wake(); if (p) return void play(KEEP.at, p.dataset.play); if (!d) return; const a = d.dataset.do; if (a === 'quit') leave(); if (a === 'home') home(); if (a === 'lang') { lang = L('en', 'es'); keep(); home() } });
 addEventListener('keydown', e => { if (/^( |ArrowUp|Enter)$/.test(e.key) && S.mode === 'play' && !document.activeElement.closest?.('button')) { e.preventDefault(); if (!e.repeat) flap() } if (e.key === 'Escape') S.mode === 'home' ? leave() : home() });
-addEventListener('contextmenu', e => e.preventDefault()); addEventListener('resize', size); document.addEventListener('visibilitychange', () => { S.down = false; if (!document.hidden) VOICE.wake(); else keep() });
+addEventListener('contextmenu', e => e.preventDefault()); addEventListener('resize', size); const turned = () => { S.down = false; if (!away()) return VOICE.wake(); keep(); VOICE.doze() }; document.addEventListener('visibilitychange', turned); SIDE.addEventListener('change', turned); addEventListener('pagehide', () => VOICE.loud('auto'));
 home(); size(); requestAnimationFrame(frame); window.__kids = { S, VOICE, play, home, KIDS, get lang() { return lang } };
 /* on the site this page stands in the frame that memory.js opened, and 'ready' tells it how far the clock of the phone reaches */
 if (parent !== window && BACK) parent.postMessage({ memory: 'ready' }, '*');
