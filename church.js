@@ -71,29 +71,17 @@ const CHURCH = {
   /* the store: one line for each product, in the order they come by. Take a line out and the product is gone. id: which 3D product it is, so leave that as it is.
      link: the page where that product is sold. Without one, and without shop above, its button writes an email to the church. These twelve are examples until the church decides what to sell */
   goods: [
-    { id: 'tee', title: { es: 'Camiseta', en: 'T-shirt' }, link: '',
-      about: { es: 'Algodón suave, con el nombre de la iglesia al frente.', en: 'Soft cotton, with the church’s name on the front.' } },
-    { id: 'crew', title: { es: 'Sudadera', en: 'Sweatshirt' }, link: '',
-      about: { es: 'Gruesa y abrigadora, con un logo pequeño bordado en el pecho.', en: 'Thick and warm, with a small logo stitched on the chest.' } },
-    { id: 'cap', title: { es: 'Gorra', en: 'Cap' }, link: '',
-      about: { es: 'Visera curva y logo bordado. Se ajusta por detrás.', en: 'Curved brim and a stitched logo. Adjusts at the back.' } },
-    { id: 'beanie', title: { es: 'Gorro tejido', en: 'Beanie' }, link: '',
-      about: { es: 'Tejido, con una etiqueta de la iglesia. Para los días fríos.', en: 'Knitted, with a church label. For cold days.' } },
-    { id: 'tumbler', title: { es: 'Termo', en: 'Tumbler' }, link: '',
-      about: { es: 'Acero, con el logo de la iglesia. Para café, té o agua.', en: 'Steel, with the church’s logo. For coffee, tea or water.' } },
-    { id: 'mug', title: { es: 'Taza', en: 'Mug' }, link: '',
-      about: { es: 'Cerámica, con el logo de la iglesia a todo color.', en: 'Ceramic, with the church’s logo in full color.' } },
-    { id: 'coffee', title: { es: 'Café', en: 'Coffee' }, link: '',
-      about: { es: 'Mezcla de la iglesia, para la casa o para regalar.', en: 'A church blend, for home or as a gift.' } },
-    { id: 'tote', title: { es: 'Bolsa de tela', en: 'Tote bag' }, link: '',
-      about: { es: 'Lona gruesa. Caben la Biblia, el cuaderno y las compras.', en: 'Heavy canvas. Room for your Bible, a notebook and groceries.' } },
-    { id: 'journal', title: { es: 'Cuaderno', en: 'Journal' }, link: '',
-      about: { es: 'Para tus notas de la prédica, con bolígrafo.', en: 'For your sermon notes, with a pen.' } },
-    { id: 'stickers', title: { es: 'Calcomanías', en: 'Stickers' }, link: '',
-      about: { es: 'Cuatro diseños para tu termo, tu laptop o tu carro.', en: 'Four designs for your tumbler, your laptop or your car.' } },
-    { id: 'keychain', title: { es: 'Llavero', en: 'Keychain' }, link: '',
-      about: { es: 'Metal dorado y esmalte azul, con el logo.', en: 'Gold-colored metal and blue enamel, with the logo.' } },
-    { id: 'ornament', title: { es: 'Adorno de Navidad', en: 'Christmas ornament' }, link: '',
-      about: { es: 'Una esfera para el árbol, con el logo en dorado.', en: 'A ball for the tree, with the logo in gold.' } }
+    { id: 'tee', title: { es: 'Camiseta', en: 'T-shirt' }, link: '', about: { es: 'Algodón suave, con el nombre de la iglesia al frente.', en: 'Soft cotton, with the church’s name on the front.' } },
+    { id: 'crew', title: { es: 'Sudadera', en: 'Sweatshirt' }, link: '', about: { es: 'Gruesa y abrigadora, con un logo pequeño bordado en el pecho.', en: 'Thick and warm, with a small logo stitched on the chest.' } },
+    { id: 'cap', title: { es: 'Gorra', en: 'Cap' }, link: '', about: { es: 'Visera curva y logo bordado. Se ajusta por detrás.', en: 'Curved brim and a stitched logo. Adjusts at the back.' } },
+    { id: 'beanie', title: { es: 'Gorro tejido', en: 'Beanie' }, link: '', about: { es: 'Tejido, con una etiqueta de la iglesia. Para los días fríos.', en: 'Knitted, with a church label. For cold days.' } },
+    { id: 'tumbler', title: { es: 'Termo', en: 'Tumbler' }, link: '', about: { es: 'Acero, con el logo de la iglesia. Para café, té o agua.', en: 'Steel, with the church’s logo. For coffee, tea or water.' } },
+    { id: 'mug', title: { es: 'Taza', en: 'Mug' }, link: '', about: { es: 'Cerámica, con el logo de la iglesia a todo color.', en: 'Ceramic, with the church’s logo in full color.' } },
+    { id: 'coffee', title: { es: 'Café', en: 'Coffee' }, link: '', about: { es: 'Mezcla de la iglesia, para la casa o para regalar.', en: 'A church blend, for home or as a gift.' } },
+    { id: 'tote', title: { es: 'Bolsa de tela', en: 'Tote bag' }, link: '', about: { es: 'Lona gruesa. Caben la Biblia, el cuaderno y las compras.', en: 'Heavy canvas. Room for your Bible, a notebook and groceries.' } },
+    { id: 'journal', title: { es: 'Cuaderno', en: 'Journal' }, link: '', about: { es: 'Para tus notas de la prédica, con bolígrafo.', en: 'For your sermon notes, with a pen.' } },
+    { id: 'stickers', title: { es: 'Calcomanías', en: 'Stickers' }, link: '', about: { es: 'Cuatro diseños para tu termo, tu laptop o tu carro.', en: 'Four designs for your tumbler, your laptop or your car.' } },
+    { id: 'keychain', title: { es: 'Llavero', en: 'Keychain' }, link: '', about: { es: 'Metal dorado y esmalte azul, con el logo.', en: 'Gold-colored metal and blue enamel, with the logo.' } },
+    { id: 'ornament', title: { es: 'Adorno de Navidad', en: 'Christmas ornament' }, link: '', about: { es: 'Una esfera para el árbol, con el logo en dorado.', en: 'A ball for the tree, with the logo in gold.' } }
   ]
 };
