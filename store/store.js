@@ -6,8 +6,8 @@ window.STORE = (() => {
   const T = window.THREE, { lin, mix, cl, sm } = THINGS, GOODS = THINGS.list, N = GOODS.length, LOOP = N > 6, SOON = !!CHURCH.shopSoon && !CHURCH.shop && !GOODS.some(g => g.link), calm = PAGE.calm, root = document.documentElement, full = MENU.full;
   const $ = s => full.querySelector(s), es = () => root.lang === 'es', say = (a, b) => es() ? a : b, P2 = (a, b) => pair([a, b]), name = g => say(g.title.es, g.title.en || g.title.es), out = x => 1 - (1 - cl(x)) ** 3, both = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - (2 - 2 * x) ** 3 / 2 }, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   /* S: the room with its stage (null = not built, or no 3D). held: the product in your hand. listed: the list is open. flat: no 3D, so the list is all there is */
-  let S = null, gl = null, env = null, raf = 0, last = 0, idle = 0, slow = 0, ratio = 1, held = -1, color = 0, opened = 0, listed = false, flat = false, visit = 0, from = null, place = 0, lost = 0, used = false;
-  const live = n => n === visit && full.classList.contains('store') && full.classList.contains('on'), wake = () => { idle = 0 };
+  let S = null, gl = null, env = null, raf = 0, last = 0, idle = 0, slow = 0, ratio = 1, held = -1, color = 0, opened = 0, listed = false, flat = false, visit = 0, place = 0, lost = 0, used = false;
+  const turned = () => { opened = performance.now() - tapped < 1500 ? tapped : performance.now() }, live = n => n === visit && full.classList.contains('store') && full.classList.contains('on'), wake = () => { idle = 0 };
 
   /* ---------- what is on the page ---------- */
   const ring = (k, icon, a, b, more = '') => `<button type="button" class="ring" data-st="${k}" aria-label="${say(a, b)}"${more}>${ICON[icon]}</button>`;
@@ -17,7 +17,7 @@ window.STORE = (() => {
     ${head()}<div class="sub">${SOON ? `<span class="pro">${pair('comingsoon')}</span>` : ''}<button type="button" class="every" data-st="list"></button></div>
     <p class="wt" role="status"><span>${P2('Abriendo la tienda…', 'Opening the store…')}</span><u><i></i></u></p><div class="dusk3" data-st="shut"></div><div class="sheet3" role="group" inert></div>`;
 
-  function open(el) { clearTimeout(later); end(); visit++; flat = listed = used = false; held = -1; lost = 0; opened = tapped || performance.now(); const w = navigator.serviceWorker; if (w && !w.controller) past = true; MENU.openFull('store', el, view(), say(...WORDS.shop)); $('.stg').addEventListener('wheel', WHEEL, { passive: false }); label(); raise(visit) }
+  function open(el) { clearTimeout(later); end(); visit++; flat = listed = used = false; held = -1; lost = 0; turned(); const w = navigator.serviceWorker; if (w && !w.controller) past = true; MENU.openFull('store', el, view(), say(...WORDS.shop)); $('.stg').addEventListener('wheel', WHEEL, { passive: false }); label(); raise(visit) }
   async function raise(n) {
     const bar = $('.wt i'), tell = p => { if (live(n) && bar) bar.style.transform = `scaleX(${p.toFixed(3)})` }; full.classList.add('opening'); $('.wds').inert = true;
     try { if (!T || PAGE.flat) throw Error('no 3D here'); await THINGS.load(tell).catch(e => { e.late = true; throw e }); if (!live(n)) return; if (!boot()) throw Error('no 3D here'); begin(place); full.classList.remove('opening'); if (held < 0) $('.wds').inert = false; keep(); THINGS.rest().then(() => { if (live(n) && S) { S.stages.forEach(({ o }) => { if (o.userData.inner.children.some(x => !x.visible)) THINGS.paint(o, o.userData.color) }); wake() } }) }
@@ -28,7 +28,7 @@ window.STORE = (() => {
   /* no 3D: the list stays, with a product that is open from it, and it says why when there is a reason somebody can do something about */
   function still(why, late) {
     console.info('Store without 3D:', why); end(); flat = true; full.classList.remove('opening'); full.classList.add('no3d'); const p = $('.why'), off = navigator.onLine === false;
-    if (off || late) { p.innerHTML = off ? P2('Sin conexión. Los productos en 3D se guardan en tu teléfono la primera vez que los abres con señal.', 'You are offline. The 3D products are saved on your phone the first time you open them with signal.') : P2('Los productos en 3D no llegaron. Revisa la conexión y abre la tienda otra vez.', 'The 3D products did not arrive. Check the connection and open the store again.'); p.hidden = false } list(true);
+    if (off || late) { p.innerHTML = off && !late ? P2('Sin conexión. Las fotos que falten se ven cuando abras la tienda con señal.', 'You are offline. Any missing pictures will show when you open the store with signal.') : off ? P2('Sin conexión. Los productos en 3D se guardan en tu teléfono la primera vez que los abres con señal.', 'You are offline. The 3D products are saved on your phone the first time you open them with signal.') : P2('Los productos en 3D no llegaron. Revisa la conexión y abre la tienda otra vez.', 'The 3D products did not arrive. Check the connection and open the store again.'); p.hidden = false } list(true);
   }
 
   /* ---------- the 3D starts, and the memory goes back to the phone when the store closes ---------- */
@@ -98,12 +98,12 @@ window.STORE = (() => {
 
   /* ---------- the product in your hand: it leaves its stage and comes to you. Drag to turn it ---------- */
   function take(i) {
-    if (held >= 0) return; held = i; color = 0; from = document.activeElement; if (S) { const q = S.at + off1(i); if (calm || Math.abs(q - S.at) > 1.5) { S.at = q; S.vel = 0 } S.goal = q; drop(); const o = S.stages[i].o; color = o.userData.color; S.hero = THINGS.make(GOODS[i].id, color); S.hs.add(S.hero); o.visible = false; S.turn = { x: 0, y: 0, vx: 0 }; S.hi = i; use() }
+    if (held >= 0) return; held = i; color = 0; turned(); if (S) { const q = S.at + off1(i); if (calm || Math.abs(q - S.at) > 1.5) { S.at = q; S.vel = 0 } S.goal = q; drop(); const o = S.stages[i].o; color = o.userData.color; S.hero = THINGS.make(GOODS[i].id, color); S.hs.add(S.hero); o.visible = false; S.turn = { x: 0, y: 0, vx: 0 }; S.hi = i; use() }
     sheet(); full.classList.add('held'); hush(true); setTimeout(() => { const h = $('.sheet3 h3'); if (h && held === i) { h.focus({ preventScroll: true }); full.scrollTop = 0 } /* iPhones before iOS 15 scroll to it all the same */ }, 60);
   }
   /* the copy in the hand goes, the one on the stage shows again */
   const drop = () => { if (!S || !S.hero) return; S.hs.remove(S.hero); S.hero.userData.inner.children.forEach(x => scrap(x.material)); S.hero = null; S.stages[S.hi].o.visible = true };
-  function shut(now) { if (held < 0) return; held = -1; wake(); full.classList.remove('held'); hush(false); if (now && S) { S.open = 0; drop() } const b = from && from.isConnected && from.offsetWidth && full.contains(from) ? from : $(listed ? '.gr button' : '.nmb'); if (b && !now) b.focus({ preventScroll: true }) }
+  function shut(now) { if (held < 0) return; const i = held; held = -1; wake(); full.classList.remove('held'); hush(false); if (now && S) { S.open = 0; drop() } if (!now) { turned(); const b = $(listed ? `.gr [data-i="${i}"]` : '.nmb'); if (b) b.focus({ preventScroll: true }) } }
   /* while you hold something, the page behind it can't be reached */
   const hush = on => { ['.bar0', '.sub', '.wds', '.lst'].forEach(s => { $(s).inert = on }); $('.sheet3').inert = !on };
   const P0 = T && V(), P1 = T && V(), K0 = T && V(), K1 = T && V(1, 1, 1), Q0 = T && new T.Quaternion(), Q1 = T && new T.Quaternion(), E = T && new T.Euler();
@@ -115,19 +115,22 @@ window.STORE = (() => {
     const f = (x, y, z) => V(x, y, z).applyQuaternion(S.cam.quaternion).add(h.position), m = S.shade.material.uniforms; S.hk.position.copy(f(-3, 4.5, 5)); S.hk.target.position.copy(h.position); S.hb.position.copy(f(4, 2, -3)); S.hb.target.position.copy(h.position); m.a.value = sm(0, .8, e); m.m.value.set(cx / S.W, 1 - cy / S.H); m.k.value = S.W / S.H;
   }
 
-  /* ---------- the finger. For a moment after the store opens it is not heard: it can be the second half of a double tap on the menu ---------- */
-  let tapped = 0; addEventListener('click', e => { tapped = e.timeStamp }, true);      // when that tap was, also if the phone was busy in between
+  /* ---------- the finger ---------- */
+  /* the second half of a double tap must not press what the first half has just brought: the store itself, a product, the page behind it, the list. So for half a second after such a change a tap does nothing.
+     It counts from the tap, not from now: the phone can have been busy in between */
+  let tapped = 0; ['click', 'pointerup'].forEach(k => addEventListener(k, e => { tapped = e.timeStamp }, true)); const again = t => t - opened < 500;
+  ['click', 'mousedown'].forEach(k => full.addEventListener(k, e => { if (e.detail && full.classList.contains('store') && again(e.timeStamp)) { e.preventDefault(); e.stopPropagation() } }, true));      // mousedown would take the focus away
   const ray = T && new T.Raycaster(), box = T && new T.Box3(), pt = T && V(); let moved = -1e4;
   const hits = (x, y, o, more) => { const r = full.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((x - r.left) / S.W * 2 - 1, 1 - (y - r.top) / S.H * 2), S.cam); box.makeEmpty(); o.updateWorldMatrix(true, true); o.userData.inner.children.forEach(m => box.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld))); return ray.ray.intersectBox(box.expandByScalar(more), pt) ? pt.distanceTo(ray.ray.origin) : 0 };
   const pick = (x, y) => { let best = -1, far = 1e9; S.stages.forEach(({ q, o }, i) => { const d = q.visible && o.visible && hits(x, y, o, .04); if (d && d < far) { far = d; best = i } }); return best };
-  const DOWN = e => { const g = e.target.closest('.stg'); if (!S || !g || e.button > 0 || S.drag || e.timeStamp - opened < 400) return; wake(); S.drag = { g, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, at: S.at, t: performance.now(), t0: e.timeStamp, v: 0, held: held >= 0, on: e.target.closest('button') } };
+  const DOWN = e => { const g = e.target.closest('.stg'); if (!S || !g || e.button > 0 || S.drag) return; wake(); S.drag = { g, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, at: S.at, t: performance.now(), t0: e.timeStamp, v: 0, held: held >= 0, on: e.target.closest('button') } };
   const MOVE = e => {
     const d = S && S.drag; if (!d || d.id !== e.pointerId) return; const dx = e.clientX - d.x, now = performance.now(), dt = Math.max(.004, (now - d.t) / 1000); wake();
     if (!d.axis) { const ax = Math.abs(e.clientX - d.x0), ay = Math.abs(e.clientY - d.y0); if (Math.max(ax, ay) < 8) return; d.axis = d.held || ax >= ay ? 'x' : 'y'; d.g.setPointerCapture(e.pointerId); if (d.axis === 'x') use() }
     if (d.held) { const q = S.turn; q.on = true; q.y += dx * .011; q.x = cl(q.x + (e.clientY - d.y) * .006, -.9, .9); q.vx = mix(q.vx, dx * .011 / dt, .4) } else if (d.axis === 'x') { const px = Math.min(S.W, 620) * .62, n = S.at - dx / px; S.at = !LOOP && (n < 0 || n > N - 1) ? S.at - dx / px * .3 : n; d.v = mix(d.v, -dx / px / dt, .45) } d.x = e.clientX; d.y = e.clientY; d.t = now;
   };
   const UP = e => {
-    const d = S && S.drag; if (!d || d.id !== e.pointerId) return; S.drag = null; wake(); const still = performance.now() - d.t > 90, tap = !d.axis && e.type === 'pointerup' && e.timeStamp - d.t0 < 800; if (d.axis) moved = performance.now();
+    const d = S && S.drag; if (!d || d.id !== e.pointerId) return; S.drag = null; wake(); const still = performance.now() - d.t > 90, tap = !d.axis && e.type === 'pointerup' && e.timeStamp - d.t0 < 800 && !again(d.t0); if (d.axis) moved = performance.now();
     if (d.held) { S.turn.on = false; if (still) S.turn.vx = 0; if (tap && S.hero && S.open > .9 && !hits(e.clientX, e.clientY, S.hero, .12)) shut(); return }      // a tap beside the product puts it back
     if (!d.axis) { if (!tap || d.on) return; const i = pick(e.clientX, e.clientY); if (i >= 0) take(i); return } if (d.axis === 'y') return;
     if (still) d.v = 0; S.vel = cl(d.v, -14, 14); let g = Math.round(S.at + S.vel * .16); const a = Math.round(d.at); if (g === a && Math.abs(e.clientX - d.x0) > 34) g = a + (e.clientX < d.x0 ? 1 : -1); S.goal = LOOP ? g : cl(g, 0, N - 1);
@@ -138,7 +141,7 @@ window.STORE = (() => {
   /* ---------- the words: the product in the middle, the list, and the sheet of the product in your hand ---------- */
   function words(force) { const i = at(); if (S.shown === i && !force) return; S.shown = i; const b = $('.nmb'); b.innerHTML = `<b>${pair(GOODS[i].title)}</b><small>${i + 1} / ${N}</small>`; $('.wds>.sr').textContent = name(GOODS[i]); if (!LOOP) { $('[data-st=prev]').disabled = !i; $('[data-st=next]').disabled = i === N - 1 } }
   const label = () => { const b = $('.every'); b.innerHTML = `${ICON[listed ? 'shop' : 'all']}<b>${listed ? P2('De uno en uno', 'One at a time') : P2('Ver todo', 'See all')}</b>`; b.hidden = flat };
-  function list(on) { listed = on; $('.lst').hidden = !on; full.classList.toggle('listed', on); $('.stg').inert = on; label(); wake(); if (!on) last = 0 }
+  function list(on) { if (on !== listed) turned(); listed = on; $('.lst').hidden = !on; full.classList.toggle('listed', on); $('.stg').inert = on; label(); wake(); if (!on) last = 0 }
   function sheet() {
     const i = held, g = GOODS[i], c = g.colors, link = g.link || CHURCH.shop, s = $('.sheet3');
     s.innerHTML = `${S ? '' : `<img src="store/pics/${g.id}.webp" alt="" width="340" height="340">`}<div class="hd"><div>${link ? '' : `<span class="pro">${pair('comingsoon')}</span>`}<h3 tabindex="-1">${pair(g.title)}</h3></div>${ring('shut', 'close', 'Cerrar', 'Close')}</div><p>${pair(g.about)}</p>${S && c.length > 1 ? `<div class="sw" role="group" aria-label="${say('Colores', 'Colors')}">${c.map((q, k) => `<button type="button" data-st="color" data-k="${k}" aria-pressed="${k === color}"><i style="background:${q[3] || q[1]}"></i><span class="sr">${pair(q[0])}</span></button>`).join('')}<b class="cn">${pair(c[color][0])}</b></div>` : ''}${link ? `<a class="gold" href="${link}" rel="noopener">${ICON.out}<b>${g.link ? P2('Comprar', 'Buy') : P2('Abrir la tienda', 'Open the store')}</b></a>` : `${CHURCH.info ? `<a class="gold" href="${mail(g)}">${ICON.contact}<b>${P2('Me gusta', 'I like this one')}</b></a>` : ''}<small>${P2(`Es un ejemplo: todavía no está a la venta y puede cambiar.${CHURCH.info ? ' El botón abre un correo para la iglesia.' : ''}`, `This is an example: it’s not for sale yet and may change.${CHURCH.info ? ' The button opens an email to the church.' : ''}`)}</small>`}`; s.setAttribute('aria-label', name(g));

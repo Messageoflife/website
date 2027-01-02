@@ -28,6 +28,12 @@ In `church.js`, find `week`. Put the title of the sermon in both languages, and 
 
 The Bible is Reina-Valera 1909 and the King James Version, both free for everyone to use. Its text is in the folder `b`. Phones keep that text in a copy of its own, so a new version number does not make them download it again. If a verse is ever corrected, change the name of that copy too: in `bible.js`, `bible-1` becomes `bible-2`. The 366 verses of the day, one for each day of the year, are in `daily.json`.
 
+## If the church moves
+
+Change `street`, `city`, `state` and `zip` in `church.js`, and also `spot`. A tap on the address flies over the streets of Murfreesboro to that spot before the map opens: Apple Maps on an iPhone or iPad, Google Maps everywhere else. In `spot`, write the street once more after `street`, and after `at` the place of the building. To find it, hold your finger on the building in Google Maps: the two numbers that come up, such as 35.8742 and -86.4915, go there. While the two streets are not the same, the address opens Google Maps at once, without the flight. So a forgotten `spot` never shows a wrong place.
+
+`map.json` holds the streets of Murfreesboro only. If the church leaves the town, write `spot: null`. The streets come from the US Geological Survey and are free for everyone to use.
+
 ## Change 'Your first visit' and 'Who we are'
 
 Both pages are filled from `church.js`. `first` holds the questions and answers, such as how long a service lasts, children or parking. A question without an answer does not show. `leader` is the pastor: name, photo and a few lines. `believe` is what the church believes, one line each: change those only with the pastor's OK. `prayerTeam` is the short line under "Ask for prayer". Empty it if nobody reads that mailbox. Raise `version` afterwards, as above.
