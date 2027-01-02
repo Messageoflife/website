@@ -98,7 +98,7 @@ window.STORE = window.STORE || (() => {
 
   /* ---------- the product in your hand: it leaves its stage and comes to you. Drag to turn it ---------- */
   function take(i, finger) {
-    const back = () => { if (held === i) BACK.step('store', 'held', () => shut()) }; if (held >= 0) return; held = i; finger ? setTimeout(back, 0) : back(); /* finger: it is just being lifted. Only a moment later Safari surely counts it as a tap, and a step needs one */ color = 0; turned(); if (S) { const q = S.at + off1(i); if (calm || Math.abs(q - S.at) > 1.5) { S.at = q; S.vel = 0 } S.goal = q; drop(); const o = S.stages[i].o; color = o.userData.color; S.hero = THINGS.make(GOODS[i].id, color); S.hs.add(S.hero); o.visible = false; S.turn = { x: 0, y: 0, vx: 0 }; S.hi = i; use() }
+    const back = () => { if (held === i) BACK.step('store', 'held', () => shut()) }; if (held >= 0 || !full.classList.contains('on')) return; /* the store is just closing */ held = i; finger ? setTimeout(back, 0) : back(); /* finger: it is just being lifted. Only a moment later Safari surely counts it as a tap, and a step needs one */ color = 0; turned(); if (S) { const q = S.at + off1(i); if (calm || Math.abs(q - S.at) > 1.5) { S.at = q; S.vel = 0 } S.goal = q; drop(); const o = S.stages[i].o; color = o.userData.color; S.hero = THINGS.make(GOODS[i].id, color); S.hs.add(S.hero); o.visible = false; S.turn = { x: 0, y: 0, vx: 0 }; S.hi = i; use() }
     sheet(); full.classList.add('held'); hush(true); setTimeout(() => { const h = $('.sheet3 h3'); if (h && held === i) { h.focus({ preventScroll: true }); full.scrollTop = 0 } /* iPhones before iOS 15 scroll to it all the same */ }, 60);
   }
   /* the copy in the hand goes, the one on the stage shows again */
@@ -165,7 +165,7 @@ window.STORE = window.STORE || (() => {
     one: b => { const i = +b.dataset.i; if (flat || !S) return take(i); list(false); S.at = S.goal = S.at + off1(i); S.vel = 0; take(i) },
     lang: () => { MENU.speak(es() ? 'en' : 'es'); const h = listed, sc = $('.lst .sc').scrollTop, n = held; full.setAttribute('aria-label', say(...WORDS.shop)); full.querySelectorAll('.wds .ring').forEach((b, i) => b.setAttribute('aria-label', i ? say('Producto siguiente', 'Next product') : say('Producto anterior', 'Previous product'))); if (n >= 0) sheet(); if (h) $('.lst .sc').scrollTop = sc; if (S) { words(true); fit(); wake() } }
   };
-  full.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b && full.classList.contains('store')) DO[b.dataset.st](b) });
+  full.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b && full.classList.contains('store') && full.classList.contains('on')) DO[b.dataset.st](b) });
   /* a picture that can't come, because there is no signal, leaves its place to the name */
   full.addEventListener('error', e => { if (e.target.tagName === 'IMG' && full.classList.contains('store')) e.target.remove() }, true);
   /* Escape goes one step back, before menu.js hears it and closes the page */

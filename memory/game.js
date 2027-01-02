@@ -274,8 +274,8 @@ const bare = () => { $('.sheet')?.remove(); root.inert = false; since = 0 };
 const begin = (q, l) => { if (l === 'es' || l === 'en') lang = l; const v = q === 'today' ? today() : whole(q) ? named(q) : null; if (v) { if (q !== 'today' && !q.day) adopt(v); return open(stepOf(v), v) } home([find(KEEP.last)].find(x => x && known(x) < 100) || after(null), true) };
 const speaks = () => { try { const s = localStorage.getItem('lang'); if (s === 'es' || s === 'en') return s } catch (e) {} return /^es/i.test(navigator.language || '') ? 'es' : 'en' };
 addEventListener('message', e => { if (e.source === parent && parent !== window && e.origin === location.origin && e.data?.memory === 'back') return path.length < 2 ? leave() : path[path.length - 2] === 'list' ? relist(e.data.still) : shut(e.data.still);      // still: Safari has slid the page already
-  /* the children's game did not come, or Back was faster. This page is still here, and says again how deep it is */
-  if (e.source === parent && parent !== window && e.origin === location.origin && e.data?.memory === 'stay') { told = -1; deep(); if (e.data.lost) nokids(); return }
+  /* the children's game did not come, or Back was faster. This page is still here, and says again how deep it is. After Back the list counts as the first screen, as when the children's game had come: nothing may get a new step in answer to Back */
+  if (e.source === parent && parent !== window && e.origin === location.origin && e.data?.memory === 'stay') { if (!e.data.lost) path = path.slice(-1); told = -1; deep(); if (e.data.lost) nokids(); return }
   if (e.source === parent && parent !== window && e.origin === location.origin && e.data?.memory === 'open') { try { bare(); path = []; begin(e.data.verse, e.data.lang || speaks()) } catch (x) { console.error(x); parent.postMessage({ memory: 'lost' }, '*') } } });
 /* opened by its own address, closed, and back again: the browser shows the page as it was left, so it starts anew */
 addEventListener('pageshow', e => { if (e.persisted && parent === window) location.reload() });
