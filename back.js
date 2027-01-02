@@ -23,8 +23,9 @@ const BACK = (() => {
     for (; n > 0 && steps.length; n--) try { steps.pop().undo(slid) } catch (e) { console.error(e) }
     if (slid) requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('snap'))); soon();
   });
-  /* back from another page or another app. Also the start: after a reload nothing is open any more, and the entries of before are taken back */
-  addEventListener('pageshow', e => { if (e.persisted) { clearTimeout(going); going = 0 } soon() }); document.addEventListener('visibilitychange', soon);
+  /* back from another page or another app. Also the start: after a reload nothing is open any more, and the entries of before are taken back. Both may come, in either order, but only the first one may ask:
+     that's why what was still under way is forgotten when the page goes away, not when it comes back */
+  addEventListener('pageshow', soon); document.addEventListener('visibilitychange', soon); addEventListener('pagehide', () => { clearTimeout(going); going = 0 });
 
   return {
     step(kind, name, undo) { const i = steps.findIndex(s => s.kind === kind && s.name === name); steps = i < 0 ? [...steps, { kind, name, undo }] : steps.filter((s, k) => k <= i || s.kind !== kind); soon() },
