@@ -97,8 +97,8 @@ window.STORE = window.STORE || (() => {
   const use = () => { wake(); if (!used) { used = true; full.classList.add('used') } };
 
   /* ---------- the product in your hand: it leaves its stage and comes to you. Drag to turn it ---------- */
-  function take(i) {
-    if (held >= 0) return; held = i; BACK.step('store', 'held', () => shut()); color = 0; turned(); if (S) { const q = S.at + off1(i); if (calm || Math.abs(q - S.at) > 1.5) { S.at = q; S.vel = 0 } S.goal = q; drop(); const o = S.stages[i].o; color = o.userData.color; S.hero = THINGS.make(GOODS[i].id, color); S.hs.add(S.hero); o.visible = false; S.turn = { x: 0, y: 0, vx: 0 }; S.hi = i; use() }
+  function take(i, finger) {
+    const back = () => { if (held === i) BACK.step('store', 'held', () => shut()) }; if (held >= 0) return; held = i; finger ? setTimeout(back, 0) : back();      // finger: it is just being lifted. Only a moment later Safari surely counts it as a tap, and a step needs one color = 0; turned(); if (S) { const q = S.at + off1(i); if (calm || Math.abs(q - S.at) > 1.5) { S.at = q; S.vel = 0 } S.goal = q; drop(); const o = S.stages[i].o; color = o.userData.color; S.hero = THINGS.make(GOODS[i].id, color); S.hs.add(S.hero); o.visible = false; S.turn = { x: 0, y: 0, vx: 0 }; S.hi = i; use() }
     sheet(); full.classList.add('held'); hush(true); setTimeout(() => { const h = $('.sheet3 h3'); if (h && held === i) { h.focus({ preventScroll: true }); full.scrollTop = 0 } /* iPhones before iOS 15 scroll to it all the same */ }, 60);
   }
   /* the copy in the hand goes, the one on the stage shows again */
@@ -133,7 +133,7 @@ window.STORE = window.STORE || (() => {
   const UP = e => {
     const d = S && S.drag; if (!d || d.id !== e.pointerId) return; S.drag = null; wake(); const still = performance.now() - d.t > 90, tap = !d.axis && e.type === 'pointerup' && e.timeStamp - d.t0 < 800 && !again(d.t0); if (d.axis) moved = performance.now();
     if (d.held) { S.turn.on = false; if (still) S.turn.vx = 0; if (tap && S.hero && S.open > .9 && !hits(e.clientX, e.clientY, S.hero, .12)) shut(); return }      // a tap beside the product puts it back
-    if (!d.axis) { if (!tap || d.on) return; const i = pick(e.clientX, e.clientY); if (i >= 0) take(i); return } if (d.axis === 'y') return;
+    if (!d.axis) { if (!tap || d.on) return; const i = pick(e.clientX, e.clientY); if (i >= 0) take(i, true); return } if (d.axis === 'y') return;
     if (still) d.v = 0; S.vel = cl(d.v, -14, 14); let g = Math.round(S.at + S.vel * .16); const a = Math.round(d.at); if (g === a && Math.abs(e.clientX - d.x0) > 34) g = a + (e.clientX < d.x0 ? 1 : -1); S.goal = LOOP ? g : cl(g, 0, N - 1);
   };
   /* a trackpad goes on sending for a second after the swipe: what comes right after the last one and isn't clearly stronger belongs to it (the same rule as in page.js) */
