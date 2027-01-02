@@ -1,13 +1,13 @@
 /* Number 2 and its flights: one swipe, one flight to the next stop. On top of that: one quick flight home.
    menu.js talks to it through PAGE (base.js) and hears 'rest' (a flight is over, the buttons may come) and 'move' (the next one starts, the buttons go). */
 if (!PAGE.flat) {
-  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, body = document.body, panels = $$('.stop'), LAST = panels.length - 1, SKY = panels.findIndex(p => p.dataset.stop === 'day'), END = INTRO.T, calm = PAGE.calm;
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, body = document.body, panels = $$('.stop'), LAST = panels.length - 1, SKY = panels.findIndex(p => p.dataset.stop === 'day'), TOWN = panels.findIndex(p => p.dataset.stop === 'visit'), END = INTRO.T, calm = PAGE.calm;
   const FILES = { land: 'img/land.png', puffs: 'img/puffs.webp' }, M = MOCKS[2], STEPS = SKY < 0 ? M.steps : [...M.steps.slice(0, SKY - 1), 3.4, 3.2, ...M.steps.slice(SKY)], BAR = 92, c = $('#c');
-  let step = !calm, w, film = null, trip = null, old = null, over, sky, snap, s = 0, t = END, rate = 1, last = 0, hold = null, ratio = Math.min(devicePixelRatio || 1, 2), slow = 0, n40 = 0, sum = 0, size = '', rest = 0, at = 0, fl = null, jp = null, fx = 11, pause = false, quiet = null;
+  let step = !calm, w, film = null, trip = null, old = null, over, sky, snap, s = 0, t = END, rate = 1, last = 0, hold = null, ratio = Math.min(devicePixelRatio || 1, 2), slow = 0, n40 = 0, sum = 0, size = '', rest = 0, at = 0, fl = null, jp = null, fx = 11, pause = false, quiet = null, dv = null, extra = null;
   try { history.scrollRestoration = 'manual' } catch (e) {} root.classList.toggle('step', step);
 
   const H = () => c.clientHeight, W = () => c.clientWidth;
-  const say = on => { if (quiet === on) return; quiet = on; body.classList.toggle('rest', on); PAGE.heard.forEach(f => f(on ? 'rest' : 'move', at)) };
+  const say = on => { if (on && dv || quiet === on) return; quiet = on; body.classList.toggle('rest', on); PAGE.heard.forEach(f => f(on ? 'rest' : 'move', at)) };
   function fit() {
     const wide = W() >= 860 || W() > H() * 1.25, q = $('.hero .in'), cb = q.offsetTop + q.offsetHeight, R = wide ? Math.min(W() * .37, H() * .66) : Math.min(W() * .80, 430, Math.max(W() * .5, ($('.note').offsetTop - cb - 30) / .315)), x = R * .315;      // the message of the day leaves the cross in sight
     w.place(W(), H(), { R, cx: wide ? W() * .745 : W() / 2, top: wide ? Math.max(H() * .46, x + (H() < 500 ? 72 : 110)) : Math.min(cb + 18 + x, H() - BAR - 70) }, BAR); w.r.setPixelRatio(ratio); size = W() + 'x' + H();
@@ -18,13 +18,13 @@ if (!PAGE.flat) {
   const finish = () => { if (fl) s = fl.b; jp = null; landed() };
   function build(intro) {
     finish(); [film, trip, old].forEach(o => o && w.drop(o)); film = old = jp = null; if (!intro) t = Math.max(t, END); playing(intro && t < END * .86);
-    fit(); trip = w.stage(w => M.make(w), true); over = cover(w); sky = opening(w); box(); w.r.compile(w.scene, w.cam); M.warm.forEach(x => { trip.play(x, END); w.draw() }); sky.move(-.4); w.draw(); sky.move(9); warm(); draw(END, s); if (intro) { film = w.stage(w => INTRO.make(w)); w.r.compile(w.scene, w.cam); draw(t, s) } last = 0; rate = 1; rest = 0; say(!film);
+    fit(); trip = w.stage(w => M.make(w), true); over = cover(w); sky = opening(w); box(); if (extra) extra(w, trip.play.parts); w.r.compile(w.scene, w.cam); M.warm.forEach(x => { trip.play(x, END); w.draw() }); sky.move(-.4); w.draw(); sky.move(9); warm(); draw(END, s); if (intro) { film = w.stage(w => INTRO.make(w)); w.r.compile(w.scene, w.cam); draw(t, s) } last = 0; rate = 1; rest = 0; say(!film);
   }
   const playing = on => body.classList.toggle('playing', on);
 
   /* ---------- one swipe, one flight ---------- */
   const glide = (() => { const N = 240, v = x => soft(seg(x, 0, .15)) * (1 - soft(seg(x, .60, 1))), L = [0]; for (let i = 0; i < N; i++) L.push(L[i] + v((i + .5) / N)); return x => { const q = clamp(x) * N, i = Math.min(N - 1, Math.floor(q)); return mix(L[i], L[i + 1], q - i) / L[N] } })();
-  const landed = () => { fl = null; body.classList.remove('fly') }, busy = () => !!film || !!jp || fl && fl.t <= .94;
+  const landed = () => { fl = null; body.classList.remove('fly') }, busy = () => !!film || !!jp || !!dv || fl && fl.t <= .94;
   function fly(d) {
     if (!trip || hold !== null || pause) return; if (film) { if (rate === 1) rate = Math.max(1, (END - t) / 1.3); return }
     if (busy()) return; const to = at + d; if (to < 0 || to > LAST) return; fl = { a: s, b: to, t: 0, ms: STEPS[Math.min(at, to)] * (d < 0 ? 800 : 1000) }; at = to; body.classList.add('fly'); panels[to].firstElementChild.scrollTop = d > 0 ? 0 : 1e5; say(false);
@@ -36,6 +36,10 @@ if (!PAGE.flat) {
     if (!trip || busy() || pause || k === at && !o.force) return false; if (fl) { s = fl.b; landed() }
     draw(t, s); grab(); jp = { a: at, b: k, t: 0, ms: k ? 1150 : o.ms || 1650, x: o.x == null ? W() / 2 : o.x, y: o.y == null ? H() : o.y, r: o.r || 28, fx: o.fx || fx }; at = k; s = k; rest = 0; body.classList.add('fly'); panels[k].firstElementChild.scrollTop = 0; over.set(jp, w); say(false); return true;
   }
+  /* ---------- on into the map (map.js) ----------
+     d.step(ms) moves it on, d.play() draws it over the picture of the stop with the address, d.words: how much of that stop's words is still there. From another stop the quick move comes along */
+  function dive(d, o = {}) { if (!step || !trip || hold !== null || pause || busy()) return false; if (fl) { s = fl.b; landed() } if (at !== TOWN && !go(TOWN, { ...o, fx: 1 })) return false; dv = d; rest = 0; body.classList.add('fly'); say(false); return true }
+  function surface() { if (!dv) return; dv = null; rest = 0; jp = null; landed(); words(); say(true) }
   /* the picture on the screen, kept as it is */
   function grab() { const r = w.r, W1 = r.domElement.width, H1 = r.domElement.height; if (!snap) { snap = new T.DataTexture(new Uint8Array(4 * 4 * 3), 4, 4, T.RGBFormat); snap.minFilter = snap.magFilter = T.LinearFilter; snap.generateMipmaps = false; snap.needsUpdate = true; r.initTexture(snap) } snap.image = { data: null, width: W1, height: H1 }; r.copyFramebufferToTexture(new T.Vector2(0, 0), snap); over.u.a.value = snap }
   function warm() { if (!snap) { draw(t, s); grab() } over.u.a.value = snap; over.use(fx); over.visible = true; w.draw(); over.visible = false }
@@ -64,12 +68,12 @@ if (!PAGE.flat) {
     const first = d => d < 0 && .5;
     panels.forEach((p, k) => {
       let a, d = s - k; if (jp) { a = k === jp.a && (k !== jp.b || jp.t < .5) ? 1 - soft(seg(jp.t, 0, .16)) : k === jp.b ? soft(seg(jp.t, .74, .98)) : 0; d = 0 } else { const f = k < 2 && d < 0 ? M.first : 1; a = 1 - soft(k === SKY && d > 0 ? seg(d, .05, .17) : k ? seg(Math.abs(d), .15 / f, .36 / f) : seg(d, .10 / M.first, .30 / M.first)) }
-      p.style.visibility = a > .01 ? 'visible' : 'hidden'; p.style.opacity = a; p.classList.toggle('on', a > .5); if (a > .01) for (const q of p.children) q.style.transform = Math.abs(d) < .002 ? 'none' : `translate3d(0,${(-d * (k === SKY ? 9 : 46)).toFixed(2)}vh,0)`;
+      if (dv) a *= dv.words; p.style.visibility = a > .01 ? 'visible' : 'hidden'; p.style.opacity = a; p.classList.toggle('on', a > .5); if (a > .01) for (const q of p.children) q.style.transform = Math.abs(d) < .002 ? 'none' : `translate3d(0,${(-d * (k === SKY ? 9 : 46)).toFixed(2)}vh,0)`;
     }); $('#next').classList.toggle('last', step && at === LAST); if (quiet) $('#next').classList.toggle('first', at === 0);
   }
   function draw(t, s) {
     if (film) { w.use(film); w.cam.layers.mask = 3; w.breath = 0; w.S.t.value = t; film.play(clamp(t / END), t) } else {
-      w.use(trip); w.breath = sway(t, END) * (1 - soft(seg(s, 0, .35))); w.S.t.value = t; const x = step ? s : dwell(s); sky.move(SKY < 0 ? 9 : x - SKY, !jp); if (!sky.full) trip.play(onRoad(x, SKY), t); over.visible = !!jp; if (jp) over.move(jp, w, c);
+      w.use(trip); w.breath = sway(t, END) * (1 - soft(seg(s, 0, .35))); w.S.t.value = t; const x = step ? s : dwell(s); sky.move(SKY < 0 ? 9 : x - SKY, !jp); if (!sky.full) trip.play(onRoad(x, SKY), t); if (dv) dv.play(w, trip.play.parts, t); over.visible = !!jp; if (jp) over.move(jp, w, c);
     } w.draw(); words();
   }
   function loop(n) {
@@ -80,7 +84,7 @@ if (!PAGE.flat) {
       adapt(dt); draw(t, 0); return;
     }
     if (step) {
-      if (!fl && !jp && rest > 1500 && n - last < 30) return; last = n; t += dt / 1000; rest += dt;
+      if (!fl && !jp && rest > 1500 && n - last < 30) return; last = n; t += dt / 1000; rest += dt; if (dv) { rest = 0; dv.step(dt) }
       if (jp) { rest = 0; jp.t = Math.min(1, jp.t + Math.min(dt, 40) / jp.ms); draw(t, s); if (jp.t === 1) { jp = null; landed(); say(true) } return }
       if (fl) { rest = 0; sum += dt; n40++; fl.t = Math.min(1, fl.t + Math.min(dt, 50) / fl.ms); s = fl.a + (fl.b - fl.a) * glide(fl.t); if (fl.t > .94) { body.classList.remove('fly'); say(true) } if (fl.t === 1) { s = fl.b; landed(); sharp() } }
       draw(t, s); return;
@@ -95,8 +99,8 @@ if (!PAGE.flat) {
   c.addEventListener('webglcontextlost', check); document.addEventListener('visibilitychange', check);
   addEventListener('resize', () => { if (!PAGE.flat && w && size !== W() + 'x' + H()) build(!!film) });
 
-  const off = () => { step = false; film = fl = jp = null };
-  Object.assign(PAGE, { off, step, fly, go, at: () => at, busy: () => !!busy(), rest: () => !!quiet, pause(on) { pause = on; rest = 0 }, effect(n) { fx = n; if (w && trip) { if (fl || jp) { finish(); say(true) } const f = film; film = null; w.use(trip); warm(); film = f; draw(t, s) } }, relay() { if (w) build(!!film) }, box, again() { if (!w || !step) return; landed(); s = at = 0; t = 0; build(true) }, skip() { if (film) t = END } });
+  const off = () => { step = false; film = fl = jp = null; if (dv) { const d = dv; dv = null; d.off() } };
+  Object.assign(PAGE, { off, step, fly, go, dive, surface, extra(f) { extra = f; if (!w || !trip) return; const f0 = film; w.use(trip); f(w, trip.play.parts); w.r.compile(w.scene, w.cam); if (f0) w.use(f0) }, at: () => at, busy: () => !!busy(), rest: () => !!quiet, pause(on) { pause = on; rest = 0 }, effect(n) { fx = n; if (w && trip) { if (fl || jp) { finish(); say(true) } const f = film; film = null; w.use(trip); warm(); film = f; draw(t, s) } }, relay() { if (w) build(!!film) }, box, again() { if (!w || !step) return; landed(); s = at = 0; t = 0; build(true) }, skip() { if (film) t = END } });
   const pic = async u => { const im = new Image(); im.src = u; await im.decode(); return im }, seen = () => { try { return !PAGE.always && !!localStorage.getItem('intro') } catch (e) { return false } };
   (async () => {
     try {
