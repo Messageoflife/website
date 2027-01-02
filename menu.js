@@ -8,7 +8,7 @@
   /* your first visit, and who we are: the questions that have an answer, the pastor, and what we believe */
   const said = o => !!o && !!(o.es || o.en), FIRST = (CHURCH.first || []).filter(q => said(q.tell)), LEADER = CHURCH.leader && CHURCH.leader.name ? CHURCH.leader : null, CREED = (CHURCH.believe || []).filter(said); ICON.first = ICON.visit; ICON.who = ICON.church;
   const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ZELLE = CHURCH.zelleCode || CHURCH.zelle, SOON = { give: !!CHURCH.giveSoon && !LINKS.give && !ZELLE }, has = { first: FIRST.length, visit: !FIRST.length, who: LEADER || CREED.length, sermons: DRAFT || S.length || LINKS.youtube, pdfs: S.some(mine), give: DRAFT || LINKS.give || ZELLE || SOON.give, shop: DRAFT || LINKS.shop, app: !home, call: LINKS.call, whatsapp: DRAFT || LINKS.whatsapp, pray: LINKS.pray }, exists = k => !(k in has) || !!has[k];
-  const PLACES = ['first', 'visit', 'who', 'sermons', 'pdfs', 'bible', 'events', 'give', 'shop', 'contact', 'app'].filter(exists), NOW = ['pray', 'whatsapp', 'call', 'directions', 'share'].filter(exists);
+  const PLACES = ['first', 'visit', 'who', 'sermons', 'pdfs', 'bible', 'memory', 'events', 'give', 'shop', 'contact', 'app'].filter(exists), NOW = ['pray', 'whatsapp', 'call', 'directions', 'share'].filter(exists);
   /* a button, or a real link when it leads out of the page */
   const go = (k, c, inner, more = '') => LINKS[k] && k !== 'give' && k !== 'shop' ? `<a class="${c}" data-go="${k}" href="${LINKS[k]}" rel="noopener"${more}>${inner}</a>` : `<button type="button" class="${c}" data-go="${k}"${more}>${inner}</button>`;
   const mark = k => SOON[k] ? `<em class="mark">${B('comingsoon')}</em>` : '', it = (k, word = k) => go(k, 'it', `${mark(k)}<i>${ICON[k]}</i><b>${B(word)}</b>`), px = n => Math.round(n * Math.min(3, devicePixelRatio || 1));
@@ -26,7 +26,7 @@
     at() { const r = this.c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .628, r: r.width * .385 } },
     turn(n, ms, slow) { if (calm) return; cancelAnimationFrame(this.run); const a0 = this.a % 1, a1 = Math.round(a0) + n, t0 = performance.now(), step = t => { const p = Math.min(1, Math.max(0, (t - t0) / ms)), e = slow ? 1 - Math.pow(1 - p, 3) : p < .5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2; this.a = a0 + (a1 - a0) * e; this.draw(); if (p < 1) this.run = requestAnimationFrame(step); else this.a = 0 }; this.run = requestAnimationFrame(step) } };
   ball.draw(); addEventListener('globe', () => ball.draw());
-  setInterval(() => { if (PAGE.rest() && !menuOn && !roomOn && !fullOn && !document.hidden) ball.turn(1, 3000) }, 7500);
+  setInterval(() => { if (PAGE.rest() && !menuOn && !roomOn && !fullOn && !body.classList.contains('memory-on') && !document.hidden) ball.turn(1, 3000) }, 7500);
 
   /* ---------- a flight is over, or the next one starts ---------- */
   let opened = -1e4, dial = false, menuOn = false, roomOn = false, fullOn = '', back = null, tapped = false;
@@ -38,14 +38,20 @@
   const mid = el => { const r = el && el.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height * .55, r: r.width * .34 } : {} };
   let bell; const toast = k => { const t = $('#toast'); t.innerHTML = B(k); t.classList.add('on'); clearTimeout(bell); bell = setTimeout(() => t.classList.remove('on'), 3600) };
   function act(k, el) {
-    if (k === 'dial') return setDial(!dial); if (k === 'menu') return openMenu(el); if (k === 'close') return roomOn ? closeRoom() : fullOn ? closeFull() : shut(); if (k === 'send') return send(); if (k === 'copy') return copy(); if (k === 'sendday') return send(DAY.words());
+    if (k === 'dial') return setDial(!dial); if (k === 'menu') return openMenu(el); if (k === 'close') return roomOn ? closeRoom() : fullOn ? closeFull() : shut(); if (k === 'send') return send(); if (k === 'copy') return copy(); if (k === 'memory') return learn(el); if (k === 'sendday') return send(DAY.words());
     if (k === 'verse') { setDial(false); return openFull('today', el, DAY.view(), L('peace')) } if (k === 'bible') return openBible(el); if (k === 'chapter') return openBible(el, DAY.now().r[0]); if (k === 'notnow') { DAY.later(); const q = $('.inv'); if (q) q.classList.add('gone'); return } if (k === 'keep') { const f = fback; closeFull(true); return openRoom('app', f) }
     if (k === 'home') { ball.turn(2, 1500, true); tapped = true; const was = menuOn; shut(true); return void setTimeout(() => PAGE.go(0, { ...ball.at(), force: 1 }), was ? 60 : 0) }
     if (k === 'visit' || k === 'contact') { const m = mid(el); tapped = true; shut(true); return void setTimeout(() => PAGE.go(AT(k), { ...m, fx: 1 }), 40) }
     const from = el && el.closest('.dial') ? $('.up') : el; setDial(false); if (k === 'whatsapp') return toast('nowa'); if (k.startsWith('no')) return toast(k); if (ROOM[k]) openRoom(k, from);
   }
+  /* the memory games, with the verse of the day, with the one that is open in the Bible, or with the one they were learning */
+  function learn(el) {
+    if (typeof MEMORY === 'undefined') return toast('needsignal'); const w = el && el.dataset.verse; if (w !== 'open') return MEMORY.open({ verse: w && { ...DAY.now(), day: 1 }, from: el });
+    /* the other language of the verse can still be on its way: then the games open at once and wait for it */
+    const verse = READER.now().then(v => v.es && v.en ? v : Promise.reject('onelang')); Promise.race([verse, new Promise(r => setTimeout(r, 250))]).then(() => fullOn && MEMORY.open({ verse, from: el }), why => toast(why === 'onelang' ? why : 'nobible'));
+  }
   /* a double tap opens a thing once: the second tap must not press what just slid in under the finger */
-  let tap = 0; addEventListener('click', e => { if (e.detail && e.timeStamp - opened < 400) { e.preventDefault(); e.stopPropagation() } tap = e.timeStamp }, true); const opens = () => { opened = tap };
+  let tap = 0; addEventListener('click', e => { if (e.detail && e.timeStamp - opened < 400) { e.preventDefault(); e.stopPropagation() } tap = e.timeStamp }, true); const opens = () => { opened = tap }, hold = () => { opened = performance.now() };   /* hold: the same after the memory games close, whose taps are not heard here */
   /* no signal: say so, and don't send anyone to a page that can't open */
   addEventListener('click', e => { const a = e.target.closest('a[href^="http"],a[download]'); if (a && navigator.onLine === false) { e.preventDefault(); toast('needsignal') } }); const offline = () => body.classList.contains('wait') ? setTimeout(offline, 300) : toast('nosignal'); addEventListener('offline', offline); if (navigator.onLine === false) offline();
   document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && b.tagName === 'A') setDial(false); else if (b) act(b.dataset.go, b) });
@@ -55,9 +61,10 @@
 
   /* ---------- the page swings open and the menu stands behind it ---------- */
   const menu = $('#menu'), X = `<button type="button" class="shut" data-go="close">${ICON.close}<span class="sr">${B('close')}</span></button>`;
+  const below = () => { const r = $('.rows', menu); if (r) r.classList.toggle('down', r.scrollTop + r.clientHeight < r.scrollHeight - 6) }; addEventListener('resize', below);   // more rows wait below
   function openMenu(el) {
-    if (menuOn || !PAGE.rest()) return; setDial(false); opens(); menuOn = true; back = el; menu.innerHTML = `${X}${PLACES.map((k, i) => `<button type="button" class="row" data-go="${k}" style="--i:${i}"><i>${ICON[k]}</i><b>${B(k)}${mark(k)}</b></button>`).join('')}<div class="ft"><div class="switch big" role="group" aria-label="Idioma / Language"><button type="button" lang="es" data-l="es">Español</button><button type="button" lang="en" data-l="en">English</button></div></div>`;
-    paint(); menu.hidden = false; void menu.offsetWidth; body.classList.add('swing'); menu.classList.add('on'); veil(); $('.shut', menu).focus({ preventScroll: true }); inert(true);
+    if (menuOn || !PAGE.rest()) return; setDial(false); opens(); menuOn = true; back = el; menu.innerHTML = `${X}<div class="rows">${PLACES.map((k, i) => `<button type="button" class="row" data-go="${k}" style="--i:${i}"><i>${ICON[k]}</i><b>${B(k)}${mark(k)}</b></button>`).join('')}</div><div class="ft"><div class="switch big" role="group" aria-label="Idioma / Language"><button type="button" lang="es" data-l="es">Español</button><button type="button" lang="en" data-l="en">English</button></div></div>`;
+    paint(); menu.hidden = false; $('.rows', menu).onscroll = below; below(); void menu.offsetWidth; body.classList.add('swing'); menu.classList.add('on'); veil(); $('.shut', menu).focus({ preventScroll: true }); inert(true);
   }
   const inert = on => { $('#world').inert = on };
   function shut(now) { setDial(false); if (fullOn) closeFull(now); if (roomOn) closeRoom(now); if (!menuOn) return; menuOn = false; inert(false); menu.classList.remove('on'); body.classList.remove('swing'); body.classList.add('swung'); setTimeout(() => body.classList.remove('swung'), 640); veil(); setTimeout(() => { if (!menuOn) menu.hidden = true }, now ? 0 : 380); if (back && !now) back.focus({ preventScroll: true }) }
@@ -122,5 +129,5 @@
   const paint = () => { $$('.switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === root.lang))); $('#nav').setAttribute('aria-label', L('menu')); $('.ball').title = L('home'); menu.setAttribute('aria-label', L('menu')); $('[name="apple-mobile-web-app-title"]').content = L('appname'); const m = $('link[rel=manifest]'), f = root.lang === 'es' ? 'site.webmanifest' : 'site-en.webmanifest'; if (m.getAttribute('href') !== f) m.setAttribute('href', f) };
   const speak = to => { root.lang = to; try { localStorage.setItem('lang', to) } catch (e) {} paint(); if (fullOn) redo = true; else PAGE.relay(); here(PAGE.at()) };
   document.addEventListener('click', e => { const b = e.target.closest('.switch button'); if (!b) return; const to = b.closest('.top') ? (root.lang === 'es' ? 'en' : 'es') : b.dataset.l; if (to === root.lang) return; speak(to); if (!b.offsetWidth) { const o = $$('button', b.parentNode).find(x => x.offsetWidth); if (o) o.focus({ preventScroll: true }) } }); paint(); here(0);
-  window.MENU = { act, toast, shut, closeRoom, openRoom, openFull, closeFull, full, speak, send, fetchBible, room, ball, mid, fill }; window.__act = (k, s) => act(k, s ? $(s) : null);
+  window.MENU = { act, toast, veil, hold, shut, closeRoom, openRoom, openFull, closeFull, full, speak, send, fetchBible, room, ball, mid, fill }; window.__act = (k, s) => act(k, s ? $(s) : null);
 }

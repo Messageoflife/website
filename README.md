@@ -38,6 +38,16 @@ Change `street`, `city`, `state` and `zip` in `church.js`, and also `spot`. A ta
 
 Both pages are filled from `church.js`. `first` holds the questions and answers, such as how long a service lasts, children or parking. A question without an answer does not show. `leader` is the pastor: name, photo and a few lines. `believe` is what the church believes, one line each: change those only with the pastor's OK. `prayerTeam` is the short line under "Ask for prayer". Empty it if nobody reads that mailbox. Raise `version` afterwards, as above.
 
+## Change the verses of the memory games
+
+They are in [`memory/verses.js`](memory/verses.js), each one with its book, chapter and verse in both languages. The first ones in the list come first in the games. The verse of the day comes from `daily.json`. Raise `version` in `church.js` afterwards, as above.
+
+## Change the voice of the children's game
+
+`kids.html` is the game for children who can't read yet. Its voice is a computer voice, one file for each verse and language in `kids/voice/`. Each file holds the parts of the verse, then where it is written, then "Amen". To use a person's voice, record the same words, save them under the same name and write the new times in [`kids/verses.js`](kids/verses.js). Raise `version` in `church.js` afterwards, as above, and also the number in `voice-1` in [`sw.js`](sw.js). Otherwise phones that already have the old voice keep it.
+
+A new verse also needs the names of its two sound files in the list `VOICES` in [`sw.js`](sw.js), and a file that you delete has to come out of that list. Otherwise the verse has no voice when there is no signal.
+
 ## Everything here is public
 
 Anyone can read this repository, including old versions of every file. Keep out passwords, keys, private details, and photos of children without a parent's permission.
@@ -46,7 +56,7 @@ Anyone can read this repository, including old versions of every file. Keep out 
 
 Put the last good version back first, then look for the cause.
 
-- **You changed `church.js` by hand:** open it here, tap **History**, open the last good version, copy all of it, and paste it over the current one.
+- **You changed a file by hand, such as `church.js`:** open it here, tap **History**, open the last good version, copy all of it, and paste it over the current one.
 - **The change came in a pull request:** open that pull request, tap **Revert**, and merge the new one it makes.
 
 Either way, raise `version` above the broken one, so phones fetch the site again.

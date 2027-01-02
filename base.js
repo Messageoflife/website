@@ -35,6 +35,6 @@ const PAGE = { heard: [], on(f) { PAGE.heard.push(f) }, calm: matchMedia('(prefe
     let reg, asked = 0; const had = !!navigator.serviceWorker.controller, ask = () => { asked = Date.now(); if (reg && navigator.onLine !== false) reg.update().catch(() => {}) };
     addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(r => { reg = r; ask() }).catch(e => console.info('No offline copy:', e.message)));
     document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - asked > 18e5) ask() });      // an app on the Home Screen can stay open for days
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; if (document.hidden) location.reload(); else $('#fresh').hidden = false }); $('#fresh').onclick = () => location.reload();
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; if (document.hidden && !document.body.classList.contains('memory-on')) location.reload(); else $('#fresh').hidden = false }); $('#fresh').onclick = () => location.reload();
   }
 }
