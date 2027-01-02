@@ -103,7 +103,7 @@ MOCKS[2] = { name: 'Gold dust', tone: 'dddddd', move: 'rise', first: 2.3, quick:
   /* thin night clouds beside the way down */
   const puffs = [], RC = seeded(9); for (let i = 0; i < 14; i++) { const si = mix(.47, .74, (i + .5) / 14), v = view(si), C = place(v[0], v[1], Math.exp(v[2])), L = V(v[4], v[5], v[6]), [x, y, z] = look(C, L, north(C.clone().normalize())), h = Math.exp(v[2]) - 1, a = -Math.PI / 2 + (i % 2 ? 1 : -1) * mix(.3, 1.7, RC()), q = mix(.42, .66, RC()); C.addScaledVector(z, -h * q).addScaledVector(x, Math.cos(a) * h * (w.wide ? .60 : .29)).addScaledVector(y, Math.sin(a) * h * .40); puffs.push({ x: C.x, y: C.y, z: C.z, s: h * mix(.50, .78, RC()), k: i % 4, f: i % 2 ? 1 : -1, a: .85, r: RC() * 6, w: RC() * 9 }) }
   const fog = w.clouds(puffs, { sun: '#D9C9B4', sh: '#3A4E88', rim: '#4a3210', order: 30 }); Object.assign(fog.material.uniforms, { kw: { value: 1 } }); fog.material.vertexShader = fog.material.vertexShader.replace('uniform float n0', 'uniform float kw;varying vec3 w0;uniform float n0').replace('+vec3(sin(t*.12+e.y)*.06*q.x,0.,0.)', '').replace('vec2(q.z,1.)*q.x', 'vec2(q.z,1.)*q.x*kw').replace('v=(uv', 'w0=vec3(uv-.5,e.y);v=(uv'); fog.material.fragmentShader = NOISE + 'uniform vec3 sun,sh;uniform float a,t;varying vec3 w0;varying float A;void main(){vec2 q=w0.xy*vec2(1.,1.25),d=q*3.2+w0.z*vec2(7.3,3.1)+t*.02;d+=vec2(n2(d*1.3),n2(d*1.3+9.))*.9;float n=n2(d)*.50+n2(d*2.1)*.27+n2(d*4.6)*.15+n2(d*9.7)*.08,r=length(q)*2.,w=smoothstep(.10,.75,n*1.5-r*.95);w*=A*a;if(w<.004)discard;gl_FragColor=vec4(mix(sh,sun,smoothstep(.35,.85,n+(1.-r)*.12)),w);}'; fog.matrixAutoUpdate = false; w.scene.add(fog);
-  return (s, t) => {
+  const play = (s, t) => {
     const sw = Math.sin(t * .3) * .08 * clamp(s * 4) * (1 - fade(s, 4.5, 5) * .6), end = s > 4.02; let kw = KT, lean = 0, size = BIG, on;
     u.cv.value = .92 * Math.max(fade(s, 0, .12), fade(t, INTRO.T + .3, INTRO.T + 3.3));
     if (s < 1) {
@@ -138,6 +138,7 @@ MOCKS[2] = { name: 'Gold dust', tone: 'dddddd', move: 'rise', first: 2.3, quick:
     const d5 = soft(seg(s, 4.5, 4.8)), ah = ramp1(s, [[1.3, 0], [1.5, 1], [1.62, 1], [1.8, 0], [2.3, 0], [2.48, 1], [2.58, 1], [2.72, 0]]); sun.visible = s > 4.12 || ah > .002 && s < 3; sun.position.copy(DAWN).lerp(SUNK, d5); sun.scale.set(mix(17, 7, d5), mix(2.6, 4.2, d5), 1); sun.material.opacity = mix(.55 * fade(s, 4.12, 4.36), .16, d5); if (s < 3) { sun.position.copy(lp); sun.scale.set(5, 5, 1); sun.material.opacity = ah * .8 }
     w.setSky(ramp(A, s / 5, TOP), ramp(B, s / 5, BOT), { c, gi, gs, ray, glow: WARM });
   };
+  return Object.assign(play, { parts: { u, mu, KT, BIG, place, world: W0, map, glow, shaft, eye: V(...S1.p), aim: V(...S1.l), town: V(-.09, .01, -Z) } });      // for map.js, which goes on from Tennessee into the town
 } };
 /* a number that goes through [place, value] pairs without a kink */
 function ramp1(s, K) { let i = 0; while (i < K.length - 2 && s > K[i + 1][0]) i++; return mix(K[i][1], K[i + 1][1], soft(seg(s, K[i][0], K[i + 1][0]))) }
