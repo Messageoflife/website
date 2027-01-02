@@ -226,3 +226,6 @@ html:not(.step) #next{display:none}.acts{transition:opacity .25s}body:not(.rest)
 /* the Bible on a small phone on its side: one row at the bottom, so there the button for the games shows only its picture, and on the smallest the one for sharing too */
 @media (max-height:480px) and (orientation:landscape) and (max-width:820px){.ft2 .tools .thin{padding-inline:12px;gap:8px}.ft2 [data-go=memory]>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ft2 .nx{padding-inline:6px}.ft2 .nx b{font-size:16.5px}}
 @media (max-height:480px) and (orientation:landscape) and (max-width:600px){.ft2 [data-do=send]>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
+/* the phone's Back (back.js): Safari has slid the page away already, so nothing slides a second time */
+.snap #world,.snap #menu,.snap #room,.snap #full,.snap #memory,.snap #fly,.snap #veil,.snap #dim,.snap .dial{transition:none!important}

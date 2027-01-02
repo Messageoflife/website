@@ -45,9 +45,9 @@ window.READER = (() => {
   async function now() { if (view !== 'read' || !S.v) return null; const o = es() ? 'en' : 'es', a = { b: S.b, c: S.c, v: S.v, to: S.to }, b = BIBLE.span(a, o), [x, y] = await Promise.all([BIBLE.load(root.lang, S.b), BIBLE.load(o, S.b)]), p = text(x, a.c, a.v, a.to), q = text(y, b.c, b.v, b.to), [E, N, e, n] = es() ? [a, b, p, q] : [b, a, q, p]; return { r: [BIBLE.ref(E, 'es'), BIBLE.ref(N, 'en')], es: e, en: n } }
 
   /* ---------- showing things ---------- */
-  const put = (k, html, el) => { view = k.split(' ')[0]; MENU.openFull('bib ' + k, el, html, say('Biblia', 'Bible')); wire(); kept() };
+  const put = (k, html, el, at) => { view = k.split(' ')[0]; MENU.openFull('bib ' + k, el, html, say('Biblia', 'Bible'), at || view); wire(); kept() };
   let saving; const save = () => { clearTimeout(saving); saving = setTimeout(() => { const c = navigator.connection; if (!(c && c.saveData)) BIBLE.keep(root.lang) }, 1500) };
-  function openStart(el, more = '', show = null) { turnNo++; want = trip = null; coming = show; settle(); put('start' + more, `${head()}<div class="sc">${ROOM3D.html(PART)}</div>`, el); tell0(); save() }
+  function openStart(el, more = '', show = null, at) { turnNo++; want = trip = null; coming = show; settle(); put('start' + more, `${head()}<div class="sc">${ROOM3D.html(PART)}</div>`, el, at); tell0(); save() }
   /* l: the language to read it in. Until the text is there, the page that is open stays as it is, with its own verses */
   let want = null;
   async function openRead(r, from = -1, el, l = root.lang) {
@@ -60,14 +60,14 @@ window.READER = (() => {
      A tap skips the trip. With less motion, or where 3D can't run, the page opens right away. near: the book already stands in front */
   let trip = null, shelfUp = null, coming = null;
   async function go(r, from = -1, el, near) {
-    if (trip) return; if (calm || !SHELF.can()) return openRead(r, from, el);
+    if (trip) return; if (view) MENU.step('read'); if (calm || !SHELF.can()) return openRead(r, from, el);      // for Back the chapter counts from the tap on
     const text = BIBLE.load(root.lang, r.b), here = view === 'start' && ROOM3D.s && ROOM3D.s.live, page = view === 'read'; text.catch(() => {});
-    if (!here) { const up = new Promise(ok => { shelfUp = ok }); openStart(el, page ? ' page' : ''); trip = { up } } else trip = { up: Promise.resolve() };
+    if (!here) { const up = new Promise(ok => { shelfUp = ok }); openStart(el, page ? ' page' : '', null, 'read'); trip = { up } } else trip = { up: Promise.resolve() };
     const me = trip, n = turnNo, stop = new Promise(ok => { me.stop = ok }); full.classList.remove('typing'); full.classList.add('leaving', 'trip'); const a = document.activeElement; if (a && a.blur) a.blur();
     full.insertAdjacentHTML('beforeend', `<button type="button" class="skip2" data-do="skip"><b>${BIBLE.ref(r, root.lang)}</b><span>${P2('Saltar', 'Skip')}</span></button>`); $('.skip2', full).focus({ preventScroll: true });
     /* the book is slow to arrive: a line moves, and the X is back */ const wait = setTimeout(() => n === turnNo && full.classList.add('busy'), 2600), never = () => new Promise(() => {}); text.then(() => { clearTimeout(wait); if (n === turnNo) full.classList.remove('busy') }, () => clearTimeout(wait));
     let bad = false; try { await Promise.race([stop, text.then(never), me.up.then(() => n !== turnNo ? never() : ROOM3D.fly({ i: r.b - 1, c: r.c, v: r.v || 0, to: r.to || r.v || 0, text, near, white: page })), new Promise(ok => setTimeout(ok, 12000))]) } catch (e) { bad = true }
-    clearTimeout(wait); trip = null; if (n !== turnNo || !view) return; if (!bad) return openRead(r, from, el); Object.assign(pick, { b: r.b, c: r.c, v: r.v || 1, l: root.lang }); lost(); openStart(el);
+    clearTimeout(wait); if (trip === me) trip = null; if (n !== turnNo || !view) return; if (!bad) return openRead(r, from, el); Object.assign(pick, { b: r.b, c: r.c, v: r.v || 1, l: root.lang }); lost(); openStart(el);
   }
   const tell0 = () => document.dispatchEvent(new Event('reader'));
   /* at: a place to open right away, such as 'Isaías 41:10', with the Spanish Bible's numbers */

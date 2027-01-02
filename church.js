@@ -2,7 +2,7 @@
    Two languages: { es: 'Spanish', en: 'English' }. Without en, the Spanish one shows in both. Leave something empty ('') and the page leaves it out.
    AFTER EVERY CHANGE raise the version number. Without that, phones keep showing the old page. */
 const CHURCH = {
-  version:   '0.16',
+  version:   '0.17',
   site:      'https://messageoflife.church/',
 
   /* the services, in the order of the week. doors: when the doors open. It shows on 'Your first visit', and may be left out */

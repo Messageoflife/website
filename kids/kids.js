@@ -93,10 +93,15 @@ function frame(ms) {
 }
 const hint = on => { const e = $('.hand'); if (!on) { S.taught = S.taught || !!e; return e && e.remove() } if (!e) ui.insertAdjacentHTML('beforeend', `<div class="hand" aria-hidden="true">${HAND}</div>`) };
 
+/* one step back, for Escape and for the phone's Back. memory.js, around this page, keeps the history and has to know how many steps there are: from a verse to the first screen, from there to the other games */
+let steps = 0, told = 0; const deep = n => { steps = n; Promise.resolve().then(() => { if (steps !== told && BACK && parent !== window) parent.postMessage({ memory: 'deep', n: told = steps }, '*') }) };
+const back = () => S.mode === 'home' ? leave() : home();
+addEventListener('message', e => { if (parent !== window && e.source === parent && e.origin === location.origin && e.data && e.data.memory === 'back') back() });
+
 /* ---------- the first screen: the dove and one big button ---------- */
 const NAME = { star: ['Estrella', 'Star'], picture: ['Dibujo', 'Picture'], ring: ['Arco iris', 'Rainbow'] };
 function home() {
-  const my = ++run; VOICE.stop(); Object.assign(S, { mode: 'home', pace: 30, target: null, show: null, ark: null, landed: false, goal: null, down: false }); root.lang = lang; app.classList.remove('mute');
+  deep(1); const my = ++run; VOICE.stop(); Object.assign(S, { mode: 'home', pace: 30, target: null, show: null, ark: null, landed: false, goal: null, down: false }); root.lang = lang; app.classList.remove('mute');
   ui.innerHTML = `<div class="top">${BACK ? `<button type="button" class="round" data-do="quit">${ICO.back}<span class="sr">${L('Volver a los juegos', 'Back to the games')}</span></button>` : ''}<span class="sp"></span><button type="button" class="round" data-do="lang" aria-label="${L('English', 'Español')}">${L('EN', 'ES')}</button></div>
     <div class="go">${TARGETS.length > 1 ? TARGETS.map(k => `<button type="button" class="pick" data-play="${k}"><canvas width="200" height="200" data-icon="${k}"></canvas><b>${L(...NAME[k])}</b></button>`).join('') : `<button type="button" class="big" data-play="${TARGETS[0]}">${ICO.play}<span class="sr">${L('Jugar', 'Play')}</span></button>`}</div>`;
   for (const c of ui.querySelectorAll('[data-icon]')) { const k = c.dataset.icon, paint = () => { const q = c.getContext('2d'); q.clearRect(0, 0, 200, 200); if (k === 'picture') return q.drawImage(FACE('heart'), 24, 24, 152, 152); if (k === 'star') { q.translate(100, 106); q.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 40 : 74; q.lineTo(Math.cos(a) * r, Math.sin(a) * r) } q.closePath(); q.lineJoin = 'round'; q.strokeStyle = '#F0A21A'; q.lineWidth = 22; q.stroke(); q.fillStyle = q.strokeStyle = '#FFD23E'; q.lineWidth = 12; q.stroke(); q.fill(); return q.setTransform(1, 0, 0, 1, 0, 0) } BOW.forEach((col, i) => { const r = 86 - i * 6; q.beginPath(); q.ellipse(100, 100, r * .62, r, 0, 0, 7); q.strokeStyle = col; q.lineWidth = 7; q.stroke() }) }; k === 'picture' && !ok(FACE('heart')) ? FACE('heart').addEventListener('load', paint, { once: true }) : paint() }
@@ -105,7 +110,7 @@ function home() {
 
 /* ---------- a verse ---------- */
 async function play(i, kind) {
-  const my = home(), v = KIDS[i], n = v[lang].length, cue = v.cue[lang], pics = v.pic[lang], alive = () => my === run, wait = ms => new Promise(r => { let l = 0; const f = n => { if (l && !SIDE.matches) ms -= Math.min(50, n - l); l = n; ms > 0 ? requestAnimationFrame(f) : r() }; requestAnimationFrame(f) }); pics.forEach(FACE); VOICE.wake(); VOICE.load(v.id);
+  const my = home(); deep(2); const v = KIDS[i], n = v[lang].length, cue = v.cue[lang], pics = v.pic[lang], alive = () => my === run, wait = ms => new Promise(r => { let l = 0; const f = n => { if (l && !SIDE.matches) ms -= Math.min(50, n - l); l = n; ms > 0 ? requestAnimationFrame(f) : r() }; requestAnimationFrame(f) }); pics.forEach(FACE); VOICE.wake(); VOICE.load(v.id);
   Object.assign(S, { mode: 'play', kind, pace: S.speed * .6, y: S.h * .46, v: 0, quiet: 0 }); KEEP.at = i; keep();
   ui.innerHTML = `<div class="top"><button type="button" class="round small" data-do="home">${ICO.home}<span class="sr">${L('Salir', 'Leave')}</span></button></div><div class="aloud"><b>${L('Sin sonido. Léele tú:', 'No sound. Read it aloud:')}</b> ${v[lang].join(' ')} <i>${L(...v.r)}</i></div>`;
   /* a verse of two parts is heard twice on the way, so every verse has three or four stars */
@@ -120,11 +125,11 @@ async function play(i, kind) {
 }
 
 /* inside the site, a page that can't be fetched would leave an empty frame with no way out, so the frame is closed instead */
-const leave = () => { keep(); VOICE.stop(); VOICE.loud('auto'); if (!BACK) return; if (parent === window) return location.replace(BACK); parent.postMessage({ memory: 'wait' }, '*'); fetch(BACK).then(r => { if (!r.ok) throw Error(r.status); location.replace(BACK) }).catch(() => parent.postMessage({ memory: 'lost' }, '*')) };
+const leave = () => { deep(0); keep(); VOICE.stop(); VOICE.loud('auto'); if (!BACK) return; if (parent === window) return location.replace(BACK); parent.postMessage({ memory: 'wait' }, '*'); fetch(BACK).then(r => { if (!r.ok) throw Error(r.status); location.replace(BACK) }).catch(() => parent.postMessage({ memory: 'lost' }, '*')) };
 app.addEventListener('pointerdown', e => { VOICE.wake(); if (e.target.closest('button') || S.mode !== 'play') return; e.preventDefault(); S.down = true; S.hold = .42; flap() });
 ['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, () => { S.down = false }));
 document.addEventListener('click', e => { const p = e.target.closest('[data-play]'), d = e.target.closest('[data-do]'); VOICE.wake(); if (p) return void play(KEEP.at, p.dataset.play); if (!d) return; const a = d.dataset.do; if (a === 'quit') leave(); if (a === 'home') home(); if (a === 'lang') { lang = L('en', 'es'); keep(); home() } });
-addEventListener('keydown', e => { if (/^( |ArrowUp|Enter)$/.test(e.key) && S.mode === 'play' && !document.activeElement.closest?.('button')) { e.preventDefault(); if (!e.repeat) flap() } if (e.key === 'Escape') S.mode === 'home' ? leave() : home() });
+addEventListener('keydown', e => { if (/^( |ArrowUp|Enter)$/.test(e.key) && S.mode === 'play' && !document.activeElement.closest?.('button')) { e.preventDefault(); if (!e.repeat) flap() } if (e.key === 'Escape') back() });
 addEventListener('contextmenu', e => e.preventDefault()); addEventListener('resize', size); const turned = () => { S.down = false; if (!away()) return VOICE.wake(); keep(); VOICE.doze() }; document.addEventListener('visibilitychange', turned); SIDE.addEventListener('change', turned); addEventListener('pagehide', () => VOICE.loud('auto'));
 home(); size(); requestAnimationFrame(frame); window.__kids = { S, VOICE, play, home, KIDS, get lang() { return lang } };
 /* on the site this page stands in the frame that memory.js opened, and 'ready' tells it how far the clock of the phone reaches */
