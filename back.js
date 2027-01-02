@@ -16,19 +16,19 @@ const BACK = (() => {
 
   addEventListener('popstate', e => {
     if (going) { clearTimeout(going); going = 0; return soon() }      // our own step, after something was closed with its X
-    let n = steps.length - depth(); if (n <= 0) return soon();        // Forward: what was closed stays closed
+    let n = steps.length - depth(); if (!n && late) { late = false; return history.back() }      // that was only the entry a link had left behind (done, below): this Back is meant for the next one
+    if (n <= 0) return soon();        // Forward: what was closed stays closed
     /* Safari has already slid the page away under the finger, so what closes now must not slide once more */
     const slid = e.hasUAVisualTransition !== false; if (slid) root.classList.add('snap');
-    for (; n > 0 && steps.length; n--) try { steps.pop().undo() } catch (e) { console.error(e) }
+    for (; n > 0 && steps.length; n--) try { steps.pop().undo(slid) } catch (e) { console.error(e) }
     if (slid) requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('snap'))); soon();
   });
   /* back from another page or another app. Also the start: after a reload nothing is open any more, and the entries of before are taken back */
   addEventListener('pageshow', e => { if (e.persisted) { clearTimeout(going); going = 0 } soon() }); document.addEventListener('visibilitychange', soon);
-  ['pointerdown', 'keydown'].forEach(n => addEventListener(n, () => { if (late) soon() }, true));
 
   return {
     step(kind, name, undo) { const i = steps.findIndex(s => s.kind === kind && s.name === name); steps = i < 0 ? [...steps, { kind, name, undo }] : steps.filter((s, k) => k <= i || s.kind !== kind); soon() },
-    /* link: it closes because a link was tapped. The history then keeps still, or it would call off the page that is being opened */
+    /* link: it closes because a link was tapped. The history then keeps still until the next step, or it would call off the page that is being opened */
     done(kind, name, link) { const n = steps.length; steps = steps.filter(s => s.kind !== kind || name && s.name !== name); if (steps.length === n) return; if (link) late = true; else soon() },
     /* the step of this kind that is open now */
     at: kind => { const s = steps.filter(s => s.kind === kind).pop(); return s ? s.name : '' }, get steps() { return steps.map(s => s.kind + ' ' + s.name) }

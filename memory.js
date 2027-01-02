@@ -3,7 +3,7 @@
    MEMORY.open({ verse: { r: ['Juan 3:16', 'John 3:16'], es: 'the whole verse', en: 'the whole verse' } }) any other one.
    The verse may also be a promise of one. Until it is there the games show that they are waiting. If it fails, they close and say why. */
 const MEMORY = (() => {
-  const root = document.documentElement, body = document.body, box = document.createElement('div'); let frame, held = [], back, verse, first, late, on = false, n = 0;
+  const root = document.documentElement, body = document.body, box = document.createElement('div'); let frame, held = [], back, verse, first, late, on = false, n = 0, turns = 0;
   const x = document.createElement('button'); x.type = 'button'; x.className = 'shut'; x.onclick = () => close(chosen());   // the way out while the games are on their way
   box.id = 'memory'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); body.append(box);
 
@@ -15,10 +15,19 @@ const MEMORY = (() => {
   const lost = () => { close(); MENU.toast('needsignal') }, watch = () => { clearTimeout(late); box.classList.remove('ready', 'live'); late = setTimeout(lost, 15000) };
   /* the games slide in under the finger: for a moment they don't feel it, or the second tap of a double tap would press what is there */
   const show = () => { const k = n; clearTimeout(late); box.classList.add('ready'); setTimeout(() => { if (on && k === n && box.classList.contains('ready')) box.classList.add('live') }, 400) };
+  const load = page => { const f = document.createElement('iframe'); f.title = WORDS.memory[root.lang === 'es' ? 0 : 1]; f.allow = 'autoplay'; f.src = page; if (frame) frame.remove(); frame = f; box.prepend(f) }, say = m => frame.contentWindow.postMessage(m, '*');
+  /* the steps inside the games that the phone's Back can undo (back.js). The page in the frame does it itself and then says how many are left ('deep'). still: Safari has slid the page already */
+  const inside = deep => { BACK.done('inside'); for (let i = 1; i <= deep; i++) BACK.step('inside', i, undo) };
+  const undo = still => { if (!on) return; if (box.classList.contains('ready')) return say({ memory: 'back', still }); turns++; /* the children's game is still on its way: the list again */ if (/memorize\.html$/.test(frame.src)) { show(); say({ memory: 'stay' }) } else { load('memorize.html'); watch() } };
+  /* from the list to the children's game, which has a page of its own, and back. Each gets a new frame: Chrome remembers what stood in the old one, and Forward would bring it back */
+  function turn(page, deep) {
+    const k = n, t = ++turns, here = () => on && k === n && t === turns; inside(deep); watch();
+    fetch(page).then(r => { if (!r.ok) throw Error(r.status); if (here()) load(page) }).catch(() => { if (!here()) return; if (!deep) return lost(); show(); say({ memory: 'stay', lost: true }) });
+  }
   function open(o = {}) {
     if (on) return; on = true; first = true; BACK.step('memory', 'memory', () => close(chosen())); const k = ++n; verse = Promise.resolve(o.verse || null); back = o.from || document.activeElement;
     verse.catch(why => { if (on && k === n) { close(); MENU.toast(why === 'onelang' ? why : 'nobible') } });
-    frame = document.createElement('iframe'); frame.title = WORDS.memory[root.lang === 'es' ? 0 : 1]; frame.allow = 'autoplay'; frame.src = 'memorize.html'; x.innerHTML = `${ICON.close}<span class="sr">${WORDS.close[root.lang === 'es' ? 0 : 1]}</span>`; box.replaceChildren(frame, x); box.setAttribute('aria-label', frame.title);
+    x.innerHTML = `${ICON.close}<span class="sr">${WORDS.close[root.lang === 'es' ? 0 : 1]}</span>`; box.replaceChildren(x); load('memorize.html'); box.setAttribute('aria-label', frame.title);
     held = [...body.children].filter(x => x !== box && !x.inert && x.tagName !== 'SCRIPT'); held.forEach(x => { x.inert = true }); body.classList.add('memory-on'); PAGE.pause(true);
     void box.offsetWidth; box.classList.add('on'); watch(); x.focus({ preventScroll: true });
   }
@@ -28,11 +37,10 @@ const MEMORY = (() => {
   }
   addEventListener('message', e => {
     if (!on || e.source !== frame.contentWindow || e.origin !== location.origin) return; const what = e.data && e.data.memory;
-    /* the children's game (kids.html) opens in the same frame. Whoever comes back from it finds the first screen, in the language chosen there */
+    /* whoever comes back from the children's game finds the first screen, in the language chosen there */
     if (what === 'ready') { const k = n, f = frame.contentWindow; verse.then(v => { if (!on || k !== n || f !== frame.contentWindow) return; edges(); f.postMessage({ memory: 'open', verse: v, lang: first && root.lang }, '*'); first = false; verse = Promise.resolve(null); show(); frame.focus({ preventScroll: true }) }, () => {}) }
-    /* deep: how many steps inside the games Back can still undo. They do it themselves ('back'), then say how many are left */
-    if (what === 'wait' || what === 'deep') { BACK.done('inside'); for (let i = 1; i <= (what === 'deep' && e.data.n || 0); i++) BACK.step('inside', i, () => on && frame.contentWindow.postMessage({ memory: 'back' }, '*')) }
-    if (what === 'wait') watch(); if (what === 'stay') show(); if (what === 'lost') lost(); if (what === 'close') close(e.data.lang);
+    if (what === 'deep') inside(e.data.n); if (what === 'kids') turn('kids.html', 1); if (what === 'games') turn('memorize.html', 0);
+    if (what === 'lost') lost(); if (what === 'close') close(e.data.lang);
   });
   addEventListener('resize', () => on && edges());
   /* while the games are open, the page below hears no keys */

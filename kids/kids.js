@@ -124,8 +124,8 @@ async function play(i, kind) {
   ui.insertAdjacentHTML('beforeend', `<div class="go end"><button type="button" class="big" data-play="${kind}">${ICO.play}<span class="sr">${L('Otro versículo', 'Another verse')}</span></button></div>`);
 }
 
-/* inside the site, a page that can't be fetched would leave an empty frame with no way out, so the frame is closed instead */
-const leave = () => { deep(0); keep(); VOICE.stop(); VOICE.loud('auto'); if (!BACK) return; if (parent === window) return location.replace(BACK); parent.postMessage({ memory: 'wait' }, '*'); fetch(BACK).then(r => { if (!r.ok) throw Error(r.status); location.replace(BACK) }).catch(() => parent.postMessage({ memory: 'lost' }, '*')) };
+/* inside the site memory.js brings the other games back */
+const leave = () => { keep(); VOICE.stop(); VOICE.loud('auto'); if (!BACK) return; parent === window ? location.replace(BACK) : parent.postMessage({ memory: 'games' }, '*') };
 app.addEventListener('pointerdown', e => { VOICE.wake(); if (e.target.closest('button') || S.mode !== 'play') return; e.preventDefault(); S.down = true; S.hold = .42; flap() });
 ['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, () => { S.down = false }));
 document.addEventListener('click', e => { const p = e.target.closest('[data-play]'), d = e.target.closest('[data-do]'); VOICE.wake(); if (p) return void play(KEEP.at, p.dataset.play); if (!d) return; const a = d.dataset.do; if (a === 'quit') leave(); if (a === 'home') home(); if (a === 'lang') { lang = L('en', 'es'); keep(); home() } });
