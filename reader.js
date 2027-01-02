@@ -40,7 +40,7 @@ window.READER = (() => {
   /* the first verse that begins on the screen, 1 at the beginning of a chapter */
   const top = () => { const box = $('.text', full); if (!box || box.scrollTop < 40) return 1; const y = box.getBoundingClientRect().top - 8, x = $$('.vr', box).find(e => e.getClientRects()[0].top > y); return x ? +x.dataset.v : 1 };
   /* the verse that is open can be passed on. The row with its button (.tools) is there only then */
-  const tools = () => { const t = $('.ft2 .tools', full); if (!t) return; t.innerHTML = S.v ? `<button type="button" class="thin" data-do="send">${ICON.share}<span>${P2('Compartir', 'Share')} ${BIBLE.ref(S, root.lang)}</span></button>` : ''; document.dispatchEvent(new Event('reader')) };
+  const tools = () => { const t = $('.ft2 .tools', full); if (!t) return; t.innerHTML = S.v ? `<button type="button" class="thin" data-do="send">${ICON.share}<span>${P2('Compartir', 'Share')} ${BIBLE.ref(S, root.lang)}</span></button>${typeof MEMORY !== 'undefined' && S.to - S.v < 3 ? `<button type="button" class="thin" data-go="memory" data-verse="open">${ICON.memory}<span>${pair('learnit')}</span></button>` : ''}` : ''; document.dispatchEvent(new Event('reader')) };
   const text = (d, c, v, to) => d.c[c - 1].slice(v - 1, to).join(' ');
   async function now() { if (view !== 'read' || !S.v) return null; const o = es() ? 'en' : 'es', a = { b: S.b, c: S.c, v: S.v, to: S.to }, b = BIBLE.span(a, o), [x, y] = await Promise.all([BIBLE.load(root.lang, S.b), BIBLE.load(o, S.b)]), p = text(x, a.c, a.v, a.to), q = text(y, b.c, b.v, b.to), [E, N, e, n] = es() ? [a, b, p, q] : [b, a, q, p]; return { r: [BIBLE.ref(E, 'es'), BIBLE.ref(N, 'en')], es: e, en: n } }
 
