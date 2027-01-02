@@ -251,12 +251,14 @@ let calm0 = -1e9, calm1 = -1e9; const rest = () => { calm0 = calm1 = performance
 /* two quick taps on the same spot are one: the second must not answer, start or close what has only just appeared there */
 { let t0 = 0, x0 = 0, y0 = 0; document.addEventListener('click', e => { if (!e.detail) return; const t = performance.now(); if (t - calm0 < 1600 && t - calm1 < 700 && e.target.closest('.hand')) { calm1 = t; e.stopImmediatePropagation(); e.preventDefault(); return } if (t - t0 < 400 && Math.hypot(e.clientX - x0, e.clientY - y0) < 30) { e.stopImmediatePropagation(); e.preventDefault(); return } t0 = t; x0 = e.clientX; y0 = e.clientY }, true) }
 const relist = still => { if (busy()) now.slip++; home(now.v, still) };   /* the list shows the verse, so it counts as looking */
+/* on the day of a new version the page around this one can still be an older one (before 0.18). That one doesn't change the page in its frame, so this one does it itself */
+const knows = () => { try { return !!parent.MENU.step } catch (e) { return false } };
 const nokids = () => { const s = $('[data-kids] span'); if (s) s.textContent = lang === 'es' ? 'Este juego necesita señal la primera vez.' : 'This game needs a signal the first time.' };
 const leave = () => { bare(); run++; cancelAnimationFrame(loop); parent === window ? location.assign('./') : parent.postMessage({ memory: 'close', lang }, '*') };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-do]'), kids = e.target.closest('[data-kids]'), v = e.target.closest('[data-verse]'), g = e.target.closest('[data-game],[data-go-on]');
   if (v) { const S = $('.sc'), L = $$('[aria-current]', S); pick = rows[+v.dataset.verse]; L.forEach(x => x.removeAttribute('aria-current')); v.setAttribute('aria-current', 'true'); $('.card', S).outerHTML = cardOf(pick); $('.tiles', S).innerHTML = tiles(pick); S.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return $('[data-go-on]', S).focus({ preventScroll: true }) }
-  if (kids) return void (parent !== window ? parent.postMessage({ memory: 'kids' }, '*') : fetch('kids.html').then(r => { if (!r.ok) throw Error(r.status); location.replace('kids.html') }).catch(nokids));
+  if (kids) { const up = m => parent !== window && parent.postMessage({ memory: m }, '*'); if (parent !== window && knows()) return up('kids'); up('wait'); return void fetch('kids.html').then(r => { if (!r.ok) throw Error(r.status); location.replace('kids.html') }).catch(() => { up('stay'); nokids() }) }
   if (g) { const n = +g.dataset.game || stepOf(pick); open(n, pick); shut(); path = ['list', 'game']; return $('[data-do=start]')?.focus({ preventScroll: true }) } if (!b) return; const a = b.dataset.do;
   if (a === 'start') play(); if (a === 'verses') relist()
   if (a === 'close') shut(); if (a === 'quit') leave(); if (a === 'again') { open(now.n, now.v); if (now.G.quick) play() } if (a === 'nextgame') open(next(now.n), now.v); if (a === 'nextverse') { const x = after(now.v); open(stepOf(x), x) }

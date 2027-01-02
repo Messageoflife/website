@@ -3,6 +3,7 @@
    Nothing is sold here: with a link a product's button leads to the online store, without one it writes an email to the church.
    Without 3D everything works from the list: a still picture, the words and the button. */
 window.STORE = window.STORE || (() => {
+  const BACK = window.BACK || { step() {}, done() {}, at() {} };      // back.js
   const T = window.THREE, { lin, mix, cl, sm } = THINGS, GOODS = THINGS.list, N = GOODS.length, LOOP = N > 6, SOON = !!CHURCH.shopSoon && !CHURCH.shop && !GOODS.some(g => g.link), calm = PAGE.calm, root = document.documentElement, full = MENU.full;
   const $ = s => full.querySelector(s), es = () => root.lang === 'es', say = (a, b) => es() ? a : b, P2 = (a, b) => pair([a, b]), name = g => say(g.title.es, g.title.en || g.title.es), out = x => 1 - (1 - cl(x)) ** 3, both = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - (2 - 2 * x) ** 3 / 2 }, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   /* S: the room with its stage (null = not built, or no 3D). held: the product in your hand. listed: the list is open. flat: no 3D, so the list is all there is */

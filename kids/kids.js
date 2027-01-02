@@ -125,7 +125,10 @@ async function play(i, kind) {
 }
 
 /* inside the site memory.js brings the other games back */
-const leave = () => { keep(); VOICE.stop(); VOICE.loud('auto'); if (!BACK) return; parent === window ? location.replace(BACK) : parent.postMessage({ memory: 'games' }, '*') };
+/* on the day of a new version the page around this one can still be an older one (before 0.18). That one doesn't change the page in its frame, so this one does it itself */
+const knows = () => { try { return !!parent.MENU.step } catch (e) { return false } };
+const leave = () => { keep(); VOICE.stop(); VOICE.loud('auto'); if (!BACK) return; if (parent === window) return location.replace(BACK); if (knows()) return parent.postMessage({ memory: 'games' }, '*');
+  parent.postMessage({ memory: 'wait' }, '*'); fetch(BACK).then(r => { if (!r.ok) throw Error(r.status); location.replace(BACK) }).catch(() => parent.postMessage({ memory: 'lost' }, '*')) };
 app.addEventListener('pointerdown', e => { VOICE.wake(); if (e.target.closest('button') || S.mode !== 'play') return; e.preventDefault(); S.down = true; S.hold = .42; flap() });
 ['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, () => { S.down = false }));
 document.addEventListener('click', e => { const p = e.target.closest('[data-play]'), d = e.target.closest('[data-do]'); VOICE.wake(); if (p) return void play(KEEP.at, p.dataset.play); if (!d) return; const a = d.dataset.do; if (a === 'quit') leave(); if (a === 'home') home(); if (a === 'lang') { lang = L('en', 'es'); keep(); home() } });

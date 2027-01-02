@@ -60,7 +60,7 @@ window.READER = (() => {
      A tap skips the trip. With less motion, or where 3D can't run, the page opens right away. near: the book already stands in front */
   let trip = null, shelfUp = null, coming = null;
   async function go(r, from = -1, el, near) {
-    if (trip) return; if (full.classList.contains('on')) MENU.step('read'); if (calm || !SHELF.can()) return openRead(r, from, el);      // for Back the chapter counts from the tap on
+    if (trip) return; if (full.classList.contains('on') && MENU.step) MENU.step('read'); if (calm || !SHELF.can()) return openRead(r, from, el);      // for Back the chapter counts from the tap on
     const text = BIBLE.load(root.lang, r.b), here = view === 'start' && ROOM3D.s && ROOM3D.s.live, page = view === 'read'; text.catch(() => {});
     if (!here) { const up = new Promise(ok => { shelfUp = ok }); openStart(el, page ? ' page' : '', null, 'read'); trip = { up } } else trip = { up: Promise.resolve() };
     const me = trip, n = turnNo, stop = new Promise(ok => { me.stop = ok }); full.classList.remove('typing'); full.classList.add('leaving', 'trip'); const a = document.activeElement; if (a && a.blur) a.blur();

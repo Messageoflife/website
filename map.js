@@ -3,6 +3,7 @@
    map.json is still on its way, the address is a plain link and nothing here runs. Where the church stands is `spot` in church.js; empty, there is no flight.
    map.json: real streets and interstates (US Geological Survey, public domain). Lengths in it are km east and north of the middle of town. */
 window.MAP = (() => {
+  const BACK = window.BACK || { step() {}, done() {}, at() {} };      // back.js
   const MS = 3000, HOLD = 350, RISE = 1150, EARTH = 6371, LAT0 = 35.8456, LNG0 = -86.3903, D2R = Math.PI / 180, $ = s => document.querySelector(s), root = document.documentElement, body = document.body, L = k => WORDS[k][root.lang === 'es' ? 0 : 1];
   const at0 = CHURCH.spot && CHURCH.spot.street === CHURCH.street && CHURCH.spot.at || [], spot = at0.length === 2 ? [(at0[1] - LNG0) * D2R * Math.cos(LAT0 * D2R) * EARTH, (at0[0] - LAT0) * D2R * EARTH] : null, STREET = (CHURCH.street || '').replace(/^\s*\d+\S*\s+/, '');
   /* An iPhone opens another app only within about half a second of a tap. Google Maps would come as a page in the browser after the flight; Apple Maps has an address of its own (maps:)

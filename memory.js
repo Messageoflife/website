@@ -3,6 +3,7 @@
    MEMORY.open({ verse: { r: ['Juan 3:16', 'John 3:16'], es: 'the whole verse', en: 'the whole verse' } }) any other one.
    The verse may also be a promise of one. Until it is there the games show that they are waiting. If it fails, they close and say why. */
 const MEMORY = (() => {
+  const BACK = window.BACK || { step() {}, done() {}, at() {} };      // back.js
   const root = document.documentElement, body = document.body, box = document.createElement('div'); let frame, held = [], back, verse, first, late, on = false, n = 0, turns = 0;
   const x = document.createElement('button'); x.type = 'button'; x.className = 'shut'; x.onclick = () => close(chosen());   // the way out while the games are on their way
   box.id = 'memory'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); body.append(box);
@@ -40,6 +41,7 @@ const MEMORY = (() => {
     /* whoever comes back from the children's game finds the first screen, in the language chosen there */
     if (what === 'ready') { const k = n, f = frame.contentWindow; verse.then(v => { if (!on || k !== n || f !== frame.contentWindow) return; edges(); f.postMessage({ memory: 'open', verse: v, lang: first && root.lang }, '*'); first = false; verse = Promise.resolve(null); show(); frame.focus({ preventScroll: true }) }, () => {}) }
     if (what === 'deep') inside(e.data.n); if (what === 'kids') turn('kids.html', 1); if (what === 'games') turn('memorize.html', 0);
+    if (what === 'wait') watch(); if (what === 'stay') show();      // games from before 0.18, still in the phone's memory: they change the page in the frame themselves
     if (what === 'lost') lost(); if (what === 'close') close(e.data.lang);
   });
   addEventListener('resize', () => on && edges());

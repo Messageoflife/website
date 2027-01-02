@@ -1,8 +1,9 @@
 /* The phone's Back: the swipe from the edge in Safari, the Back button on Android and on a computer. It closes what is open over the page, one step at a time, and leaves the site only when nothing is open.
    Whatever opens says BACK.step(kind, name, undo). Whatever closes says BACK.done(kind), or BACK.done(kind, name) for one step of it. undo() is what Back then does: it goes back to what was there before.
    Each step is one entry in the browser's history, and history.state.step counts them. The address stays the same. Opening the same step again goes back to it, so the way back never gets long.
+   On the day of a new version the page on the phone can still be an older one without this file, while the files it fetches later are new already. So they all do without BACK too (see the first lines of menu.js, map.js, memory.js and store/store.js).
    Two rules, or Back skips or leaves: a step is said right after the tap that asks for it (Safari and Chrome pass over entries that came without a tap), and never in answer to Back itself. */
-const BACK = (() => {
+window.BACK = (() => {
   const root = document.documentElement, depth = () => (history.state && history.state.step) || 0; let steps = [], asked = false, going = 0, late = false, away = false, seen = depth();
   /* the history follows what is open. It waits while the page is out of sight, because then the phone may be on its way to another page */
   function follow() {
