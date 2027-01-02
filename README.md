@@ -11,6 +11,7 @@ Everything the church may need to change is in one file, [`church.js`](church.js
 3. Raise the number after `version`, for example from `'1.3'` to `'1.4'`. Phones keep a copy of the site for when there is no signal, and this number is what tells them to fetch the new one.
 4. Tap **Commit changes**.
 5. Wait a few minutes, open the site, and check that the new number shows at the bottom of the last screen.
+6. Put a new time, address or phone number into the church's listing on Google Maps too, the same day. The listing is separate from this site, and many people see only the listing.
 
 An empty value (`''`) or an empty list (`[]`) is left out of the page, so never fill a gap with a guess.
 
@@ -32,7 +33,7 @@ The Bible is Reina-Valera 1909 and the King James Version, both free for everyon
 
 Change `street`, `city`, `state` and `zip` in `church.js`, and also `spot`. A tap on the address flies over the streets of Murfreesboro to that spot before the map opens: Apple Maps on an iPhone or iPad, Google Maps everywhere else. In `spot`, write the street once more after `street`, and after `at` the place of the building. To find it, hold your finger on the building in Google Maps: the two numbers that come up, such as 35.8742 and -86.4915, go there. While the two streets are not the same, the address opens Google Maps at once, without the flight. So a forgotten `spot` never shows a wrong place.
 
-`map.json` holds the streets of Murfreesboro only. If the church leaves the town, write `spot: null`. The streets come from the US Geological Survey and are free for everyone to use.
+`map.json` holds the streets of Murfreesboro only. If the church leaves the town, write `spot: null`, and change Murfreesboro in the first lines of `index.html`. The picture `img/share.jpg` names the town too. The streets come from the US Geological Survey and are free for everyone to use.
 
 ## Change 'Your first visit' and 'Who we are'
 
@@ -47,6 +48,17 @@ They are in [`memory/verses.js`](memory/verses.js), each one with its book, chap
 `kids.html` is the game for children who can't read yet. Its voice is a computer voice, one file for each verse and language in `kids/voice/`. Each file holds the parts of the verse, then where it is written, then "Amen". To use a person's voice, record the same words, save them under the same name and write the new times in [`kids/verses.js`](kids/verses.js). Raise `version` in `church.js` afterwards, as above, and also the number in `voice-1` in [`sw.js`](sw.js). Otherwise phones that already have the old voice keep it.
 
 A new verse also needs the names of its two sound files in the list `VOICES` in [`sw.js`](sw.js), and a file that you delete has to come out of that list. Otherwise the verse has no voice when there is no signal.
+
+## What Google reads
+
+`find.js` tells search engines the name, the address, the phone number and the times of the services. It takes them from `church.js` when the page opens, so there is nothing to change in it. Google can take some weeks to notice a new time.
+
+- Write one day and one time in each line of `services`, such as `7:00 PM`. Anything else still shows on the page, but the hours are then left out for search engines.
+- `lasts` is how many minutes a service lasts at most. Search engines work out the end of the service from it. If the services become longer or shorter, change `lasts` and also the answer under `first`.
+- The title of the page stands in the first lines of `index.html`.
+- `sitemap.xml` names the one page that Google should show. The games stay out of it, because they don't say when and where the church meets.
+
+To see what Google reads, put the address of the site into the [Rich Results Test](https://search.google.com/test/rich-results).
 
 ## Everything here is public
 
@@ -67,4 +79,4 @@ In this folder, run `python3 -m http.server` and open <http://localhost:8000>. O
 
 ## Move it to another host
 
-Copy all the files except `CNAME` and `.nojekyll`, which only GitHub uses, to any host that serves plain files over HTTPS. Every path inside the site is relative, so it works at the top of a domain or in a folder. The address that people share is `site` in `church.js`, and `index.html` names it in the lines for the share picture (`og:url` and `og:image`).
+Copy all the files except `CNAME` and `.nojekyll`, which only GitHub uses, to any host that serves plain files over HTTPS. Every path inside the site is relative, so it works at the top of a domain or in a folder. The address that people share is `site` in `church.js`. It also stands in several of the first lines of `index.html`, in `robots.txt` and in `sitemap.xml`.

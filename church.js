@@ -5,11 +5,12 @@ const CHURCH = {
   version:   '0.15',
   site:      'https://messageoflife.church/',
 
-  /* the services, in the order of the week. doors: when the doors open. It shows on 'Your first visit', and may be left out */
+  /* the services, in the order of the week. doors: when the doors open. It shows on 'Your first visit', and may be left out. One day and one time in each line, with AM or PM; a second service on the same day gets a line of its own */
   services: [
     { day: { es: 'Domingo',   en: 'Sunday' },    time: '10:30 AM', doors: '10:00 AM' },
     { day: { es: 'Miércoles', en: 'Wednesday' }, time: '7:00 PM' }
   ],
+  lasts:     105,    // how many minutes a service lasts at most. Only search engines get it, as the end of the service; 0 leaves the end out. Visitors read the answer to 'How long a service lasts', under 'first': change both together
   /* what else happens every week at the church. It shows on Events, under 'Every week', in order of day and time together with the services */
   weekly: [
     { day: { es: 'Domingo',   en: 'Sunday' },    time: '9:00 – 10:00 AM', what: { es: 'Estudio bíblico', en: 'Bible study' } },
