@@ -31,12 +31,15 @@ window.BACK = (() => {
   /* back from another page or another app. Also the start: after a reload nothing is open any more, and the entries of before are taken back. Both may come, in either order, but only the first one may ask:
      that's why what was still under way is forgotten when the page goes away, not when it comes back */
   const here = () => { if (!document.hidden) away = false; seen = depth(); soon() }; addEventListener('pageshow', here); document.addEventListener('visibilitychange', here); addEventListener('pagehide', () => { clearTimeout(going); going = 0 });
-  addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (a && !e.defaultPrevented && navigator.onLine !== false && !a.hasAttribute('download') && /^http/.test(a.href) && a.href.split('#')[0] !== location.href.split('#')[0]) away = true });
+  /* does this tap on the link a lead away from this page? Not without signal, and not with Ctrl, Cmd or Shift, which open another tab */
+  const leads = (e, a) => navigator.onLine !== false && !(e.ctrlKey || e.metaKey || e.shiftKey) && !a.hasAttribute('download') && /^http/.test(a.href) && a.href.split('#')[0] !== location.href.split('#')[0];
+  addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (a && !e.defaultPrevented && leads(e, a)) away = true });
 
   return {
     step(kind, name, undo) { const i = steps.findIndex(s => s.kind === kind && s.name === name); steps = i < 0 ? [...steps, { kind, name, undo }] : steps.filter((s, k) => k <= i || s.kind !== kind); soon() },
     /* link: it closes because a link was tapped. The history then keeps still until the next step, or it would call off the page that is being opened */
     done(kind, name, link) { const n = steps.length; steps = steps.filter(s => s.kind !== kind || name && s.name !== name); if (steps.length === n) return; if (link) late = true; else soon() },
+    leads, /* the other page was called off */ stay() { away = false; soon() },
     /* the step of this kind that is open now */
     at: kind => { const s = steps.filter(s => s.kind === kind).pop(); return s ? s.name : '' }, get steps() { return steps.map(s => s.kind + ' ' + s.name) }
   };

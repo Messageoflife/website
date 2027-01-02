@@ -3,7 +3,7 @@
    MEMORY.open({ verse: { r: ['Juan 3:16', 'John 3:16'], es: 'the whole verse', en: 'the whole verse' } }) any other one.
    The verse may also be a promise of one. Until it is there the games show that they are waiting. If it fails, they close and say why. */
 const MEMORY = (() => {
-  const BACK = window.BACK || { step() {}, done() {}, at() {} };      // back.js
+  const BACK = window.BACK || { step() {}, done() {} };      // back.js
   const root = document.documentElement, body = document.body, box = document.createElement('div'); let frame, held = [], back, verse, first, late, on = false, n = 0, turns = 0;
   const x = document.createElement('button'); x.type = 'button'; x.className = 'shut'; x.onclick = () => close(chosen());   // the way out while the games are on their way
   box.id = 'memory'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); body.append(box);
