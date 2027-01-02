@@ -4,11 +4,13 @@
    The verse may also be a promise of one. Until it is there the games show that they are waiting. If it fails, they close and say why. */
 const MEMORY = (() => {
   const root = document.documentElement, body = document.body, box = document.createElement('div'); let frame, held = [], back, verse, first, late, on = false, n = 0;
-  const x = document.createElement('button'); x.type = 'button'; x.className = 'shut'; x.onclick = () => close();   // the way out while the games are on their way
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'shut'; x.onclick = () => close(chosen());   // the way out while the games are on their way
   box.id = 'memory'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); body.append(box);
 
   /* the edges of the phone (its clock, its home line) count inside the games too, but not in the panel on a computer */
   const edges = () => { try { const all = box.offsetWidth < innerWidth, css = getComputedStyle(box), to = frame.contentDocument.documentElement.style; for (const k of ['--st', '--sb']) to.setProperty(k, all ? '0px' : css.getPropertyValue(k)) } catch (e) {} };
+  /* the language they chose in there: the games say it on their page, and while one is on its way to the next only the phone knows it */
+  const chosen = () => { try { return box.classList.contains('ready') ? frame.contentDocument.documentElement.lang : !first && localStorage.getItem('lang') } catch (e) {} };
   /* a page that doesn't arrive would leave an empty screen with no way out */
   const lost = () => { close(); MENU.toast('needsignal') }, watch = () => { clearTimeout(late); box.classList.remove('ready', 'live'); late = setTimeout(lost, 15000) };
   /* the games slide in under the finger: for a moment they don't feel it, or the second tap of a double tap would press what is there */
@@ -32,7 +34,7 @@ const MEMORY = (() => {
   });
   addEventListener('resize', () => on && edges());
   /* while the games are open, the page below hears no keys */
-  addEventListener('keydown', e => { if (!on) return; e.stopImmediatePropagation(); if (e.key === 'Escape') close(box.classList.contains('ready') && frame.contentDocument?.documentElement.lang) }, true);
+  addEventListener('keydown', e => { if (!on) return; e.stopImmediatePropagation(); if (e.key === 'Escape') close(chosen()) }, true);
   /* the voice of the children's game comes onto the phone by itself, after everything else, as the Bible does */
   const c = navigator.connection; if ('serviceWorker' in navigator && !(c && c.saveData)) navigator.serviceWorker.ready.then(r => setTimeout(() => r.active && r.active.postMessage('voices'), 4000)).catch(() => {});
   return { open, close };

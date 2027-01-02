@@ -11,7 +11,7 @@ const ICO = { home: ico('<path d="M4 11 12 4l8 7v8.500h-5.500V14h-5v5.500H4z"/>'
 const HAND = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 31V12.500a5 5 0 0 1 10 0V27l14 3.500c4 1 5.500 3.500 5 7.500l-2 13c-.6 4-3 6-7 6H31c-3 0-5-1-7-3.500L13.500 41c-2.500-3.500 1.500-8 5.500-5.500z" fill="#FFE2C6" stroke="#13213F" stroke-width="3" stroke-linejoin="round"/></svg>';
 
 /* two quick taps on the same spot are one. A child who keeps tapping the small house must not land on the arrow that stands there on the next screen */
-{ let t0 = -1e9, x0 = 0, y0 = 0; document.addEventListener('click', e => { if (!e.detail) return; const t = performance.now(), again = t - t0 < 700 && Math.hypot(e.clientX - x0, e.clientY - y0) < 30; t0 = t; x0 = e.clientX; y0 = e.clientY; if (again) { e.stopImmediatePropagation(); e.preventDefault() } }, true) }
+{ let t0 = -1e9, x0 = 0, y0 = 0; document.addEventListener('click', e => { if (!e.detail || !e.target.closest('button')) return; const t = performance.now(), again = t - t0 < 700 && Math.hypot(e.clientX - x0, e.clientY - y0) < 30; t0 = t; x0 = e.clientX; y0 = e.clientY; if (again) { e.stopImmediatePropagation(); e.preventDefault() } }, true) }
 /* the phone is locked, in another app, or on its side under the sign that says so: no voice, and nothing moves on */
 const SIDE = matchMedia('(orientation:landscape) and (max-height:480px) and (pointer:coarse)'), away = () => document.hidden || SIDE.matches;
 
@@ -105,7 +105,7 @@ function home() {
 
 /* ---------- a verse ---------- */
 async function play(i, kind) {
-  const my = home(), v = KIDS[i], n = v[lang].length, cue = v.cue[lang], pics = v.pic[lang], alive = () => my === run, wait = ms => new Promise(r => setTimeout(r, ms)); pics.forEach(FACE); VOICE.wake(); VOICE.load(v.id);
+  const my = home(), v = KIDS[i], n = v[lang].length, cue = v.cue[lang], pics = v.pic[lang], alive = () => my === run, wait = ms => new Promise(r => { let l = 0; const f = n => { if (l && !SIDE.matches) ms -= Math.min(50, n - l); l = n; ms > 0 ? requestAnimationFrame(f) : r() }; requestAnimationFrame(f) }); pics.forEach(FACE); VOICE.wake(); VOICE.load(v.id);
   Object.assign(S, { mode: 'play', kind, pace: S.speed * .6, y: S.h * .46, v: 0, quiet: 0 }); KEEP.at = i; keep();
   ui.innerHTML = `<div class="top"><button type="button" class="round small" data-do="home">${ICO.home}<span class="sr">${L('Salir', 'Leave')}</span></button></div><div class="aloud"><b>${L('Sin sonido. Léele tú:', 'No sound. Read it aloud:')}</b> ${v[lang].join(' ')} <i>${L(...v.r)}</i></div>`;
   /* a verse of two parts is heard twice on the way, so every verse has three or four stars */

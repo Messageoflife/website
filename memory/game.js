@@ -103,7 +103,7 @@ function open(n, v, l) {
   const s = streak(); c.hand.innerHTML = `<div class="start">${week()}${s ? `<p class="str">${days(s)}</p>` : ''}<button type="button" class="gold" data-do="start">${T('Ya lo leí, a jugar', 'I read it, let’s play')}</button></div>`;
   c.fx = G.scene ? G.scene(el, c) || {} : {}; c.fit();
   letters0(lang).then(() => c.alive() && c.fit());
-  let last = 0, under = false; const tick = t => { if (!c.alive()) return; const s = !!$('.sheet.on'); if (!s || !under) c.fx.tick?.(t / 1000, Math.min(.05, (t - last) / 1000 || .016)); under = s; last = t; if (!calm) loop = requestAnimationFrame(tick) }; if (c.fx.tick) { c.redraw = () => calm && tick(performance.now()); loop = requestAnimationFrame(tick) }
+  let last = 0, under = false; const tick = t => { if (!c.alive()) return; const s = !!$('.sheet.on'); if (calm || !s || !under) c.fx.tick?.(t / 1000, Math.min(.05, (t - last) / 1000 || .016)); under = s; last = t; if (!calm) loop = requestAnimationFrame(tick) }; if (c.fx.tick) { c.redraw = () => calm && tick(performance.now()); loop = requestAnimationFrame(tick) }
   document.title = (lang === 'es' ? 'Memoriza: ' : 'Memorize: ') + v.r[lang === 'es' ? 0 : 1];
 }
 function fly(from, to) {
@@ -260,7 +260,7 @@ document.addEventListener('click', e => {
   if (a === 'peek') now.peek?.()
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') return $('.sheet') && busy() ? shut() : leave(); if (e.metaKey || e.ctrlKey || e.altKey || $('.sheet')) return; if (now?.type && /^[a-zñáéíóú\d]$/i.test(e.key)) { e.preventDefault(); now.type(flat(e.key)) } });
-addEventListener('resize', () => { if (!now) return; (now.sized || []).forEach(f => f()); now.pack(); now.fit(); now.fx.size?.(); now.redraw?.() });
+addEventListener('resize', () => { if (!now) return; (now.sized || []).forEach(f => f()); now.pack(); const q = $('.bank.pb, .bank.mix', now.hand); if (q) slim(q, $$('.tile:not(.num)', q)); now.fit(); now.fx.size?.(); now.redraw?.() });
 const bare = () => { $('.sheet')?.remove(); root.inert = false; since = 0 };
 /* the time stands still while the phone is put away */
 { let gone = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { gone = Date.now(); return } const ms = gone ? Date.now() - gone : 0; gone = 0; if (!now || !ms) return; if (now.t0 && !since) now.t0 += ms }) }

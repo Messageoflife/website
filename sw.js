@@ -8,8 +8,10 @@ const NAME = 'church-' + CHURCH.version, FILES = ["./", "base.js", "bible.css", 
 const VOICE = 'voice-1', VOICES = ["kids/voice/1jn4-en.mp3", "kids/voice/1jn4-es.mp3", "kids/voice/gen1-en.mp3", "kids/voice/gen1-es.mp3", "kids/voice/jn10-en.mp3", "kids/voice/jn10-es.mp3", "kids/voice/ps119-en.mp3", "kids/voice/ps119-es.mp3", "kids/voice/ps23-en.mp3", "kids/voice/ps23-es.mp3"];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))).then(() => Promise.all([CHURCH.zelleCode, CHURCH.leader && CHURCH.leader.photo].filter(Boolean).map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {}))))).then(() => self.skipWaiting())));
-/* memory.js asks for the voices once the page stands, so they never hold up the page or a new version. What is there already stays */
-self.addEventListener('message', e => { if (e.data === 'voices') e.waitUntil(caches.open(VOICE).then(c => Promise.all(VOICES.map(async f => await c.match(f) || c.add(new Request(f, { cache: 'no-cache' })).catch(() => {}))))) });
+/* memory.js asks for the voices once the page stands, so they never hold up the page. What is there already stays.
+   A new version can only take over when this one has nothing left to do, so as soon as one comes the waiting ends, even if a voice hangs */
+self.addEventListener('message', e => { if (e.data !== 'voices') return; const g = self.registration, newer = new Promise(r => { if (g.installing || g.waiting) r(); g.addEventListener('updatefound', r) });
+  e.waitUntil(Promise.race([newer, caches.open(VOICE).then(c => Promise.all(VOICES.map(async f => await c.match(f) || c.add(new Request(f, { cache: 'no-cache' })).catch(() => {}))))])) });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(n => n.startsWith('church-') && n !== NAME || n.startsWith('bible-') && n !== BIBLE.copy || n.startsWith('voice-') && n !== VOICE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(self.registration.scope) || q.headers.has('range')) return;
