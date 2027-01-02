@@ -48,6 +48,12 @@ They are in [`memory/verses.js`](memory/verses.js), each one with its book, chap
 
 A new verse also needs the names of its two sound files in the list `VOICES` in [`sw.js`](sw.js), and a file that you delete has to come out of that list. Otherwise the verse has no voice when there is no signal.
 
+## The store
+
+The twelve products in the store are examples with "Coming soon". They are the list `goods` in `church.js`, one entry for each product. Take an entry out and that product is gone. Leave at least one: with an empty list the store is not in the menu, even when `shop` has an address.
+
+When the church has an online store, put its address in `shop`. "Coming soon" then goes away and every product's button opens that store. A product can also have its own address in `link`. Nobody ever pays on this site. Raise `version` in `church.js` afterwards, as above.
+
 ## Everything here is public
 
 Anyone can read this repository, including old versions of every file. Keep out passwords, keys, private details, and photos of children without a parent's permission.
