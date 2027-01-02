@@ -46,7 +46,7 @@ window.STORE = window.STORE || (() => {
   }
   const scrap = m => { for (const k in m) if (m[k] && m[k].isTexture && m[k].userData_own) m[k].dispose(); m.dispose() };
   /* menu.js: the store was closed. The last picture stays until the page has faded out */
-  const off = () => { if (!full.classList.contains('store')) return; visit++; place = at(); cancelAnimationFrame(raf); clearTimeout(later); later = setTimeout(end, 360); held = -1; listed = flat = false };
+  const off = () => { if (!full.classList.contains('store')) return; BACK.done('store'); visit++; place = at(); cancelAnimationFrame(raf); clearTimeout(later); later = setTimeout(end, 360); held = -1; listed = flat = false };
 
   /* ---------- the room: a dark floor, the round stages in a ring, the lamp, its beam and the dust in it ---------- */
   function begin(i) {
@@ -97,13 +97,13 @@ window.STORE = window.STORE || (() => {
   const use = () => { wake(); if (!used) { used = true; full.classList.add('used') } };
 
   /* ---------- the product in your hand: it leaves its stage and comes to you. Drag to turn it ---------- */
-  function take(i) {
-    if (held >= 0) return; held = i; color = 0; turned(); if (S) { const q = S.at + off1(i); if (calm || Math.abs(q - S.at) > 1.5) { S.at = q; S.vel = 0 } S.goal = q; drop(); const o = S.stages[i].o; color = o.userData.color; S.hero = THINGS.make(GOODS[i].id, color); S.hs.add(S.hero); o.visible = false; S.turn = { x: 0, y: 0, vx: 0 }; S.hi = i; use() }
+  function take(i, finger) {
+    const back = () => { if (held === i) BACK.step('store', 'held', () => shut()) }; if (held >= 0) return; held = i; finger ? setTimeout(back, 0) : back(); /* finger: it is just being lifted. Only a moment later Safari surely counts it as a tap, and a step needs one */ color = 0; turned(); if (S) { const q = S.at + off1(i); if (calm || Math.abs(q - S.at) > 1.5) { S.at = q; S.vel = 0 } S.goal = q; drop(); const o = S.stages[i].o; color = o.userData.color; S.hero = THINGS.make(GOODS[i].id, color); S.hs.add(S.hero); o.visible = false; S.turn = { x: 0, y: 0, vx: 0 }; S.hi = i; use() }
     sheet(); full.classList.add('held'); hush(true); setTimeout(() => { const h = $('.sheet3 h3'); if (h && held === i) { h.focus({ preventScroll: true }); full.scrollTop = 0 } /* iPhones before iOS 15 scroll to it all the same */ }, 60);
   }
   /* the copy in the hand goes, the one on the stage shows again */
   const drop = () => { if (!S || !S.hero) return; S.hs.remove(S.hero); S.hero.userData.inner.children.forEach(x => scrap(x.material)); S.hero = null; S.stages[S.hi].o.visible = true };
-  function shut(now) { if (held < 0) return; const i = held; held = -1; wake(); full.classList.remove('held'); hush(false); if (now && S) { S.open = 0; drop() } if (!now) { turned(); const b = $(listed ? `.gr [data-i="${i}"]` : '.nmb'); if (b) b.focus({ preventScroll: true }) } }
+  function shut(now) { if (held < 0) return; const i = held; held = -1; BACK.done('store', 'held'); wake(); full.classList.remove('held'); hush(false); if (now && S) { S.open = 0; drop() } if (!now) { turned(); const b = $(listed ? `.gr [data-i="${i}"]` : '.nmb'); if (b) b.focus({ preventScroll: true }) } }
   /* while you hold something, the page behind it can't be reached */
   const hush = on => { ['.bar0', '.sub', '.wds', '.lst'].forEach(s => { $(s).inert = on }); $('.sheet3').inert = !on };
   const P0 = T && V(), P1 = T && V(), K0 = T && V(), K1 = T && V(1, 1, 1), Q0 = T && new T.Quaternion(), Q1 = T && new T.Quaternion(), E = T && new T.Euler();
@@ -133,7 +133,7 @@ window.STORE = window.STORE || (() => {
   const UP = e => {
     const d = S && S.drag; if (!d || d.id !== e.pointerId) return; S.drag = null; wake(); const still = performance.now() - d.t > 90, tap = !d.axis && e.type === 'pointerup' && e.timeStamp - d.t0 < 800 && !again(d.t0); if (d.axis) moved = performance.now();
     if (d.held) { S.turn.on = false; if (still) S.turn.vx = 0; if (tap && S.hero && S.open > .9 && !hits(e.clientX, e.clientY, S.hero, .12)) shut(); return }      // a tap beside the product puts it back
-    if (!d.axis) { if (!tap || d.on) return; const i = pick(e.clientX, e.clientY); if (i >= 0) take(i); return } if (d.axis === 'y') return;
+    if (!d.axis) { if (!tap || d.on) return; const i = pick(e.clientX, e.clientY); if (i >= 0) take(i, true); return } if (d.axis === 'y') return;
     if (still) d.v = 0; S.vel = cl(d.v, -14, 14); let g = Math.round(S.at + S.vel * .16); const a = Math.round(d.at); if (g === a && Math.abs(e.clientX - d.x0) > 34) g = a + (e.clientX < d.x0 ? 1 : -1); S.goal = LOOP ? g : cl(g, 0, N - 1);
   };
   /* a trackpad goes on sending for a second after the swipe: once a swipe has moved a product, what comes right after it and isn't clearly stronger belongs to it */
@@ -146,7 +146,8 @@ window.STORE = window.STORE || (() => {
   /* ---------- the words: the product in the middle, the list, and the sheet of the product in your hand ---------- */
   function words(force) { const i = at(); if (S.shown === i && !force) return; S.shown = i; const b = $('.nmb'); b.innerHTML = `<b>${pair(GOODS[i].title)}</b><small>${i + 1} / ${N}</small>`; $('.wds>.sr').textContent = name(GOODS[i]); if (!LOOP) { $('[data-st=prev]').disabled = !i; $('[data-st=next]').disabled = i === N - 1 } }
   const label = () => { const b = $('.every'); b.innerHTML = `${ICON[listed ? 'shop' : 'all']}<b>${listed ? P2('De uno en uno', 'One at a time') : P2('Ver todo', 'See all')}</b>`; b.hidden = flat };
-  function list(on) { if (on !== listed) turned(); listed = on; $('.lst').hidden = !on; full.classList.toggle('listed', on); $('.stg').inert = on; label(); wake(); if (!on) last = 0 }
+  function list(on) { if (on !== listed) turned(); listed = on; if (on && !flat) BACK.step('store', 'list', tidy); else BACK.done('store', 'list'); $('.lst').hidden = !on; full.classList.toggle('listed', on); $('.stg').inert = on; label(); wake(); if (!on) last = 0 }
+  const tidy = () => { list(false); $('.every').focus({ preventScroll: true }) };
   function sheet() {
     const i = held, g = GOODS[i], c = g.colors, link = g.link || CHURCH.shop, s = $('.sheet3');
     s.innerHTML = `${S ? '' : `<img src="store/pics/${g.id}.webp" alt="" width="340" height="340">`}<div class="hd"><div>${link ? '' : `<span class="pro">${pair('comingsoon')}</span>`}<h3 tabindex="-1">${pair(g.title)}</h3></div>${ring('shut', 'close', 'Cerrar', 'Close')}</div><p>${pair(g.about)}</p>${S && c.length > 1 ? `<div class="sw" role="group" aria-label="${say('Colores', 'Colors')}">${c.map((q, k) => `<button type="button" data-st="color" data-k="${k}" aria-pressed="${k === color}"><i style="background:${q[3] || q[1]}"></i><span class="sr">${pair(q[0])}</span></button>`).join('')}<b class="cn">${pair(c[color][0])}</b></div>` : ''}${link ? `<a class="gold" href="${link}" rel="noopener">${ICON.out}<b>${g.link ? P2('Comprar', 'Buy') : P2('Abrir la tienda', 'Open the store')}</b></a>` : `${CHURCH.info ? `<a class="gold" href="${mail(g)}">${ICON.contact}<b>${P2('Me gusta', 'I like this one')}</b></a>` : ''}<small>${P2(`Es un ejemplo: todavía no está a la venta y puede cambiar.${CHURCH.info ? ' El botón abre un correo para la iglesia.' : ''}`, `This is an example: it’s not for sale yet and may change.${CHURCH.info ? ' The button opens an email to the church.' : ''}`)}</small>`}`; s.setAttribute('aria-label', name(g));
@@ -170,7 +171,7 @@ window.STORE = window.STORE || (() => {
   /* Escape goes one step back, before menu.js hears it and closes the page */
   addEventListener('keydown', e => {
     if (!full.classList.contains('store') || !full.classList.contains('on')) return; wake(); const stop = () => { e.stopImmediatePropagation(); e.preventDefault() };
-    if (e.key === 'Escape') { if (held >= 0) { stop(); shut() } else if (listed && !flat) { stop(); list(false); $('.every').focus({ preventScroll: true }) } } else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.altKey && !e.ctrlKey && !e.metaKey && S && !listed) { const d = e.key === 'ArrowRight' ? 1 : -1; if (held >= 0) { S.turn.y += d * .5; stop() } else { stop(); go(Math.round(S.goal) + d) } }
+    if (e.key === 'Escape') { if (held >= 0) { stop(); shut() } else if (listed && !flat) { stop(); tidy() } } else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.altKey && !e.ctrlKey && !e.metaKey && S && !listed) { const d = e.key === 'ArrowRight' ? 1 : -1; if (held >= 0) { S.turn.y += d * .5; stop() } else { stop(); go(Math.round(S.goal) + d) } }
   }, true);
   window.__store = { get S() { return S }, get held() { return held }, get flat() { return flat }, get listed() { return listed }, at, go, take, shut, step, get gl() { return gl } };      // for tests
   return { open, off };

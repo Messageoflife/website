@@ -3,7 +3,7 @@
    map.json is still on its way, the address is a plain link and nothing here runs. Where the church stands is `spot` in church.js; empty, there is no flight.
    map.json: real streets and interstates (US Geological Survey, public domain). Lengths in it are km east and north of the middle of town. */
 window.MAP = (() => {
-  const MS = 3000, HOLD = 350, BACK = 1150, EARTH = 6371, LAT0 = 35.8456, LNG0 = -86.3903, D2R = Math.PI / 180, $ = s => document.querySelector(s), root = document.documentElement, body = document.body, L = k => WORDS[k][root.lang === 'es' ? 0 : 1];
+  const MS = 3000, HOLD = 350, RISE = 1150, EARTH = 6371, LAT0 = 35.8456, LNG0 = -86.3903, D2R = Math.PI / 180, $ = s => document.querySelector(s), root = document.documentElement, body = document.body, L = k => WORDS[k][root.lang === 'es' ? 0 : 1];
   const at0 = CHURCH.spot && CHURCH.spot.street === CHURCH.street && CHURCH.spot.at || [], spot = at0.length === 2 ? [(at0[1] - LNG0) * D2R * Math.cos(LAT0 * D2R) * EARTH, (at0[0] - LAT0) * D2R * EARTH] : null, STREET = (CHURCH.street || '').replace(/^\s*\d+\S*\s+/, '');
   /* An iPhone opens another app only within about half a second of a tap. Google Maps would come as a page in the browser after the flight; Apple Maps has an address of its own (maps:)
      that may also be opened later, without a tap. So the flight ends in Apple Maps on iPhone and iPad and in Google Maps everywhere else, and a link to Google Maps stays there */
@@ -84,24 +84,24 @@ window.MAP = (() => {
     box = document.createElement('div'); box.id = 'fly'; box.className = 'ui'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', L('directions'));
     const link = `href="${GOAL}" rel="noopener"`, one = CHURCH.street || CHURCH.city, two = CHURCH.street ? TOWN : '';
     box.innerHTML = `<a class="all" ${link} tabindex="-1" aria-hidden="true"></a><button type="button" class="shut">${ICON.close}<span class="sr">${pair('close')}</span></button><div class="low"><p class="names" aria-hidden="true"><b>Tennessee</b><b>${CHURCH.city}</b><b class="end">${one}<small>${two}</small></b></p><p class="sr">${one}, ${two}</p><a class="gold" ${link}><u></u>${ICON.visit}<b>${pair(APPLE ? 'openapple' : 'openmap')}</b></a><p class="say" role="status"><span>${pair('mapnow')}</span></p>${APPLE ? `<a class="or" href="${LINKS.directions}" rel="noopener">${pair('orgoogle')}</a>` : ''}</div>`;
-    body.append(box); void box.offsetWidth; box.classList.add('on'); body.classList.add('fly-on'); $('#world').inert = true; box.querySelector('.gold').focus({ preventScroll: true });
+    BACK.step('map', 'map', back); body.append(box); void box.offsetWidth; box.classList.add('on'); body.classList.add('fly-on'); $('#world').inert = true; box.querySelector('.gold').focus({ preventScroll: true });
     box.querySelector('.shut').onclick = e => { e.stopPropagation(); back() }; box.oncontextmenu = e => { if (e.target.closest('.all')) e.preventDefault() }; const t0 = performance.now(); let hand = -1e4; box.addEventListener('click', e => { const a = e.target.closest('a'), now = performance.now(); if (!a) return; if (now - t0 < 450 || e.isTrusted && now - hand < 800) return e.preventDefault(); if (e.isTrusted) hand = now; left(APPLE && !a.matches('.or')) });      // the second half of a double tap is not a wish to skip, and two quick taps open one map
   }
   const tell = k => { if (box) box.querySelector('.say').innerHTML = `<span>${pair(k)}</span>` };
   /* Google Maps has been asked for, by a tap or at the end of the flight. If this page is still here after a while, it says what to do.
      On a real iPhone the map came only after a tap on the button (in the private preview), so there it says so sooner; a page that loads gets its time */
   function left(app) { if (!on) return; on.sent = true; if (navigator.onLine === false) return tell('needsignal'); tell('mapgo'); clearTimeout(on.late); on.late = setTimeout(() => on && tell('mapnot'), app ? 1800 : 5000) }
-  const clean = () => { if (!box) return; const q = box; box = null; q.classList.remove('on'); q.inert = true; body.classList.remove('fly-on'); $('#world').inert = false; setTimeout(() => q.remove(), 320) };
+  const clean = () => { if (!box) return; const q = box; box = null; BACK.done('map'); q.classList.remove('on'); q.inert = true; body.classList.remove('fly-on'); $('#world').inert = false; setTimeout(() => q.remove(), 320) };
   /* the end, back at the stop with the address */
   function done() { const o = on; if (!o) return; on = null; clearTimeout(o.late); clearTimeout(o.safe); clean(); show(false); PAGE.surface(); const a = $('[data-stop=visit] [data-f=address] a'); if (a) a.focus({ preventScroll: true }) }
-  function back() { if (!on || on.dir < 0) return; on.dir = -1; clearTimeout(on.safe); clearTimeout(on.late); clean(); on.safe = setTimeout(done, BACK + 1500); if (on.sent && !APPLE) window.stop() }      // X also calls off a Google Maps that is still on its way
+  function back() { if (!on || on.dir < 0) return; on.dir = -1; clearTimeout(on.safe); clearTimeout(on.late); clean(); on.safe = setTimeout(done, RISE + 1500); if (on.sent && !APPLE) window.stop() }      // X also calls off a Google Maps that is still on its way
   function arrive() { const o = on; if (!o || o.sent || o.dir < 0) return; if (X) o.p = 1; box.classList.add('there'); const all = box.querySelector('.all'); if (all) all.remove(); box.querySelector('.gold').click() }
 
   const thin = () => !!(navigator.connection && navigator.connection.saveData), can = () => !!(!none && (X || !thin()) && PAGE.step && !PAGE.calm && !on && navigator.onLine !== false);
   function fly(a, o) {
     if (!can()) return false; const d = { p: 0, dir: 1, words: 1, wait: 0, n: 0, age: 0, sent: false,
       step(ms) { if (this.n++ < 2) ms = Math.min(ms, 17); this.age += ms; if (!X && this.dir > 0) { if (none || this.none || this.age > 2500) arrive() }      // the streets are still on their way: the words and the button are there already
-        else if (this.dir < 0) { this.p -= ms / BACK; if (this.p <= 0) { this.p = 0; done() } } else if (this.p < 1) this.p = Math.min(1, this.p + ms / MS); else if (this.wait < HOLD && (this.wait += ms) >= HOLD) arrive(); this.words = 1 - Math.max(seg(this.p, 0, .07), this.dir > 0 ? seg(this.age, 0, 210) : 0); if (box) { const e = ease(this.p), k = e < .40 ? 0 : e < .76 ? 1 : 2; if (k !== this.k) { this.k = k; box.querySelectorAll('.names b').forEach((b, i) => b.classList.toggle('on', i === k)) } box.style.setProperty('--p', this.p.toFixed(4)) } },
+        else if (this.dir < 0) { this.p -= ms / RISE; if (this.p <= 0) { this.p = 0; done() } } else if (this.p < 1) this.p = Math.min(1, this.p + ms / MS); else if (this.wait < HOLD && (this.wait += ms) >= HOLD) arrive(); this.words = 1 - Math.max(seg(this.p, 0, .07), this.dir > 0 ? seg(this.age, 0, 210) : 0); if (box) { const e = ease(this.p), k = e < .40 ? 0 : e < .76 ? 1 : 2; if (k !== this.k) { this.k = k; box.querySelectorAll('.names b').forEach((b, i) => b.classList.toggle('on', i === k)) } box.style.setProperty('--p', this.p.toFixed(4)) } },
       play(w, P) { frame(w, P, this.p) }, off() { const o = on; on = null; clearTimeout(o && o.safe); clearTimeout(o && o.late); clean() } };
     if (!PAGE.dive(d, o)) return false; on = d; open(); fetchIt();
     d.safe = setTimeout(() => { if (on === d && d.dir > 0 && !d.sent) arrive() }, MS + HOLD + 4000);      // whatever happens to the picture, the map opens
