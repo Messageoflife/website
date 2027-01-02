@@ -114,8 +114,8 @@
   }
   /* the store ('Coming soon') is its own four files and its 3D products. Nothing of it is fetched before somebody opens it */
   let stock, more = ''; const fetchStore = () => stock || (stock = (async () => {
-    const own = n => `store/${n}${more}`, css = need('store.css', 'link', { rel: 'stylesheet', href: own('store.css') }), js = ['shapes.js', 'things.js', 'store.js']; css.catch(() => {});      // store.js comes last: STORE is there only when the rest is
-    js.forEach(n => got.has(n) || add('link', { rel: 'preload', as: 'script', href: own(n) }).catch(() => {})); for (const n of js) await need(n, 'script', { src: own(n) }); await css
+    const own = n => `store/${n}${more}`, css = need('store.css', 'link', { rel: 'stylesheet', href: own('store.css') }), js = ['shapes.js', 'things.js', 'store.js']; css.catch(() => {});      // store.js comes last: STORE is there only when the rest is, the style too
+    js.forEach(n => got.has(n) || add('link', { rel: 'preload', as: 'script', href: own(n) }).catch(() => {})); for (const n of js) { if (n === 'store.js') await css; await need(n, 'script', { src: own(n) }) }
   })().catch(e => { stock = null; throw e }));
   /* a download can die without a word. After 20 seconds it counts as failed, and the next tap asks under another address: under the same one it would wait for the dead one */
   const slow = () => new Promise((_, no) => setTimeout(() => { if (!window.STORE) { stock = null; more = '?' + Date.now() } no(Error('nothing came for 20 seconds')) }, 20000));
