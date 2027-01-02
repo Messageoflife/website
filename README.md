@@ -54,6 +54,12 @@ The twelve products in the store are examples with "Coming soon". They are the l
 
 When the church has an online store, put its address in `shop`. "Coming soon" then goes away and every product's button opens that store. A product can also have its own address in `link`. Nobody ever pays on this site. Raise `version` in `church.js` afterwards, as above.
 
+## Small groups
+
+"Small groups" in the menu opens a page with a circle of candles and "Coming soon". Its button writes an email to the address in `info`, so somebody has to answer there. Under the button stands the Bible study, taken from `weekly`.
+
+`groups` in `church.js` holds the sentence on that page (`tell`) and the switch: `soon: false` takes the page out of the menu. The page has no days, places or names yet. When the groups start, it needs them, and that is a change to [`groups/groups.js`](groups/groups.js), not only to `church.js`. Raise `version` in `church.js` afterwards, as above.
+
 ## Everything here is public
 
 Anyone can read this repository, including old versions of every file. Keep out passwords, keys, private details, and photos of children without a parent's permission.

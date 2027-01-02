@@ -1,7 +1,7 @@
 /* Every word of the menus and the screens, [Spanish, English], and the first thing that runs: it puts the church's details on the page. */
 const DRAFT = document.documentElement.hasAttribute('data-draft'), SITE = CHURCH.site.replace(/^https?:\/\/|\/$/g, '');
 const WORDS = {
-  home: ['Inicio', 'Home'], visit: ['Visítanos', 'Visit'], sermons: ['Prédicas', 'Sermons'], pdfs: ['Prédicas en PDF', 'Sermon PDFs'], bible: ['Biblia', 'Bible'], memory: ['Memoriza', 'Memorize'], learnit: ['Memorizar', 'Memorize'], events: ['Eventos', 'Events'], give: ['Ofrendar', 'Give'], shop: ['Tienda', 'Store'], contact: ['Oración y contacto', 'Prayer and contact'], app: ['App en tu teléfono', 'App on your phone'],
+  home: ['Inicio', 'Home'], visit: ['Visítanos', 'Visit'], sermons: ['Prédicas', 'Sermons'], pdfs: ['Prédicas en PDF', 'Sermon PDFs'], bible: ['Biblia', 'Bible'], memory: ['Memoriza', 'Memorize'], learnit: ['Memorizar', 'Memorize'], events: ['Eventos', 'Events'], groups: ['Grupos pequeños', 'Small groups'], give: ['Ofrendar', 'Give'], shop: ['Tienda', 'Store'], contact: ['Oración y contacto', 'Prayer and contact'], app: ['App en tu teléfono', 'App on your phone'],
   first: ['Tu primera visita', 'Your first visit'], who: ['Quiénes somos', 'Who we are'], where: ['Dónde', 'Where'], doors: ['Para el servicio abrimos a las', 'Doors open for the service at'], believe: ['Lo que creemos', 'What we believe'], questions: ['¿Tienes una pregunta?', 'Have a question?'], topastor: ['Escríbele al pastor', 'Write to the pastor'],
   menu: ['Menú', 'Menu'], comingsoon: ['Muy pronto', 'Coming soon'], close: ['Cerrar', 'Close'], ask: ['¿Oramos<br>por ti?', 'Can we pray<br>for you?'], reach: ['Contacto', 'Contact'], sample: ['Ejemplo', 'Sample'],
   directions: ['Cómo llegar', 'Directions'], openmap: ['Abrir Google Maps', 'Open Google Maps'], openapple: ['Abrir Mapas', 'Open Maps'], orgoogle: ['O con Google Maps', 'Or with Google Maps'], mapnow: ['Toca la pantalla para abrirlo ya', 'Tap the screen to open it now'], mapgo: ['Abriendo el mapa…', 'Opening the map…'], mapnot: ['¿No se abrió? Toca el botón.', 'Did it not open? Tap the button.'], call: ['Llámanos', 'Call us'], whatsapp: ['WhatsApp', 'WhatsApp'], pray: ['Pide oración', 'Ask for prayer'], share: ['Comparte', 'Share'],
@@ -14,6 +14,7 @@ const WORDS = {
   needsignal: ['Esto necesita conexión a internet.', 'This needs an internet connection.'],
   nowa: ['Aquí se abre WhatsApp. Falta el número de la iglesia.', 'This opens WhatsApp. The church’s number is still missing.'], nogive: ['Aquí se abre la página de la compañía de pagos. Falta el enlace.', 'This opens the payment company’s page. The link is still missing.'], nosample: ['Esto es solo un ejemplo.', 'This is only a sample.'],
   /* the store */
+  nogroups: ['La página de los grupos no se pudo abrir. Revisa la conexión y toca otra vez.', 'The page of the groups could not be opened. Check the connection and tap again.'],
   nostore: ['La tienda no se pudo abrir. Revisa la conexión y toca otra vez.', 'The store could not be opened. Check the connection and tap again.'],
   /* the verse of the day, and keeping the app */
   peace: ['Paz para hoy', 'Peace for today'], bibles: ['Reina-Valera 1909', 'King James Version'], chapter: ['Leer el capítulo', 'Read the chapter'], pass: ['Compartir', 'Share'],

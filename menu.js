@@ -7,8 +7,8 @@
   const real = a => (a || []).filter(s => DRAFT || !s.sample), S = real(CHURCH.sermons), EVENTS = real(CHURCH.events), GOODS = real(CHURCH.goods), mine = s => s.pdf && (s.pdf[root.lang] || s.pdf.es || s.pdf.en);
   /* your first visit, and who we are: the questions that have an answer, the pastor, and what we believe */
   const said = o => !!o && !!(o.es || o.en), FIRST = (CHURCH.first || []).filter(q => said(q.tell)), LEADER = CHURCH.leader && CHURCH.leader.name ? CHURCH.leader : null, CREED = (CHURCH.believe || []).filter(said); ICON.first = ICON.visit; ICON.who = ICON.church;
-  const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ZELLE = CHURCH.zelleCode || CHURCH.zelle, SOON = { give: !!CHURCH.giveSoon && !LINKS.give && !ZELLE, shop: !!CHURCH.shopSoon && !LINKS.shop && !GOODS.some(g => g.link) }, has = { first: FIRST.length, visit: !FIRST.length, who: LEADER || CREED.length, sermons: DRAFT || S.length || LINKS.youtube, pdfs: S.some(mine), give: DRAFT || LINKS.give || ZELLE || SOON.give, shop: GOODS.length && (LINKS.shop || SOON.shop || GOODS.some(g => g.link)), app: !home, call: LINKS.call, whatsapp: DRAFT || LINKS.whatsapp, pray: LINKS.pray }, exists = k => !(k in has) || !!has[k];
-  const PLACES = ['first', 'visit', 'who', 'sermons', 'pdfs', 'bible', 'memory', 'events', 'give', 'shop', 'contact', 'app'].filter(exists), NOW = ['pray', 'whatsapp', 'call', 'directions', 'share'].filter(exists);
+  const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ZELLE = CHURCH.zelleCode || CHURCH.zelle, SOON = { give: !!CHURCH.giveSoon && !LINKS.give && !ZELLE, shop: !!CHURCH.shopSoon && !LINKS.shop && !GOODS.some(g => g.link), groups: !!CHURCH.groups && !!CHURCH.groups.soon }, has = { groups: SOON.groups, first: FIRST.length, visit: !FIRST.length, who: LEADER || CREED.length, sermons: DRAFT || S.length || LINKS.youtube, pdfs: S.some(mine), give: DRAFT || LINKS.give || ZELLE || SOON.give, shop: GOODS.length && (LINKS.shop || SOON.shop || GOODS.some(g => g.link)), app: !home, call: LINKS.call, whatsapp: DRAFT || LINKS.whatsapp, pray: LINKS.pray }, exists = k => !(k in has) || !!has[k];
+  const PLACES = ['first', 'visit', 'who', 'sermons', 'pdfs', 'bible', 'memory', 'events', 'groups', 'give', 'shop', 'contact', 'app'].filter(exists), NOW = ['pray', 'whatsapp', 'call', 'directions', 'share'].filter(exists);
   /* a button, or a real link when it leads out of the page */
   const go = (k, c, inner, more = '') => LINKS[k] && k !== 'give' && k !== 'shop' ? `<a class="${c}" data-go="${k}" href="${LINKS[k]}" rel="noopener"${more}>${inner}</a>` : `<button type="button" class="${c}" data-go="${k}"${more}>${inner}</button>`;
   const mark = k => SOON[k] ? `<em class="mark">${B('comingsoon')}</em>` : '', it = (k, word = k) => go(k, 'it', `${mark(k)}<i>${ICON[k]}</i><b>${B(word)}</b>`), px = n => Math.round(n * Math.min(3, devicePixelRatio || 1));
@@ -39,7 +39,7 @@
   let bell; const toast = k => { const t = $('#toast'); t.innerHTML = B(k); t.classList.add('on'); clearTimeout(bell); bell = setTimeout(() => t.classList.remove('on'), 3600) };
   function act(k, el) {
     if (k === 'dial') return setDial(!dial); if (k === 'menu') return openMenu(el); if (k === 'close') { opens(); return roomOn ? closeRoom() : fullOn ? closeFull() : shut() } if (k === 'send') return send(); if (k === 'copy') return copy(); if (k === 'memory') return learn(el); if (k === 'sendday') return send(DAY.words());
-    if (k === 'verse') { setDial(false); return openFull('today', el, DAY.view(), L('peace')) } if (k === 'bible') return openBible(el); if (k === 'shop') return openStore(el); if (k === 'chapter') return openBible(el, DAY.now().r[0]); if (k === 'notnow') { DAY.later(); const q = $('.inv'); if (q) q.classList.add('gone'); return } if (k === 'keep') { const f = fback; closeFull(true); return openRoom('app', f) }
+    if (k === 'verse') { setDial(false); return openFull('today', el, DAY.view(), L('peace')) } if (k === 'bible') return openBible(el); if (k === 'shop') return openStore(el); if (k === 'groups') return openGroups(el); if (k === 'chapter') return openBible(el, DAY.now().r[0]); if (k === 'notnow') { DAY.later(); const q = $('.inv'); if (q) q.classList.add('gone'); return } if (k === 'keep') { const f = fback; closeFull(true); return openRoom('app', f) }
     if (k === 'home') { ball.turn(2, 1500, true); tapped = true; const was = menuOn; shut(true); return void setTimeout(() => PAGE.go(0, { ...ball.at(), force: 1 }), was ? 60 : 0) }
     if (k === 'visit' || k === 'contact') { const m = mid(el); tapped = true; shut(true); return void setTimeout(() => PAGE.go(AT(k), { ...m, fx: 1 }), 40) }
     const from = el && el.closest('.dial') ? $('.up') : el; setDial(false); if (k === 'whatsapp') return toast('nowa'); if (k.startsWith('no')) return toast(k); if (ROOM[k]) openRoom(k, from);
@@ -95,7 +95,7 @@
     const was = fullOn; full.className = 'ui ' + k; full.innerHTML = html; full.setAttribute('aria-label', name); opens(); fullOn = k; if (!was) { fback = el; full.hidden = false; void full.offsetWidth } full.classList.add('on'); body.classList.add('full-on'); veil(); if (menuOn) menu.inert = true; else inert(true); const x = $('[data-go=close]', full); if (x) x.focus({ preventScroll: true });
   }
   function closeFull(now) {
-    if (!fullOn) return; fullOn = ''; full.classList.remove('on'); menu.inert = false; if (!menuOn) inert(false); body.classList.remove('full-on'); if (redo) { redo = false; PAGE.relay() } veil(); if (window.READER) READER.off(); if (window.STORE) STORE.off(); setTimeout(() => { if (!fullOn) { full.hidden = true; full.innerHTML = '' } }, now ? 0 : 340); if (fback && !now && fback.isConnected) fback.focus({ preventScroll: true });
+    if (!fullOn) return; fullOn = ''; full.classList.remove('on'); menu.inert = false; if (!menuOn) inert(false); body.classList.remove('full-on'); if (redo) { redo = false; PAGE.relay() } veil(); if (window.READER) READER.off(); if (window.STORE) STORE.off(); if (window.GROUPS) GROUPS.off(); setTimeout(() => { if (!fullOn) { full.hidden = true; full.innerHTML = '' } }, now ? 0 : 340); if (fback && !now && fback.isConnected) fback.focus({ preventScroll: true });
   }
   /* the Bible is its own six files. They are fetched a little after the page has come to rest, or as soon as somebody opens it.
      The scripts run one after the other. If one doesn't arrive, the next tap goes on from there */
@@ -119,6 +119,15 @@
   function openStore(el) {
     setDial(false); if (window.STORE) return STORE.open(el); openFull('store wait', el, `<div class="bar0"><h2>${B('shop')}</h2><button type="button" class="ring" data-go="close">${ICON.close}<span class="sr">${B('close')}</span></button></div><u></u>`, L('shop'));
     return Promise.race([fetchStore(), slow()]).then(() => { if (fullOn === 'store wait') STORE.open(el) }).catch(e => { console.info('Store:', e.message); if (fullOn !== 'store wait') return; closeFull(); toast('nostore') });
+  }
+  /* small groups ('Coming soon') are three files of their own, in the same way */
+  let circle, anew = ''; const fetchGroups = () => circle || (circle = (async () => {
+    const own = n => `groups/${n}${anew}`, css = need('groups.css', 'link', { rel: 'stylesheet', href: own('groups.css') }); css.catch(() => {}); add('link', { rel: 'preload', as: 'script', href: own('groups.js') }).catch(() => {}); await need('candles.js', 'script', { src: own('candles.js') }); await css; await need('groups.js', 'script', { src: own('groups.js') });
+  })().catch(e => { circle = null; throw e }));
+  function openGroups(el) {
+    setDial(false); if (window.GROUPS) return GROUPS.open(el); openFull('groups wait', el, `<div class="bar0"><h2>${B('groups')}</h2><button type="button" class="ring" data-go="close">${ICON.close}<span class="sr">${B('close')}</span></button></div><u></u>`, L('groups'));
+    const late = new Promise((_, no) => setTimeout(() => { if (!window.GROUPS) { circle = null; anew = '?' + Date.now() } no(Error('nothing came for 20 seconds')) }, 20000));
+    return Promise.race([fetchGroups(), late]).then(() => { if (fullOn === 'groups wait') GROUPS.open(el) }).catch(e => { console.info('Small groups:', e.message); if (fullOn !== 'groups wait') return; closeFull(); toast('nogroups') });
   }
 
   /* ---------- passing the link on ---------- */

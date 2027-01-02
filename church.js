@@ -59,6 +59,9 @@ const CHURCH = {
   shop:      '',     // link to the online store
   shopSoon:  true,   // while that link is missing: true shows the store with 'Coming soon', false hides it. With a link, here or on a product below, this does nothing
 
+  /* small groups, while the church gets them ready: the page with the candles. soon: true shows it in the menu with 'Coming soon', false hides it. tell: the sentence on that page */
+  groups: { soon: true, tell: { es: 'Pocas personas, una Biblia abierta y tiempo para orar juntos.', en: 'A few people, an open Bible and time to pray together.' } },
+
   /* this week's sermon in the Bible: its title and its verses, the way people say them. Numbers as in the Spanish Bible. Without verses ([]) the Bible leaves this part out */
   week: { title: { es: 'Una esperanza', en: 'One Hope' }, verses: ['Lucas 1:26-38', 'Lucas 1:35', 'Mateo 1:21-23', 'Juan 1:14', 'Romanos 15:13', 'Hebreos 10:23'] },
 
