@@ -2,7 +2,7 @@
    It lives in #full, like the Bible (menu.js opens and closes that). The products and their links are in church.js (goods, shop), their shapes and colors in things.js.
    Nothing is sold here: with a link a product's button leads to the online store, without one it writes an email to the church.
    Without 3D everything works from the list: a still picture, the words and the button. */
-window.STORE = (() => {
+window.STORE = window.STORE || (() => {
   const T = window.THREE, { lin, mix, cl, sm } = THINGS, GOODS = THINGS.list, N = GOODS.length, LOOP = N > 6, SOON = !!CHURCH.shopSoon && !CHURCH.shop && !GOODS.some(g => g.link), calm = PAGE.calm, root = document.documentElement, full = MENU.full;
   const $ = s => full.querySelector(s), es = () => root.lang === 'es', say = (a, b) => es() ? a : b, P2 = (a, b) => pair([a, b]), name = g => say(g.title.es, g.title.en || g.title.es), out = x => 1 - (1 - cl(x)) ** 3, both = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - (2 - 2 * x) ** 3 / 2 }, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   /* S: the room with its stage (null = not built, or no 3D). held: the product in your hand. listed: the list is open. flat: no 3D, so the list is all there is */
@@ -12,16 +12,16 @@ window.STORE = (() => {
   /* ---------- what is on the page ---------- */
   const ring = (k, icon, a, b, more = '') => `<button type="button" class="ring" data-st="${k}" aria-label="${say(a, b)}"${more}>${ICON[icon]}</button>`;
   const head = () => `<div class="bar0"><h2>${pair('shop')}</h2><button type="button" class="tl" data-st="lang"><span class="t" lang="es"><span lang="en">English</span></span><span class="t" lang="en"><span lang="es">Español</span></span></button><button type="button" class="ring" data-go="close">${ICON.close}<span class="sr">${pair('close')}</span></button></div>`;
-  const view = () => `<div class="stg"><canvas class="cv" aria-hidden="true"></canvas><div class="sha"></div><div class="wds"><div class="ro">${ring('prev', 'prev', 'Producto anterior', 'Previous product')}<button type="button" class="nmb" data-st="look"></button>${ring('next', 'next', 'Producto siguiente', 'Next product')}</div><p class="hint">${P2('Desliza para ver más. Toca para verlo de cerca.', 'Swipe to see more. Tap to look closer.')}</p><span class="sr" aria-live="polite"></span></div></div>
+  const view = () => `${head()}<div class="sub">${SOON ? `<span class="pro">${pair('comingsoon')}</span>` : ''}<button type="button" class="every" data-st="list"></button></div>
+    <div class="stg"><canvas class="cv" aria-hidden="true"></canvas><div class="sha"></div><div class="wds"><div class="ro">${ring('prev', 'prev', 'Producto anterior', 'Previous product')}<button type="button" class="nmb" data-st="look"></button>${ring('next', 'next', 'Producto siguiente', 'Next product')}</div><p class="hint">${P2('Desliza para ver más. Toca para verlo de cerca.', 'Swipe to see more. Tap to look closer.')}</p><span class="sr" aria-live="polite"></span></div></div>
     <div class="lst" hidden><div class="sc"><p class="why" hidden></p><div class="gr">${GOODS.map((g, i) => `<button type="button" data-st="one" data-i="${i}"><img src="store/pics/${g.id}.webp" alt="" width="340" height="340"><b>${pair(g.title)}</b></button>`).join('')}</div></div></div>
-    ${head()}<div class="sub">${SOON ? `<span class="pro">${pair('comingsoon')}</span>` : ''}<button type="button" class="every" data-st="list"></button></div>
     <p class="wt" role="status"><span>${P2('Abriendo la tienda…', 'Opening the store…')}</span><u><i></i></u></p><div class="dusk3" data-st="shut"></div><div class="sheet3" role="group" inert></div>`;
 
   function open(el) { clearTimeout(later); end(); visit++; flat = listed = used = false; held = -1; lost = 0; turned(); const w = navigator.serviceWorker; if (w && !w.controller) past = true; MENU.openFull('store', el, view(), say(...WORDS.shop)); $('.stg').addEventListener('wheel', WHEEL, { passive: false }); label(); raise(visit) }
   async function raise(n) {
     const bar = $('.wt i'), tell = p => { if (live(n) && bar) bar.style.transform = `scaleX(${p.toFixed(3)})` }; full.classList.add('opening'); $('.wds').inert = true;
     try { if (!T || PAGE.flat) throw Error('no 3D here'); await THINGS.load(tell).catch(e => { e.late = true; throw e }); if (!live(n)) return; if (!boot()) throw Error('no 3D here'); begin(place); full.classList.remove('opening'); if (held < 0) $('.wds').inert = false; keep(); THINGS.rest().then(() => { if (live(n) && S) { [...S.stages.map(s => s.o), S.hero].forEach(o => { if (o && o.userData.inner.children.some(x => !x.visible)) THINGS.paint(o, o.userData.color) }); wake() } }) }
-    catch (e) { if (live(n)) still(e.message, e.late) }
+    catch (e) { if (live(n) && !(gl && gl.getContext().isContextLost())) still(e.message, e.late) }      // a 3D that was just taken away comes back by itself, see taken
   }
   /* the very first visit to the site: the products were asked for before the offline copy was there to keep them (past), so they come once more through it */
   let past = false; const asked = new Set(), keep = () => { const w = navigator.serviceWorker; if (!past) return; const all = (flat ? [] : THINGS.files()).concat(GOODS.map(g => `store/pics/${g.id}.webp`)).filter(f => !asked.has(f) && asked.add(f)), again = () => all.forEach(f => fetch(f).catch(() => {})); w.controller ? again() : w.addEventListener('controllerchange', again, { once: true }) };
@@ -35,14 +35,14 @@ window.STORE = (() => {
   function boot() {
     const c = document.createElement('canvas'); c.className = 'cv'; c.setAttribute('aria-hidden', 'true'); $('.cv').replaceWith(c); const o = { antialias: true, alpha: false, powerPreference: 'high-performance' }, x = c.getContext('webgl2', o) || c.getContext('webgl', o); if (!x) return false;
     try { gl = new T.WebGLRenderer({ canvas: c, context: x, ...o }) } catch (e) { gl = null; return false }
-    gl.outputEncoding = T.sRGBEncoding; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = .98; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.autoClear = false; env = THINGS.room(gl); ratio = Math.min(2, devicePixelRatio || 1); slow = 0;
+    gl.outputEncoding = T.sRGBEncoding; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = .98; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.autoClear = false; ratio = Math.min(2, devicePixelRatio || 1); slow = 0;
     /* the phone took the 3D away (it does that to apps in the background): start over when somebody is looking. If it happens again and again, the list takes over */
-    c.addEventListener('webglcontextlost', taken); return true;
+    c.addEventListener('webglcontextlost', taken); env = THINGS.room(gl); return true;
   }
-  let gone = false, later = 0; const taken = e => { e.preventDefault(); const n = visit; gone = true; cancelAnimationFrame(raf); const again = () => { if (!live(n)) return; if (document.hidden) return void setTimeout(again, 1000); place = at(); shut(true); end(); if (++lost > 3) still('the phone stopped the 3D'); else raise(n) }; setTimeout(again, 400) };
+  let gone = false, later = 0, took = -1e9; const taken = e => { e.preventDefault(); const n = visit, now = performance.now(); gone = true; if (now - took > 20000) lost = 0; took = now; cancelAnimationFrame(raf); const again = () => { if (!live(n)) return; if (document.hidden) return void setTimeout(again, 1000); place = at(); shut(true); end(); if (++lost > 3) still('the phone stopped the 3D'); else raise(n) }; setTimeout(again, 400) };
   function end() {
     cancelAnimationFrame(raf); raf = 0; if (S) { S.ro.disconnect(); [S.scene, S.hs, S.ss].forEach(s => s.traverse(o => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach(scrap); if (o.shadow && o.shadow.map) o.shadow.map.dispose() })); S = null }
-    if (!gl) return; const g = gl; gl = null; g.domElement.removeEventListener('webglcontextlost', taken); THINGS.free(); env.dispose(); env = null; try { g.dispose(); if (!gone) g.forceContextLoss() } catch (e) {} gone = false;
+    if (!gl) return; const g = gl; gl = null; g.domElement.removeEventListener('webglcontextlost', taken); THINGS.free(); if (env) env.dispose(); env = null; try { g.dispose(); if (!gone) g.forceContextLoss() } catch (e) {} gone = false;
   }
   const scrap = m => { for (const k in m) if (m[k] && m[k].isTexture && m[k].userData_own) m[k].dispose(); m.dispose() };
   /* menu.js: the store was closed. The last picture stays until the page has faded out */
@@ -127,7 +127,7 @@ window.STORE = (() => {
   const DOWN = e => { const g = e.target.closest('.stg'); if (!S || !g || e.button > 0 || S.drag) return; wake(); S.drag = { g, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, at: S.at, t: performance.now(), t0: e.timeStamp, v: 0, held: held >= 0, on: e.target.closest('button') } };
   const MOVE = e => {
     const d = S && S.drag; if (!d || d.id !== e.pointerId) return; const dx = e.clientX - d.x, now = performance.now(), dt = Math.max(.004, (now - d.t) / 1000); wake();
-    if (!d.axis) { const ax = Math.abs(e.clientX - d.x0), ay = Math.abs(e.clientY - d.y0); if (Math.max(ax, ay) < 8) return; d.axis = d.held || ax >= ay ? 'x' : 'y'; d.g.setPointerCapture(e.pointerId); if (d.axis === 'x') use() }
+    if (!d.axis) { const ax = Math.abs(e.clientX - d.x0), ay = Math.abs(e.clientY - d.y0); if (Math.max(ax, ay) < (d.on ? 15 : 8)) return; d.axis = d.held || ax >= ay ? 'x' : 'y'; d.g.setPointerCapture(e.pointerId); if (d.axis === 'x') use() }
     if (d.held) { const q = S.turn; q.on = true; q.y += dx * .011; q.x = cl(q.x + (e.clientY - d.y) * .006, -.9, .9); q.vx = mix(q.vx, dx * .011 / dt, .4) } else if (d.axis === 'x') { const px = Math.min(S.W, 620) * .62, n = S.at - dx / px; S.at = !LOOP && (n < 0 || n > N - 1) ? S.at - dx / px * .3 : n; d.v = mix(d.v, -dx / px / dt, .45) } d.x = e.clientX; d.y = e.clientY; d.t = now;
   };
   const UP = e => {
@@ -170,7 +170,7 @@ window.STORE = (() => {
   /* Escape goes one step back, before menu.js hears it and closes the page */
   addEventListener('keydown', e => {
     if (!full.classList.contains('store') || !full.classList.contains('on')) return; wake(); const stop = () => { e.stopImmediatePropagation(); e.preventDefault() };
-    if (e.key === 'Escape') { if (held >= 0) { stop(); shut() } else if (listed && !flat) { stop(); list(false); $('.every').focus({ preventScroll: true }) } } else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && S && !listed) { const d = e.key === 'ArrowRight' ? 1 : -1; if (held >= 0) { S.turn.y += d * .5; stop() } else { stop(); go(Math.round(S.goal) + d) } }
+    if (e.key === 'Escape') { if (held >= 0) { stop(); shut() } else if (listed && !flat) { stop(); list(false); $('.every').focus({ preventScroll: true }) } } else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.altKey && !e.ctrlKey && !e.metaKey && S && !listed) { const d = e.key === 'ArrowRight' ? 1 : -1; if (held >= 0) { S.turn.y += d * .5; stop() } else { stop(); go(Math.round(S.goal) + d) } }
   }, true);
   window.__store = { get S() { return S }, get held() { return held }, get flat() { return flat }, get listed() { return listed }, at, go, take, shut, step, get gl() { return gl } };      // for tests
   return { open, off };

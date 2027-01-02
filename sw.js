@@ -17,7 +17,8 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Pro
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(self.registration.scope) || q.headers.has('range')) return;
   const own = /\/b\/[a-z]+\d+\.json$/.test(u.pathname) ? BIBLE.copy : /\/kids\/voice\/[^/]+\.mp3$/.test(u.pathname) ? VOICE : /\/store\/(goods\.bin$|prints\/|pics\/)/.test(u.pathname) ? STORE : '';
-  if (own) return e.respondWith(caches.open(own).then(async c => await c.match(q, { ignoreSearch: true }) || fetch(q, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(q, r.clone()).catch(() => {}); return r })));
+  /* a phone that is full may refuse the copy: then the file comes from the network */
+  if (own) return e.respondWith(caches.open(own).catch(() => null).then(async c => c && await c.match(q, { ignoreSearch: true }).catch(() => null) || fetch(q, { cache: 'no-cache' }).then(r => { if (c && r.ok) c.put(q, r.clone()).catch(() => {}); return r })));
   const page = q.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(u.pathname.replace(/index\.html$/, ''));
   e.respondWith(caches.open(NAME).then(async c => {
     const have = await c.match(page ? './' : q, { ignoreSearch: true }); if (have) return have;

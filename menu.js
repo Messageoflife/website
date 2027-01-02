@@ -38,7 +38,7 @@
   const mid = el => { const r = el && el.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height * .55, r: r.width * .34 } : {} };
   let bell; const toast = k => { const t = $('#toast'); t.innerHTML = B(k); t.classList.add('on'); clearTimeout(bell); bell = setTimeout(() => t.classList.remove('on'), 3600) };
   function act(k, el) {
-    if (k === 'dial') return setDial(!dial); if (k === 'menu') return openMenu(el); if (k === 'close') return roomOn ? closeRoom() : fullOn ? closeFull() : shut(); if (k === 'send') return send(); if (k === 'copy') return copy(); if (k === 'memory') return learn(el); if (k === 'sendday') return send(DAY.words());
+    if (k === 'dial') return setDial(!dial); if (k === 'menu') return openMenu(el); if (k === 'close') { opens(); return roomOn ? closeRoom() : fullOn ? closeFull() : shut() } if (k === 'send') return send(); if (k === 'copy') return copy(); if (k === 'memory') return learn(el); if (k === 'sendday') return send(DAY.words());
     if (k === 'verse') { setDial(false); return openFull('today', el, DAY.view(), L('peace')) } if (k === 'bible') return openBible(el); if (k === 'shop') return openStore(el); if (k === 'chapter') return openBible(el, DAY.now().r[0]); if (k === 'notnow') { DAY.later(); const q = $('.inv'); if (q) q.classList.add('gone'); return } if (k === 'keep') { const f = fback; closeFull(true); return openRoom('app', f) }
     if (k === 'home') { ball.turn(2, 1500, true); tapped = true; const was = menuOn; shut(true); return void setTimeout(() => PAGE.go(0, { ...ball.at(), force: 1 }), was ? 60 : 0) }
     if (k === 'visit' || k === 'contact') { const m = mid(el); tapped = true; shut(true); return void setTimeout(() => PAGE.go(AT(k), { ...m, fx: 1 }), 40) }
@@ -110,10 +110,15 @@
     return fetchBible().then(() => { busy = false; clearTimeout(late); if (fullOn === 'bib wait') READER.open(el, at); else if (!shown && !fullOn && !menuOn && !roomOn) enter() /* whoever closed the page that waits has changed their mind */ }).catch(e => { busy = false; clearTimeout(late); console.info('Bible:', e.message); if (fullOn === 'bib wait') closeFull(); toast('nobible') });
   }
   /* the store ('Coming soon') is its own four files and its 3D products. Nothing of it is fetched before somebody opens it */
-  let stock; const fetchStore = () => stock || (stock = Promise.all([add('link', { rel: 'stylesheet', href: 'store/store.css' }), ...['shapes', 'things'].map(n => add('script', { src: `store/${n}.js`, async: false }))]).then(() => add('script', { src: 'store/store.js' })).catch(e => { stock = null; throw e }));      // store.js comes last: STORE is there only when the rest is
+  let stock, more = ''; const fetchStore = () => stock || (stock = (async () => {
+    const own = n => `store/${n}${more}`, css = need('store.css', 'link', { rel: 'stylesheet', href: own('store.css') }), js = ['shapes.js', 'things.js', 'store.js']; css.catch(() => {});      // store.js comes last: STORE is there only when the rest is
+    js.forEach(n => got.has(n) || add('link', { rel: 'preload', as: 'script', href: own(n) }).catch(() => {})); for (const n of js) await need(n, 'script', { src: own(n) }); await css
+  })().catch(e => { stock = null; throw e }));
+  /* a download can die without a word. After 20 seconds it counts as failed, and the next tap asks under another address: under the same one it would wait for the dead one */
+  const slow = () => new Promise((_, no) => setTimeout(() => { if (!window.STORE) { stock = null; more = '?' + Date.now() } no(Error('nothing came for 20 seconds')) }, 20000));
   function openStore(el) {
     setDial(false); if (window.STORE) return STORE.open(el); openFull('store wait', el, `<div class="bar0"><h2>${B('shop')}</h2><button type="button" class="ring" data-go="close">${ICON.close}<span class="sr">${B('close')}</span></button></div><u></u>`, L('shop'));
-    return Promise.race([fetchStore(), new Promise((_, no) => setTimeout(() => no(Error('nothing came for 20 seconds')), 20000))]).then(() => { if (fullOn === 'store wait') STORE.open(el) }).catch(e => { console.info('Store:', e.message); if (fullOn !== 'store wait') return; closeFull(); toast('nostore') });
+    return Promise.race([fetchStore(), slow()]).then(() => { if (fullOn === 'store wait') STORE.open(el) }).catch(e => { console.info('Store:', e.message); if (fullOn !== 'store wait') return; closeFull(); toast('nostore') });
   }
 
   /* ---------- passing the link on ---------- */
