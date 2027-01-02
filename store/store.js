@@ -7,7 +7,7 @@ window.STORE = (() => {
   const $ = s => full.querySelector(s), es = () => root.lang === 'es', say = (a, b) => es() ? a : b, P2 = (a, b) => pair([a, b]), name = g => say(g.title.es, g.title.en || g.title.es), out = x => 1 - (1 - cl(x)) ** 3, both = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - (2 - 2 * x) ** 3 / 2 }, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   /* S: the room with its stage (null = not built, or no 3D). held: the product in your hand. listed: the list is open. flat: no 3D, so the list is all there is */
   let S = null, gl = null, env = null, raf = 0, last = 0, idle = 0, slow = 0, ratio = 1, held = -1, color = 0, opened = 0, listed = false, flat = false, visit = 0, place = 0, lost = 0, used = false;
-  const turned = () => { opened = performance.now() - tapped < 1500 ? tapped : performance.now() }, live = n => n === visit && full.classList.contains('store') && full.classList.contains('on'), wake = () => { idle = 0 };
+  const turned = () => { const d = performance.now() - heard; opened = d < 1500 ? tapped : tapped + d }, live = n => n === visit && full.classList.contains('store') && full.classList.contains('on'), wake = () => { idle = 0 };
 
   /* ---------- what is on the page ---------- */
   const ring = (k, icon, a, b, more = '') => `<button type="button" class="ring" data-st="${k}" aria-label="${say(a, b)}"${more}>${ICON[icon]}</button>`;
@@ -117,8 +117,9 @@ window.STORE = (() => {
 
   /* ---------- the finger ---------- */
   /* the second half of a double tap must not press what the first half has just brought: the store itself, a product, the page behind it, the list. So for half a second after such a change a tap does nothing.
-     It counts from the tap, not from now: the phone can have been busy in between */
-  let tapped = 0; ['click', 'pointerup'].forEach(k => addEventListener(k, e => { tapped = e.timeStamp }, true)); const again = t => t - opened < 500;
+     It counts from the tap, not from now: the phone can have been busy in between. And only with the taps' own clock: in Safari it can drift away from performance.now() (WebKit 217099),
+     and then a second tap would get through, or no tap at all */
+  let tapped = 0, heard = 0; ['click', 'pointerup'].forEach(k => addEventListener(k, e => { tapped = e.timeStamp; heard = performance.now() }, true)); const again = t => Math.abs(t - opened) < 500;
   ['click', 'mousedown'].forEach(k => full.addEventListener(k, e => { if (e.detail && full.classList.contains('store') && again(e.timeStamp)) { e.preventDefault(); e.stopPropagation() } }, true));      // mousedown would take the focus away
   const ray = T && new T.Raycaster(), box = T && new T.Box3(), pt = T && V(); let moved = -1e4;
   const hits = (x, y, o, more) => { const r = full.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((x - r.left) / S.W * 2 - 1, 1 - (y - r.top) / S.H * 2), S.cam); box.makeEmpty(); o.updateWorldMatrix(true, true); o.userData.inner.children.forEach(m => box.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld))); return ray.ray.intersectBox(box.expandByScalar(more), pt) ? pt.distanceTo(ray.ray.origin) : 0 };
