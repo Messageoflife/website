@@ -20,15 +20,15 @@ window.STORE = (() => {
   function open(el) { clearTimeout(later); end(); visit++; flat = listed = used = false; held = -1; lost = 0; turned(); const w = navigator.serviceWorker; if (w && !w.controller) past = true; MENU.openFull('store', el, view(), say(...WORDS.shop)); $('.stg').addEventListener('wheel', WHEEL, { passive: false }); label(); raise(visit) }
   async function raise(n) {
     const bar = $('.wt i'), tell = p => { if (live(n) && bar) bar.style.transform = `scaleX(${p.toFixed(3)})` }; full.classList.add('opening'); $('.wds').inert = true;
-    try { if (!T || PAGE.flat) throw Error('no 3D here'); await THINGS.load(tell).catch(e => { e.late = true; throw e }); if (!live(n)) return; if (!boot()) throw Error('no 3D here'); begin(place); full.classList.remove('opening'); if (held < 0) $('.wds').inert = false; keep(); THINGS.rest().then(() => { if (live(n) && S) { S.stages.forEach(({ o }) => { if (o.userData.inner.children.some(x => !x.visible)) THINGS.paint(o, o.userData.color) }); wake() } }) }
+    try { if (!T || PAGE.flat) throw Error('no 3D here'); await THINGS.load(tell).catch(e => { e.late = true; throw e }); if (!live(n)) return; if (!boot()) throw Error('no 3D here'); begin(place); full.classList.remove('opening'); if (held < 0) $('.wds').inert = false; keep(); THINGS.rest().then(() => { if (live(n) && S) { [...S.stages.map(s => s.o), S.hero].forEach(o => { if (o && o.userData.inner.children.some(x => !x.visible)) THINGS.paint(o, o.userData.color) }); wake() } }) }
     catch (e) { if (live(n)) still(e.message, e.late) }
   }
   /* the very first visit to the site: the products were asked for before the offline copy was there to keep them (past), so they come once more through it */
-  let past = false, asked = false; const keep = () => { const w = navigator.serviceWorker; if (asked || !past) return; asked = true; const again = () => THINGS.files().concat(GOODS.map(g => `store/pics/${g.id}.webp`)).forEach(f => fetch(f).catch(() => {})); w.controller ? again() : w.addEventListener('controllerchange', again, { once: true }) };
+  let past = false; const asked = new Set(), keep = () => { const w = navigator.serviceWorker; if (!past) return; const all = (flat ? [] : THINGS.files()).concat(GOODS.map(g => `store/pics/${g.id}.webp`)).filter(f => !asked.has(f) && asked.add(f)), again = () => all.forEach(f => fetch(f).catch(() => {})); w.controller ? again() : w.addEventListener('controllerchange', again, { once: true }) };
   /* no 3D: the list stays, with a product that is open from it, and it says why when there is a reason somebody can do something about */
   function still(why, late) {
     console.info('Store without 3D:', why); end(); flat = true; full.classList.remove('opening'); full.classList.add('no3d'); const p = $('.why'), off = navigator.onLine === false;
-    if (off || late) { p.innerHTML = off && !late ? P2('Sin conexión. Las fotos que falten se ven cuando abras la tienda con señal.', 'You are offline. Any missing pictures will show when you open the store with signal.') : off ? P2('Sin conexión. Los productos en 3D se guardan en tu teléfono la primera vez que los abres con señal.', 'You are offline. The 3D products are saved on your phone the first time you open them with signal.') : P2('Los productos en 3D no llegaron. Revisa la conexión y abre la tienda otra vez.', 'The 3D products did not arrive. Check the connection and open the store again.'); p.hidden = false } list(true);
+    if (off || late) { p.innerHTML = off && !late ? P2('Sin conexión. Las fotos que falten se ven cuando abras la tienda con señal.', 'You are offline. Any missing pictures will show when you open the store with signal.') : off ? P2('Sin conexión. Los productos en 3D se guardan en tu teléfono la primera vez que los abres con señal.', 'You are offline. The 3D products are saved on your phone the first time you open them with signal.') : P2('Los productos en 3D no llegaron. Revisa la conexión y abre la tienda otra vez.', 'The 3D products did not arrive. Check the connection and open the store again.'); p.hidden = false } list(true); if (!off) keep();
   }
 
   /* ---------- the 3D starts, and the memory goes back to the phone when the store closes ---------- */
@@ -136,7 +136,11 @@ window.STORE = (() => {
     if (!d.axis) { if (!tap || d.on) return; const i = pick(e.clientX, e.clientY); if (i >= 0) take(i); return } if (d.axis === 'y') return;
     if (still) d.v = 0; S.vel = cl(d.v, -14, 14); let g = Math.round(S.at + S.vel * .16); const a = Math.round(d.at); if (g === a && Math.abs(e.clientX - d.x0) > 34) g = a + (e.clientX < d.x0 ? 1 : -1); S.goal = LOOP ? g : cl(g, 0, N - 1);
   };
-  let roll = 0; const WHEEL = e => { if (!S || held >= 0 || e.ctrlKey) return; e.preventDefault(); const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(d) > 8 && e.timeStamp - roll > 320) { roll = e.timeStamp; go(Math.round(S.goal) + Math.sign(d)) } };
+  /* a trackpad goes on sending for a second after the swipe: what comes right after the last one and isn't clearly stronger belongs to it (the same rule as in page.js) */
+  let roll = -1e9, wt = -1e9, wa = 0; const WHEEL = e => {
+    if (!S || held >= 0 || e.ctrlKey) return; e.preventDefault(); const d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode ? 30 : 1), a = Math.abs(d), now = e.timeStamp, tail = now - wt < 180 && a < wa * 1.6 + 2; wt = now; wa = a;
+    if (tail || a < 4 || now - roll < 320) return; roll = now; go(Math.round(S.goal) + Math.sign(d));
+  };
   full.addEventListener('pointerdown', DOWN); full.addEventListener('pointermove', MOVE); full.addEventListener('pointerup', UP); full.addEventListener('pointercancel', UP);
 
   /* ---------- the words: the product in the middle, the list, and the sheet of the product in your hand ---------- */
@@ -149,7 +153,11 @@ window.STORE = (() => {
   }
   const mail = g => { const q = S && g.colors.length > 1 ? ` (${say(...g.colors[color][0])})` : ''; return `mailto:${CHURCH.info}?subject=${encodeURIComponent(`${say(...WORDS.shop)}: ${name(g)}${q}`)}&body=${encodeURIComponent(`${say('Me gusta este producto', 'I like this one')}: ${name(g)}${q}.`)}` };
   const mark = k => { const g = GOODS[held], a = $('.sheet3 a[href^=mailto]'); color = k; full.querySelectorAll('.sw [data-k]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === k))); $('.cn').innerHTML = pair(g.colors[k][0]); if (a) a.href = mail(g) };
-  async function paint(k) { const i = held, n = visit; mark(k); const ok = await THINGS.ready(GOODS[i].id, k); if (n !== visit || !S || !S.hero || held !== i || color !== k) return; if (!ok) { mark(S.hero.userData.color); return MENU.toast('needsignal') } THINGS.paint(S.hero, k); THINGS.paint(S.stages[i].o, k); wake() }
+  /* the color comes at once. Its print can still be on its way, and if it doesn't arrive, the last color that was whole comes back */
+  async function paint(k) {
+    const i = held, n = visit, id = GOODS[i].id, wear = c => { if (held === i) mark(c); if (held === i && S.hero) THINGS.paint(S.hero, c); THINGS.paint(S.stages[i].o, c); wake() }; if (!S) return; wear(k); if (THINGS.here(id, k)) { S.stages[i].o.userData.whole = k; return }
+    const ok = await THINGS.ready(id, k); if (n !== visit || !S) return; const u = S.stages[i].o.userData; if (u.color !== k) return; if (ok) u.whole = k; wear(ok ? k : u.whole || 0); if (!ok && held === i) MENU.toast('needsignal');
+  }
 
   const DO = {
     prev: () => S && go(Math.round(S.goal) - 1), next: () => S && go(Math.round(S.goal) + 1), look: () => { if (S && performance.now() - moved > 120) take(at()) }, list: () => list(!listed), shut: () => shut(), color: b => paint(+b.dataset.k),

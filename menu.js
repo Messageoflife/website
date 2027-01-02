@@ -113,7 +113,7 @@
   let stock; const fetchStore = () => stock || (stock = Promise.all([add('link', { rel: 'stylesheet', href: 'store/store.css' }), ...['shapes', 'things'].map(n => add('script', { src: `store/${n}.js`, async: false }))]).then(() => add('script', { src: 'store/store.js' })).catch(e => { stock = null; throw e }));      // store.js comes last: STORE is there only when the rest is
   function openStore(el) {
     setDial(false); if (window.STORE) return STORE.open(el); openFull('store wait', el, `<div class="bar0"><h2>${B('shop')}</h2><button type="button" class="ring" data-go="close">${ICON.close}<span class="sr">${B('close')}</span></button></div><u></u>`, L('shop'));
-    return fetchStore().then(() => { if (fullOn === 'store wait') STORE.open(el) }).catch(e => { console.info('Store:', e.message); if (fullOn === 'store wait') closeFull(); toast('nostore') });
+    return Promise.race([fetchStore(), new Promise((_, no) => setTimeout(() => no(Error('nothing came for 20 seconds')), 20000))]).then(() => { if (fullOn === 'store wait') STORE.open(el) }).catch(e => { console.info('Store:', e.message); if (fullOn !== 'store wait') return; closeFull(); toast('nostore') });
   }
 
   /* ---------- passing the link on ---------- */
